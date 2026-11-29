@@ -2117,9 +2117,13 @@ input.b-biginp{border:0;border-radius:0;height:auto;padding:0;font-size:50px;fon
 .b-oi .itth.none{background:#FBF6F4;border-color:#F3E9E4}
 .b-oi .itth.none .x-i{width:23px;height:23px;color:#CBB2A9;stroke-width:1.7}
 .b-oi .itth:active{opacity:.85}
-/* 이름은 두 줄까지 — 썸네일이 들어와도 품명이 잘리지 않게(전에는 한 줄 말줄임) */
-.b-oi .tx b{white-space:normal;word-break:keep-all;line-height:1.28;display:-webkit-box;
-  -webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+/* 이름은 네 줄까지 — 썸네일이 들어와도 품명이 잘리지 않게(전에는 한 줄 말줄임).
+   v4.12.46 — 검수 보통 결함(360px 두 품목 잘림) 수정. word-break:keep-all 만으로는
+   '(24oz*98파이/로고)/1000ea' 처럼 띄어쓰기 없는 긴 토큰이 줄 끝에서 '…' 로 잘리므로
+   overflow-wrap:anywhere 로 그런 토큰만 글자 단위로 넘긴다(보통 이름의 줄바꿈은 그대로).
+   클램프는 넘칠 때만 자르므로 짧은 이름의 화면은 그대로다(390px·768px 측정에서 행 높이 변화 0). */
+.b-oi .tx b{white-space:normal;word-break:keep-all;overflow-wrap:anywhere;line-height:1.28;display:-webkit-box;
+  -webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
 
 /* ── 자료 · 2열 큰 사진 카드 ─────────────────────────────── */
 .b-seg{display:flex;gap:6px;overflow-x:auto;padding:1px 1px 2px;-webkit-overflow-scrolling:touch}
@@ -2346,9 +2350,9 @@ input.b-biginp:focus{border-bottom-color:var(--b-pink)}
   /* 아이패드에서는 손가락 터치 영역 44px */
   .b-stp button{width:44px;height:44px}
   .b-stp input{width:52px;height:44px}
-  /* 2열에서는 이름·단종 기한이 잘리지 않게 두 줄까지 */
-  .b-oi .tx b{font-size:13.5px;white-space:normal;word-break:keep-all;display:-webkit-box;
-    -webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.28}
+  /* 2열에서는 이름·단종 기한이 잘리지 않게 네 줄까지(v4.12.46 — 두 줄에서 잘리던 아이스컵·크린백소) */
+  .b-oi .tx b{font-size:13.5px;white-space:normal;word-break:keep-all;overflow-wrap:anywhere;display:-webkit-box;
+    -webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;line-height:1.28}
   /* 2열에서는 단가·규격 줄도 잘리지 않게 */
   .b-oi .tx span{white-space:normal;word-break:keep-all;overflow:visible;text-overflow:clip;line-height:1.35}
 }
@@ -2382,6 +2386,12 @@ input.b-biginp:focus{border-bottom-color:var(--b-pink)}
   input.b-biginp{font-size:44px}
   .b-bigv2{font-size:44px}
   .b-nav .gh{flex-basis:88px}
+}
+/* v4.12.46 — 320px대 아주 좀은 폰에서는 썸네일·스테퍼·금액이 한 줄에 다 들어가 이름 칸이 40px까지 눌려
+   품명이 줄 끝에서 잘렸다(검수 뒤 재확인). 이 폭에서만 이름 칸 최소 폭을 주어 스테퍼·금액을 다음 줄로 내린다.
+   360px 이상은 영향 없다. */
+@media (max-width:340px){
+  .b-oi .tx{min-width:96px}
 }
 
 /* ====================================================================
@@ -3558,7 +3568,7 @@ var PRICE_RAW = [
 ];
 var PRICE = {};
 for (var _pi = 0; _pi < PRICE_RAW.length; _pi++) { PRICE[PRICE_RAW[_pi][0]] = PRICE_RAW[_pi][1]; }
-var APP_VER = 'v4.12.45 발주 품목 사진 — 본사 카탈로그 사진 133종 썸네일·분류 아이콘 2026-11-30';var S = {
+var APP_VER = 'v4.12.46 발주 품목 사진 — 검수 반영(360px 품명 잘림·자리표시 안내·매핑표) 2026-11-30';var S = {
   tab:'stock',
   xApplyNeeds: [],   /* v4.12.27 — 재고 이름이 맞지 않아 수량을 넣지 못한 품목(서버 needs) */
   notices:[],
@@ -9520,30 +9530,7 @@ function xOrderListBody(){
     + '포장 품목은 박스·팩 단위로 입력합니다(예: 0.5 = 반 박스, 1 = 한 박스).</div>';
   return h + '</div>';
 }
-function xOrderRow(r){
-  var q = S.ord.hasOwnProperty(r.n) ? num(S.ord[r.n]) : 0;
-  if(q === null) q = 0;
-  var pk = packOf(r.n, r.u || r.spec);
-  var meta = [];
-  if(pk) meta.push('1' + pk.label + ' = ' + perLabel(pk));
-  else if(r.u || r.spec) meta.push(r.u || r.spec);
-  if(r.price !== null) meta.push(fmtNum(r.price) + '원');
-  var amt = (r.price === null || q <= 0) ? null : Math.round(q * r.price);
-  var sec = xOrdGroup(r);
-  return '<div class="x-ol" data-name="' + esc(r.n) + '" data-sec="' + sec + '">'
-    + '<div class="x-ol-l"><div class="x-ol-n">' + esc(r.n) + '</div>'
-    + '<div class="x-ol-m">' + esc(meta.join(' · ')) + '</div>'
-    + dcItemTag(r.n) + '</div>'
-    + '<div class="x-stepper">'
-    + '<button data-act="ordStep" data-name="' + esc(r.n) + '" data-d="-1" aria-label="' + esc(r.n) + ' 줄이기">' + ic('minus') + '</button>'
-    + '<input class="oqin" inputmode="decimal" data-name="' + esc(r.n) + '" data-i="' + r.i + '" value="' + esc(q) + '" aria-label="' + esc(r.n) + ' 발주 수량">'
-    + '<button data-act="ordStep" data-name="' + esc(r.n) + '" data-d="1" aria-label="' + esc(r.n) + ' 늘리기">' + ic('plus') + '</button>'
-    + '</div>'
-    + '<div class="x-amt' + (amt === null ? ' nil' : '') + '" data-amt="' + r.i + '" data-name="' + esc(r.n) + '">'
-    + (amt === null ? (r.price === null ? '단가 없음' : '') : fmtNum(amt) + '원') + '</div>'
-    + '<div class="x-ol-ref">' + xOrdRefLine(r) + '</div>'
-    + '</div>';
-}
+/* v4.12.46 — 여기 있던 옛 xOrderRow(x-ol 마크업)는 같은 이름의 아래 정의에 가려 실행되지 않던 사본이라 지웠다(검수 권고). */
 
 /* ================================================================ 자료 */
 function xLibPages(){
@@ -12280,7 +12267,7 @@ function xOrderRow(r){
     ? '<button class="itth" data-act="zoomImg" data-u="' + esc(iu) + '" data-lab="' + esc(r.n) + ' 품목 사진"'
       + ' aria-label="' + esc(r.n) + ' 사진 크게 보기">'
       + '<img src="' + esc(iu) + '" alt="" loading="lazy" decoding="async" width="46" height="46"></button>'
-    : '<div class="itth none" aria-hidden="true">' + icCat(r.c) + '</div>';
+    : '<div class="itth none" title="사진 없음" role="img" aria-label="사진 없음 — 분류 아이콘">' + icCat(r.c) + '</div>';
   return '<div class="b-oi' + (q > 0 ? ' on' : '') + '" data-name="' + esc(r.n) + '">'
     + th
     + '<div class="tx"><b>' + esc(r.n) + '</b>'

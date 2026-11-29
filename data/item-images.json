@@ -1,9 +1,9 @@
 {
  "updated": "2026-11-30",
- "app": "v4.12.45",
- "source": "본사 가맹점 발주 카탈로그 sImageUrl (2026-11-15 수집 work/appapi/order_menu_live.json)",
+ "app": "v4.12.46",
+ "source": "본사 가맹점 발주 카탈로그 sImageUrl (2026-11-15 수집 work/appapi/order_menu_live.json) + 본사 공지 1357 첨부 제품 사진 2종",
  "base": "images/item/<품목코드>.webp",
- "photo": 131,
+ "photo": 133,
  "total": 241,
  "items": [
   {
@@ -1653,17 +1653,19 @@
   },
   {
    "name": "치즈마스카포네파우더(800g)",
-   "code": null,
+   "code": "notice1357_cheese_mascarpone",
    "cat": "파우더류",
-   "status": "missing",
-   "reason": "본사 발주 카탈로그(2026-11-15 수집)에 없는 품목"
+   "status": "photo",
+   "reason": "",
+   "origin": "본사 공지 1357 첨부 제품 사진"
   },
   {
    "name": "고구마맛탕(1kg/pk)",
-   "code": null,
+   "code": "notice1357_goguma_mattang",
    "cat": "베이커리 & 디저트 & 샌드위치",
-   "status": "missing",
-   "reason": "본사 발주 카탈로그(2026-11-15 수집)에 없는 품목"
+   "status": "photo",
+   "reason": "",
+   "origin": "본사 공지 1357 첨부 제품 사진"
   },
   {
    "name": "종이호일",
@@ -1693,5 +1695,12 @@
    "status": "missing",
    "reason": "본사 카탈로그에 이 품목 사진이 없음"
   }
- ]
+ ],
+ "photoOnScreen": 131,
+ "missing": {
+  "noPhotoInCatalog": 63,
+  "urlExpired404": 38,
+  "notInCatalog": 7
+ },
+ "note": "v4.12.46 — 검수 지적 반영: 공지 1357 사진으로 붙인 고구마맛탕·치즈마스카포네파우더 2종의 상태를 photo 로 고치고 사유별 합계를 실제와 맞췄다(63+38+7=108). 이 2종은 발주불가가 아니라 목록에 뜨므로 화면 사진은 131종이다. 앱은 이 파일을 읽지 않는다(관리·대조용)."
 }
