@@ -2089,7 +2089,7 @@ input.b-biginp{border:0;border-radius:0;height:auto;padding:0;font-size:50px;fon
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .b-oi .rf u{text-decoration:none;color:#C4475C;font-weight:800}
 .b-oi.on{border-color:#F6C9D3;background:#FFFBFC}
-.b-oi .tx{flex:1;min-width:0}
+.b-oi .tx{flex:1;min-width:96px}   /* v4.12.47 — 이름 칸이 96px 아래로 눌리지 않게(그 아래로 가면 스테퍼·금액이 다음 줄로) */
 .b-oi .tx b{display:block;font-size:13.5px;font-weight:800;letter-spacing:-.35px;color:var(--b-ink);
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .b-oi .tx span{display:block;font-size:10.5px;font-weight:700;color:#A2948C;margin-top:3px;
@@ -2106,7 +2106,7 @@ input.b-biginp{border:0;border-radius:0;height:auto;padding:0;font-size:50px;fon
 .b-stp input{width:50px;height:38px;border:0;background:none;text-align:center;outline:0;
   font-size:17px;font-weight:800;color:var(--b-ink);font-variant-numeric:tabular-nums;padding:0}
 .b-oi .amt{flex:0 0 auto;min-width:60px;text-align:right;font-size:12px;font-weight:800;letter-spacing:-.3px;
-  color:var(--b-ink);font-variant-numeric:tabular-nums}
+  color:var(--b-ink);font-variant-numeric:tabular-nums;margin-left:auto}  /* v4.12.47 — 금액이 다음 줄로 내려갈 때도 오른쪽(스테퍼 아래)에 붙는다 */
 .b-oi .amt.nil{color:#C4B8B1;font-weight:700;font-size:11px}
 .b-grp{display:flex;flex-direction:column;gap:8px}
 /* v4.12.45 — 발주 품목 썸네일. 46px 정사각, 사진은 흰 배경에 담아 잘리지 않게 한다.
@@ -2387,13 +2387,6 @@ input.b-biginp:focus{border-bottom-color:var(--b-pink)}
   .b-bigv2{font-size:44px}
   .b-nav .gh{flex-basis:88px}
 }
-/* v4.12.46 — 320px대 아주 좀은 폰에서는 썸네일·스테퍼·금액이 한 줄에 다 들어가 이름 칸이 40px까지 눌려
-   품명이 줄 끝에서 잘렸다(검수 뒤 재확인). 이 폭에서만 이름 칸 최소 폭을 주어 스테퍼·금액을 다음 줄로 내린다.
-   360px 이상은 영향 없다. */
-@media (max-width:340px){
-  .b-oi .tx{min-width:96px}
-}
-
 /* ====================================================================
  * v4.12.4 — 헤더 잘림·2단 기준·발주 헤더 아이콘 (표현 계층만)
  * --------------------------------------------------------------------
@@ -3568,7 +3561,7 @@ var PRICE_RAW = [
 ];
 var PRICE = {};
 for (var _pi = 0; _pi < PRICE_RAW.length; _pi++) { PRICE[PRICE_RAW[_pi][0]] = PRICE_RAW[_pi][1]; }
-var APP_VER = 'v4.12.46 발주 품목 사진 — 검수 반영(360px 품명 잘림·자리표시 안내·매핑표) 2026-11-30';var S = {
+var APP_VER = 'v4.12.47 발주 품목 사진 — 수량 넣은 상태 품명 잘림까지 해소(폰·2열 카드) 2026-11-30';var S = {
   tab:'stock',
   xApplyNeeds: [],   /* v4.12.27 — 재고 이름이 맞지 않아 수량을 넣지 못한 품목(서버 needs) */
   notices:[],
