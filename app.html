@@ -2109,6 +2109,17 @@ input.b-biginp{border:0;border-radius:0;height:auto;padding:0;font-size:50px;fon
   color:var(--b-ink);font-variant-numeric:tabular-nums}
 .b-oi .amt.nil{color:#C4B8B1;font-weight:700;font-size:11px}
 .b-grp{display:flex;flex-direction:column;gap:8px}
+/* v4.12.45 — 발주 품목 썸네일. 46px 정사각, 사진은 흰 배경에 담아 잘리지 않게 한다.
+   사진이 없는 품목은 같은 자리에 분류 아이콘(자리표시)이 들어가 '사진 없음'이 한눈에 보인다. */
+.b-oi .itth{flex:0 0 auto;align-self:center;width:46px;height:46px;border-radius:12px;overflow:hidden;
+  background:#FFF;border:1px solid #F0E6E1;padding:0;display:flex;align-items:center;justify-content:center;box-sizing:border-box}
+.b-oi .itth img{width:100%;height:100%;object-fit:contain;display:block}
+.b-oi .itth.none{background:#FBF6F4;border-color:#F3E9E4}
+.b-oi .itth.none .x-i{width:23px;height:23px;color:#CBB2A9;stroke-width:1.7}
+.b-oi .itth:active{opacity:.85}
+/* 이름은 두 줄까지 — 썸네일이 들어와도 품명이 잘리지 않게(전에는 한 줄 말줄임) */
+.b-oi .tx b{white-space:normal;word-break:keep-all;line-height:1.28;display:-webkit-box;
+  -webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 
 /* ── 자료 · 2열 큰 사진 카드 ─────────────────────────────── */
 .b-seg{display:flex;gap:6px;overflow-x:auto;padding:1px 1px 2px;-webkit-overflow-scrolling:touch}
@@ -2356,6 +2367,8 @@ input.b-biginp:focus{border-bottom-color:var(--b-pink)}
 
 /* ── 5. 폰 360px — 아주 좁은 폭 보정 ─────────────────────────────── */
 @media (max-width:370px){
+  .b-oi .itth{width:42px;height:42px;border-radius:11px}
+  .b-oi .itth.none .x-i{width:21px;height:21px}
   #main{padding:10px 11px 16px;gap:9px}
   body[data-b-tab="home"] .b-hero{padding:0 15px 13px}
   body[data-b-tab="home"] .b-sec{padding:0 11px}
@@ -3545,7 +3558,7 @@ var PRICE_RAW = [
 ];
 var PRICE = {};
 for (var _pi = 0; _pi < PRICE_RAW.length; _pi++) { PRICE[PRICE_RAW[_pi][0]] = PRICE_RAW[_pi][1]; }
-var APP_VER = 'v4.12.44 전수조사 결함 일괄 수정 — 설치(192·sw·런처 prompt·삼성 안내)·배지 기기 분기·잠금 4점·공지 뒤로가기·칩 스크롤·여백 2026-11-28';var S = {
+var APP_VER = 'v4.12.45 발주 품목 사진 — 본사 카탈로그 사진 133종 썸네일·분류 아이콘 2026-11-30';var S = {
   tab:'stock',
   xApplyNeeds: [],   /* v4.12.27 — 재고 이름이 맞지 않아 수량을 넣지 못한 품목(서버 needs) */
   notices:[],
@@ -8699,6 +8712,176 @@ var IC = {
   lock:    '<rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
   unlock:  '<rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 9.899-1"/>'
 };
+
+/* ================================================================ v4.12.45 — 발주 품목 사진
+ * 동환 님 지시(2026-11-30 00:44) "발주 품목에 이미지를 좀 갖다 붙여줘."
+ *   · 사진 출처: 본사 가맹점 발주 카탈로그의 품목 사진(sImageUrl) — 2026-11-15 수집분.
+ *     본사 창고에서 찍은 실물 사진이라 품목명·규격이 같은 것만 골라 붙였다.
+ *   · 사진이 없는 품목은 억지로 다른 제품 사진을 넣지 않고 분류 아이콘을 쓴다(자리표시).
+ *   · 파일: images/item/<품목코드>.webp — 300px 정사각(흰 배경) WebP. 131개 합계 0.9MB.
+ *     런처와 같은 깃허브 페이지라 추가 접속(DNS·TLS)이 없다. 목록에서는 loading="lazy" 로
+ *     화면에 보이는 줄만 받는다. 앱스크립트(/exec)로 열어도 절대 주소라 그대로 뜬다.
+ * ==================================================================== */
+var IC_CAT = {
+  "원두 & 커피": "<path d=\"M4 9h11v4.5A4.5 4.5 0 0 1 10.5 18h-2A4.5 4.5 0 0 1 4 13.5z\"/><path d=\"M15 10.2h1.8a2.9 2.9 0 0 1 0 5.8H15\"/><path d=\"M7.6 3.2v2.4\"/><path d=\"M11.4 3.2v2.4\"/>",
+  "우유 & 유제품": "<path d=\"M7 8.5 10 3.5h4l3 5V19a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2z\"/><path d=\"M7 8.5h10\"/><path d=\"M10 3.5v5\"/>",
+  "과일 & 신선식품": "<path d=\"M12 8.5c-1.2-1.8-3.6-2.2-5-.7-1.6 1.7-1.4 4.9.2 7.6 1 1.7 2 2.6 3 2.6.9 0 1.3-.5 1.8-.5s.9.5 1.8.5c1 0 2-.9 3-2.6 1.6-2.7 1.8-5.9.2-7.6-1.4-1.5-3.8-1.1-5 .7z\"/><path d=\"M12 8.5V4.5\"/><path d=\"M12 5.2c.9-1.6 2.4-2 3.4-1.9\"/>",
+  "베이커리 & 디저트 & 샌드위치": "<path d=\"M4.2 13.2c0-3.6 3.5-6.4 7.8-6.4s7.8 2.8 7.8 6.4c0 1.6-1 2.6-2.6 2.6H6.8c-1.6 0-2.6-1-2.6-2.6z\"/><path d=\"M9 10.4l-1.4 4\"/><path d=\"M12.6 10l-.6 4.8\"/><path d=\"M16 10.6l-1 3.8\"/>",
+  "파우더류": "<path d=\"M6.5 8.2h11v10.3a2 2 0 0 1-2 2h-7a2 2 0 0 1-2-2z\"/><path d=\"M6.5 8.2 8.4 4h7.2l1.9 4.2\"/><path d=\"M6.5 11.4h11\"/>",
+  "시럽 & 소스": "<path d=\"M9.5 9.5h5\"/><path d=\"M9.5 9.5V7.2h5v2.3\"/><path d=\"M9.8 3.5h4.4v3.7H9.8z\"/><path d=\"M8.4 9.5h7.2v9.5a2.5 2.5 0 0 1-2.5 2.5h-2.2a2.5 2.5 0 0 1-2.5-2.5z\"/>",
+  "과일베이스 & 음료베이스": "<path d=\"M7 9h10v10.5a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2z\"/><path d=\"M10 9V6.4h4V9\"/><path d=\"M5.2 11.8h1.8\"/><path d=\"M5.2 15.2h1.8\"/>",
+  "토핑 & 식자재": "<path d=\"M6.8 10.4h10.4v8a2 2 0 0 1-2 2H8.8a2 2 0 0 1-2-2z\"/><path d=\"M6.8 10.4c0-1.6 2.3-2.9 5.2-2.9s5.2 1.3 5.2 2.9\"/><path d=\"M6.8 14.2h10.4\"/>",
+  "컵 & 컵홀더 & 일회용품": "<path d=\"M5.6 8.2h12.8l-1.5 12a2 2 0 0 1-2 1.8H9.1a2 2 0 0 1-2-1.8z\"/><path d=\"M5.2 8.2h13.6\"/><path d=\"M9.4 4.6h5.2\"/><path d=\"M8.8 11.6h6.4\"/>",
+  "위생 & 청소 & 세제": "<path d=\"M8 10.4h5.6v9.2a2 2 0 0 1-2 2H10a2 2 0 0 1-2-2z\"/><path d=\"M10.6 6.4h1.8v4\"/><path d=\"M12.4 7.6h4.2\"/><path d=\"M16.6 5.4h1.2\"/><path d=\"M17.4 8.8h1.6\"/><path d=\"M16.4 11h1.4\"/>",
+  "포장용기 & 봉투": "<path d=\"M3.8 8.6 12 4l8.2 4.6v9.2a1.6 1.6 0 0 1-1.6 1.6H5.4a1.6 1.6 0 0 1-1.6-1.6z\"/><path d=\"M3.8 8.6 12 13.2l8.2-4.6\"/><path d=\"M12 13.2V19.4\"/>",
+  "티 & 차류": "<path d=\"M6.6 8h8.2v8.6a3 3 0 0 1-3 3H9.6a3 3 0 0 1-3-3z\"/><path d=\"M8.4 8 11.2 4\"/><path d=\"M13.4 4.4h3.2\"/>",
+  "바 기물 & 펌프 & 용기": "<path d=\"M6.4 9.6h9.2v7.6a3.4 3.4 0 0 1-3.4 3.4H9.8a3.4 3.4 0 0 1-3.4-3.4z\"/><path d=\"M8.6 9.6V6.2a1.6 1.6 0 0 1 1.6-1.6h2.2a1.6 1.6 0 0 1 1.6 1.6v3.4\"/><path d=\"M15.6 11.4h2.6a2.4 2.4 0 0 1 0 4.8h-2.6\"/>",
+  "기타 잡자재": "<path d=\"M4.2 7.6h15.6v11.2a1.8 1.8 0 0 1-1.8 1.8H6a1.8 1.8 0 0 1-1.8-1.8z\"/><path d=\"M3.4 7.6h17.2\"/><path d=\"M9.2 7.6V5.4a1.6 1.6 0 0 1 1.6-1.6h2.4a1.6 1.6 0 0 1 1.6 1.6v2.2\"/>",
+  "MD상품 & 음료": "<path d=\"M4.4 10.6h15.2v8.4a1.8 1.8 0 0 1-1.8 1.8H6.2a1.8 1.8 0 0 1-1.8-1.8z\"/><path d=\"M3.4 6.6h17.2v4H3.4z\"/><path d=\"M12 6.6v14.2\"/><path d=\"M12 6.6c-1.6 0-3.2-.8-3.2-2.2S10.4 2.4 12 4c1.6-1.6 3.2-1.2 3.2.2S13.6 6.6 12 6.6z\"/>",
+  "유니폼 & 의류": "<path d=\"M8.6 4.4 12 6.8l3.4-2.4 4.2 2.6-1.8 3.4-1.6-1v10.2H7.8V9.4l-1.6 1-1.8-3.4z\"/>"
+};
+function icCat(c){
+  var s = IC_CAT[c];
+  if(!s) s = IC_CAT['기타 잡자재'];
+  return '<svg class="x-i" viewBox="0 0 24 24" aria-hidden="true">' + s + '</svg>';
+}
+var ITEM_IMG_BASE = 'https://for1690-collab.github.io/KDH/images/item/';
+var ITEM_IMG = {
+  "15ml펌프(포모나신형대체품)":"326",
+  "2023딸기베이스":"830",
+  "2024동계유니폼(1호/M)":"1054",
+  "2024동계유니폼(2호/L)":"1055",
+  "2024동계유니폼(3호/XL)":"1056",
+  "2024동계유니폼(4호/3XL)":"1057",
+  "32OZ아이스컵(25EA/PK)":"1053",
+  "32OZ컵홀더(대)/800ea":"927",
+  "[발주불가]리얼제주당근베이스(1KG)":"1231",
+  "[발주불가]불고기파니니(12ea/box)":"1199",
+  "건조오렌지(100g/pk)":"1172",
+  "계란듬뿍샐러드":"666",
+  "고구마맛탕(1kg/pk)":"notice1357_goguma_mattang",
+  "구운란2구(12pk/box)":"1288",
+  "귤베이스(KG)":"1060",
+  "그래놀라(KG/EA)":"1245",
+  "글레드매직랩[대]":"875",
+  "꿀영암고구마페이스트(KG)":"1024",
+  "꿀유자차1KG":"1034",
+  "냅킨(칵테일/로고)400ea/pk":"228",
+  "냉동건조레드커런트(50G)":"992",
+  "냉동레몬슬라이스":"867",
+  "노랑수세미(망사)":"1099",
+  "다크초코렛칩(KG)":"188",
+  "다회용아이스컵(24oz)":"845",
+  "다회용아이스컵(32oz)":"1162",
+  "대추슬라이스칩(130G)":"598",
+  "더블초코쿠키S(6ea/Box)":"1111",
+  "돔리드(10oz*78파이)100ea/pk":"1157",
+  "돔리드(98파이)/1000ea":"245",
+  "두루마리휴지(뽀삐)/10ea/bx":"503",
+  "두유(12EA/BOX)":"190",
+  "디카페인샷잔(블렌더용)/8oz":"1210",
+  "디카페인원두(500G)":"579",
+  "딸기시럽(1L)":"343",
+  "떡볶이(320g/PK)":"1144",
+  "라벨건잉크":"1092",
+  "라벨지(제품표기/로고)/1000EA":"258",
+  "레몬베이스(1.8kg)":"553",
+  "로이첸텀블러(핑크)":"1029",
+  "루이보스오렌지티[30EA/PK]":"1159",
+  "마카롱트레이":"1023",
+  "망고스무디(2KG)":"204",
+  "매일연유500ML":"964",
+  "머핀샌드위치(12ea/BX)":"1142",
+  "모닝샌드위치뚜껑(100매)":"976",
+  "모닝샌드위치용기(100매)":"956",
+  "무가당휘핑리치쿠킹(1L)":"1191",
+  "밀크쉐이크파우더(KG)":"508",
+  "바나더치(1L)":"954",
+  "바나발매트(900*600)":"1283",
+  "바나시그니처원두(KG)":"756",
+  "바나프레소미숫가루파우더(KG)":"1192",
+  "바나프레소복숭아향아이스티(KG)":"1173",
+  "바나프레소시나몬시럽":"848",
+  "바나프레소포장박스(20ea/pk)":"1122",
+  "바닐라아이스크림(2L/ea)":"1244",
+  "바닐라파우더(KG)":"372",
+  "바스푼(24CM)":"416",
+  "버블스트로우(12*25/로고)/200ea/pk":"231",
+  "블렌드원두(KG)":"755",
+  "비닐봉투(투명/로고)100ea/pk":"236",
+  "빅머그컵600ml(R1)":"1183",
+  "빅머핀봉투(500ea/pk)":"1153",
+  "사양벌꿀(KG)":"552",
+  "샷잔(블렌더용)_8oz":"415",
+  "소금빵(10EA/box)":"1155",
+  "손세정제(500ml)":"298",
+  "슈가시럽(1.5L)":"961",
+  "시나몬스틱(30ea/pk)":"602",
+  "시나몬파우더(180G)":"189",
+  "시럽펌프(공용)":"324",
+  "시럽펌프(마리브리자드)":"329",
+  "식혜베이스(790ML)":"843",
+  "실론블랙퍼스트[20ea/pk]":"779",
+  "쌈케일(150g/pk)":"1240",
+  "아메리칸쿠키S(6ea/Box)":"1110",
+  "아몬드브리틀(500G)":"605",
+  "아이스컵(10oz*78파이)50ea/pk":"926",
+  "어니언베이글(6ea/pk)":"777",
+  "에너지베이스(1.8kg)":"1258",
+  "에스프레소잔(3OZ) (80ml)":"1188",
+  "오렌지베이스(1.8KG)":"1230",
+  "오트바리스타(10EA/BOX)":"1063",
+  "요거트파우더(KG)":"392",
+  "유자과즙베이스(1.2KG)":"973",
+  "일자스트로우(7*25/로고)/500ea":"232",
+  "일회용나이프[100ea/pk]":"811",
+  "자몽베이스(1.8KG)":"565",
+  "제로당복숭아향아이스티(KG)":"809",
+  "제로슈가바닐라파우더(KG)":"1152",
+  "제로시럽(1.45L)":"1190",
+  "제빙기세척제(200ml)":"1134",
+  "제주말차파우더N(KG)":"1139",
+  "종이컵(20oz/로고)/1000ea":"876",
+  "종이컵[5oz/바나로고]50ea/pk":"240",
+  "종이컵[8oz/무지]50ea/pk":"241",
+  "청포도톡톡베이스(1.2KG)":"202",
+  "초코파우더(800G)":"1149",
+  "초코프레첼(45g*24ea/box)":"1236",
+  "치즈마스카포네파우더(800g)":"notice1357_cheese_mascarpone",
+  "치즈케익(5ea/pk)":"1170",
+  "치킨브레스트(12ea/box)":"1200",
+  "카스테라(18ea/BX)":"967",
+  "캐모마일[30EA/PK]":"1196",
+  "커피믹스파우더(KG)":"910",
+  "컵캐리어(2구/비닐)200EA/PK":"617",
+  "쿨라임민트베이스(1.2kg/ea)":"1119",
+  "크로크무슈(12ea/box)":"1143",
+  "크림샌드분태(KG)":"184",
+  "타피오카펄(60g)10ea/pk":"794",
+  "탄산수(20EA/BOX)":"345",
+  "토피넛파우더(KG)":"604",
+  "토핑인절미(1.5KG)":"1242",
+  "통통단팥(3KG)":"1189",
+  "통후추(50G)":"1241",
+  "티라미수케익(5ea/pk)":"1171",
+  "페이퍼타올(핸드/100밴드/팜파스)":"1074",
+  "페퍼민트티[30EA/PK]":"1195",
+  "포장박스_소(50ea/pk)":"1169",
+  "프로틴미숫가루파우더(KG)":"844",
+  "피자브레드(10ea/box)":"1232",
+  "핑크라떼베이스(KG)":"1150",
+  "핑크솔트케인시럽(2KG)":"923",
+  "핑크평리드(32OZ)50ea/pk":"1072",
+  "허니배베이스(KG)":"984",
+  "허니자몽":"880",
+  "헛개베이스(850g)":"1075",
+  "헤이즐넛시럽(750ML)":"212",
+  "호퍼청소기":"912",
+  "홍차라떼얼그레이(500G)":"287",
+  "휘핑스프레이(12EA/BOX)":"615",
+  "히비스커스티[30EA/PK]":"1259"
+};
+function itemImgUrl(n){ var c = ITEM_IMG[n]; return c ? ITEM_IMG_BASE + c + '.webp' : ''; }
 /* v4.11.0 — Lucide 24격자 · stroke 2 · round 한 세트로 통일(활성 탭은 채움 대신 브랜드 색) */
 function ic(n, extra){
   var s = IC[n];
@@ -10042,7 +10225,7 @@ function xDocTextToggle(id){
   box.style.display = (box.style.display === 'none' || !box.style.display) ? 'block' : 'none';
 }
 var XIMG_LEVEL = 1;
-function xImgZoom(u){
+function xImgZoom(u, lab){
   if(!u) return;
   xImgZoomClose();
   XIMG_LEVEL = 1;
@@ -10050,7 +10233,7 @@ function xImgZoom(u){
   d.id = 'xImgZoom';
   d.style.cssText = 'position:fixed;inset:0;z-index:99999;background:#111;display:flex;flex-direction:column';
   d.innerHTML = '<div style="flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;padding:10px 14px;background:#1b1b1b;color:#fff">'
-    + '<span style="font-size:13px;font-weight:700">공지 본문 이미지</span>'
+    + '<span style="font-size:13px;font-weight:700">' + esc(lab || '공지 본문 이미지') + '</span>'
     + '<button data-act="closeImg" aria-label="닫기" style="background:none;border:0;color:#fff;font-size:22px;line-height:1;padding:4px 8px">✕</button>'
     + '</div>'
     + '<div id="xImgZoomView" style="flex:1 1 auto;overflow:auto;-webkit-overflow-scrolling:touch;background:#111">'
@@ -10532,7 +10715,7 @@ document.addEventListener('click', function(ev){
   if(act === 'showAllOrders'){ xSheetCloseState(); render(); return; }
   if(act === 'submitDoc'){ S.xDocForm = false; S.xSheet = 'notice'; render(); return; }
   if(act === 'openLib'){ scrollSheetTop(); return; }
-  if(act === 'zoomImg'){ xImgZoom(el.getAttribute('data-u') || ''); return; }
+  if(act === 'zoomImg'){ xImgZoom(el.getAttribute('data-u') || '', el.getAttribute('data-lab') || ''); return; }
   if(act === 'closeImg'){ xImgZoomClose(); return; }
   if(act === 'zoomLevel'){ xImgZoomLevel(parseFloat(el.getAttribute('data-l')) || 1); return; }
   if(act === 'docText'){ xDocTextToggle(el.getAttribute('data-id')); return; }
@@ -12092,7 +12275,14 @@ function xOrderRow(r){
   if(lack > 0) ref += ' · <u>부족 ' + esc(xRefQ(lack, r)) + '</u>';
   else if(xRecGap(r) > 0) ref += ' · 목표까지 ' + esc(xRefQ(xRecGap(r), r));
   else if(r.cur !== null) ref += ' · 충분';
+  var iu = itemImgUrl(r.n);
+  var th = iu
+    ? '<button class="itth" data-act="zoomImg" data-u="' + esc(iu) + '" data-lab="' + esc(r.n) + ' 품목 사진"'
+      + ' aria-label="' + esc(r.n) + ' 사진 크게 보기">'
+      + '<img src="' + esc(iu) + '" alt="" loading="lazy" decoding="async" width="46" height="46"></button>'
+    : '<div class="itth none" aria-hidden="true">' + icCat(r.c) + '</div>';
   return '<div class="b-oi' + (q > 0 ? ' on' : '') + '" data-name="' + esc(r.n) + '">'
+    + th
     + '<div class="tx"><b>' + esc(r.n) + '</b>'
     + '<span>' + esc(meta.join(' · ')) + '</span>'
     + dcItemTag(r.n) + '</div>'

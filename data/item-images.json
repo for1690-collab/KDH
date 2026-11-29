@@ -1,0 +1,1697 @@
+{
+ "updated": "2026-11-30",
+ "app": "v4.12.45",
+ "source": "본사 가맹점 발주 카탈로그 sImageUrl (2026-11-15 수집 work/appapi/order_menu_live.json)",
+ "base": "images/item/<품목코드>.webp",
+ "photo": 131,
+ "total": 241,
+ "items": [
+  {
+   "name": "블렌드원두(KG)",
+   "code": "755",
+   "cat": "원두 & 커피",
+   "status": "photo",
+   "reason": ""
+  },
+  {
+   "name": "디카페인원두(500G)",
+   "code": "579",
+   "cat": "원두 & 커피",
+   "status": "photo",
+   "reason": ""
+  },
+  {
+   "name": "바나더치(1L)",
+   "code": "954",
+   "cat": "원두 & 커피",
+   "status": "photo",
+   "reason": ""
+  },
+  {
+   "name": "달럽휘핑크림(1L)",
+   "code": "191",
+   "cat": "우유 & 유제품",
+   "status": "missing",
+   "reason": "본사 카탈로그 사진 주소가 만료됨(내려받기 404)"
+  },
+  {
+   "name": "바나프레소우유1L(16ea/BX)",
+   "code": "157",
+   "cat": "우유 & 유제품",
+   "status": "missing",
+   "reason": "본사 카탈로그 사진 주소가 만료됨(내려받기 404)"
+  },
+  {
+   "name": "쌈케일(150g/pk)",
+   "code": "1240",
+   "cat": "과일 & 신선식품",
+   "status": "photo",
+   "reason": ""
+  },
+  {
+   "name": "매일연유500ML",
+   "code": "964",
+   "cat": "우유 & 유제품",
+   "status": "photo",
+   "reason": ""
+  },
+  {
+   "name": "냉동딸기(KG)",
+   "code": "166",
+   "cat": "과일 & 신선식품",
+   "status": "missing",
+   "reason": "본사 카탈로그 사진 주소가 만료됨(내려받기 404)"
+  },
+  {
+   "name": "냉동망고(KG)",
+   "code": "167",
+   "cat": "과일 & 신선식품",
+   "status": "missing",
+   "reason": "본사 카탈로그 사진 주소가 만료됨(내려받기 404)"
+  },
+  {
+   "name": "오트바리스타(10EA/BOX)",
+   "code": "1063",
+   "cat": "우유 & 유제품",
+   "status": "photo",
+   "reason": ""
+  },
+  {
+   "name": "두유(12EA/BOX)",
+   "code": "190",
+   "cat": "우유 & 유제품",
+   "status": "photo",
+   "reason": ""
+  },
+  {
+   "name": "냉동크러쉬복숭아(700g)",
+   "code": "1293",
+   "cat": "과일 & 신선식품",
+   "status": "missing",
+   "reason": "본사 카탈로그에 이 품목 사진이 없음"
+  },
+  {
+   "name": "머핀샌드위치(12ea/BX)",
+   "code": "1142",
+   "cat": "베이커리 & 디저트 & 샌드위치",
+   "status": "photo",
+   "reason": ""
+  },
+  {
+   "name": "고소미꿀떡(kg)",
+   "code": "1271",
+   "cat": "베이커리 & 디저트 & 샌드위치",
+   "status": "missing",
+   "reason": "본사 카탈로그에 이 품목 사진이 없음"
+  },
+  {
+   "name": "초당옥수수볼",
+   "code": "1265",
+   "cat": "베이커리 & 디저트 & 샌드위치",
+   "status": "missing",
+   "reason": "본사 카탈로그에 이 품목 사진이 없음"
+  },
+  {
+   "name": "더블초코쿠키S(6ea/Box)",
+   "code": "1111",
+   "cat": "베이커리 & 디저트 & 샌드위치",
+   "status": "photo",
+   "reason": ""
+  },
+  {
+   "name": "알밤술빵(8ea/box)",
+   "code": "1301",
+   "cat": "베이커리 & 디저트 & 샌드위치",
+   "status": "missing",
+   "reason": "본사 카탈로그에 이 품목 사진이 없음"
+  },
+  {
+   "name": "아메리칸쿠키S(6ea/Box)",
+   "code": "1110",
+   "cat": "베이커리 & 디저트 & 샌드위치",
+   "status": "photo",
+   "reason": ""
+  },
+  {
+   "name": "치즈케익(5ea/pk)",
+   "code": "1170",
+   "cat": "베이커리 & 디저트 & 샌드위치",
+   "status": "photo",
+   "reason": ""
+  },
+  {
+   "name": "소금빵(10EA/box)",
+   "code": "1155",
+   "cat": "베이커리 & 디저트 & 샌드위치",
+   "status": "photo",
+   "reason": ""
+  },
+  {
+   "name": "카스테라(18ea/BX)",
+   "code": "967",
+   "cat": "베이커리 & 디저트 & 샌드위치",
+   "status": "photo",
+   "reason": ""
+  },
+  {
+   "name": "치킨브레스트(12ea/box)",
+   "code": "1200",
+   "cat": "베이커리 & 디저트 & 샌드위치",
+   "status": "photo",
+   "reason": ""
+  },
+  {
+   "name": "바닐라파우더(KG)",
+   "code": "372",
+   "cat": "파우더류",
+   "status": "photo",
+   "reason": ""
+  },
+  {
+   "name": "제로슈가바닐라파우더(KG)",
+   "code": "1152",
+   "cat": "파우더류",
+   "status": "photo",
+   "reason": ""
+  },
+  {
+   "name": "요거트파우더(KG)",
+   "code": "392",
+   "cat": "파우더류",
+   "status": "photo",
+   "reason": ""
+  },
+  {
+   "name": "슈가시럽(1.5L)",
+   "code": "961",
+   "cat": "시럽 & 소스",
+   "status": "photo",
+   "reason": ""
+  },
+  {
+   "name": "제로당복숭아향아이스티(KG)",
+   "code": "809",
+   "cat": "파우더류",
+   "status": "photo",
+   "reason": ""
+  },
+  {
+   "name": "바나프레소복숭아향아이스티(KG)",
+   "code": "1173",
+   "cat": "파우더류",
+   "status": "photo",
+   "reason": ""
+  },
+  {
+   "name": "초코파우더(800G)",
+   "code": "1149",
+   "cat": "파우더류",
+   "status": "photo",
+   "reason": ""
+  },
+  {
+   "name": "제로시럽(1.45L)",
+   "code": "1190",
+   "cat": "시럽 & 소스",
+   "status": "photo",
+   "reason": ""
+  },
+  {
+   "name": "식혜베이스(790ML)",
+   "code": "843",
+   "cat": "과일베이스 & 음료베이스",
+   "status": "photo",
+   "reason": ""
+  },
+  {
+   "name": "귤베이스(KG)",
+   "code": "1060",
+   "cat": "과일베이스 & 음료베이스",
+   "status": "photo",
+   "reason": ""
+  },
+  {
+   "name": "탄산수(20EA/BOX)",
+   "code": "345",
+   "cat": "토핑 & 식자재",
+   "status": "photo",
+   "reason": ""
+  },
+  {
+   "name": "양각아이스컵(20oz*98파이)50ea/pk",
+   "code": "1296",
+   "cat": "컵 & 컵홀더 & 일회용품",
+   "status": "missing",
+   "reason": "본사 카탈로그에 이 품목 사진이 없음"
+  },
+  {
+   "name": "컵홀더(기본형/로고)/1000ea",
+   "code": "334",
+   "cat": "컵 & 컵홀더 & 일회용품",
+   "status": "missing",
+   "reason": "본사 카탈로그 사진 주소가 만료됨(내려받기 404)"
+  },
+  {
+   "name": "아이스컵(24oz*98파이/로고)/1000ea",
+   "code": "227",
+   "cat": "컵 & 컵홀더 & 일회용품",
+   "status": "missing",
+   "reason": "본사 카탈로그 사진 주소가 만료됨(내려받기 404)"
+  },
+  {
+   "name": "32OZ컵홀더(대)/800ea",
+   "code": "927",
+   "cat": "컵 & 컵홀더 & 일회용품",
+   "status": "photo",
+   "reason": ""
+  },
+  {
+   "name": "종이컵(20oz/로고)/1000ea",
+   "code": "876",
+   "cat": "컵 & 컵홀더 & 일회용품",
+   "status": "photo",
+   "reason": ""
+  },
+  {
+   "name": "종이컵[5oz/바나로고]50ea/pk",
+   "code": "240",
+   "cat": "컵 & 컵홀더 & 일회용품",
+   "status": "photo",
+   "reason": ""
+  },
+  {
+   "name": "종이컵[8oz/무지]50ea/pk",
+   "code": "241",
+   "cat": "컵 & 컵홀더 & 일회용품",
+   "status": "photo",
+   "reason": ""
+  },
+  {
+   "name": "32OZ아이스컵(25EA/PK)",
+   "code": "1053",
+   "cat": "컵 & 컵홀더 & 일회용품",
+   "status": "photo",
+   "reason": ""
+  },
+  {
+   "name": "일자스트로우(7*25/로고)/500ea",
+   "code": "232",
+   "cat": "컵 & 컵홀더 & 일회용품",
+   "status": "photo",
+   "reason": ""
+  },
+  {
+   "name": "핑크평리드(32OZ)50ea/pk",
+   "code": "1072",
+   "cat": "컵 & 컵홀더 & 일회용품",
+   "status": "photo",
+   "reason": ""
+  },
+  {
+   "name": "컵캐리어(2구/비닐)200EA/PK",
+   "code": "617",
+   "cat": "컵 & 컵홀더 & 일회용품",
+   "status": "photo",
+   "reason": ""
+  },
+  {
+   "name": "돔리드(98파이)/1000ea",
+   "code": "245",
+   "cat": "컵 & 컵홀더 & 일회용품",
+   "status": "photo",
+   "reason": ""
+  },
+  {
+   "name": "라벨지(제품표기/로고)/1000EA",
+   "code": "258",
+   "cat": "위생 & 청소 & 세제",
+   "status": "photo",
+   "reason": ""
+  },
+  {
+   "name": "바나시그니처원두(KG)",
+   "code": "756",
+   "cat": "원두 & 커피",
+   "status": "photo",
+   "reason": ""
+  },
+  {
+   "name": "무가당휘핑리치쿠킹(1L)",
+   "code": "1191",
+   "cat": "우유 & 유제품",
+   "status": "photo",
+   "reason": ""
+  },
+  {
+   "name": "냉동아보카도(500g)",
+   "code": "1263",
+   "cat": "과일 & 신선식품",
+   "status": "missing",
+   "reason": "본사 카탈로그에 이 품목 사진이 없음"
+  },
+  {
+   "name": "냉동블루베리(kg)",
+   "code": "1300",
+   "cat": "과일 & 신선식품",
+   "status": "missing",
+   "reason": "본사 카탈로그에 이 품목 사진이 없음"
+  },
+  {
+   "name": "냉동레몬슬라이스",
+   "code": "867",
+   "cat": "과일 & 신선식품",
+   "status": "photo",
+   "reason": ""
+  },
+  {
+   "name": "루어팍가염버터(18ea/pk)",
+   "code": "1313",
+   "cat": "우유 & 유제품",
+   "status": "missing",
+   "reason": "본사 카탈로그에 이 품목 사진이 없음"
+  },
+  {
+   "name": "냉동홍시(KG)",
+   "code": "551",
+   "cat": "과일 & 신선식품",
+   "status": "missing",
+   "reason": "본사 카탈로그 사진 주소가 만료됨(내려받기 404)"
+  },
+  {
+   "name": "수박(7KG/EA)",
+   "code": null,
+   "cat": "과일 & 신선식품",
+   "status": "missing",
+   "reason": "본사 발주 카탈로그(2026-11-15 수집)에 없는 품목"
+  },
+  {
+   "name": "폴리크림치즈(20ea/pk)",
+   "code": "785",
+   "cat": "우유 & 유제품",
+   "status": "missing",
+   "reason": "본사 카탈로그 사진 주소가 만료됨(내려받기 404)"
+  },
+  {
+   "name": "골드키위(kg)",
+   "code": "1308",
+   "cat": "과일 & 신선식품",
+   "status": "missing",
+   "reason": "본사 카탈로그에 이 품목 사진이 없음"
+  },
+  {
+   "name": "냉장고탈취제(EA)",
+   "code": "309",
+   "cat": "위생 & 청소 & 세제",
+   "status": "missing",
+   "reason": "본사 카탈로그 사진 주소가 만료됨(내려받기 404)"
+  },
+  {
+   "name": "휘핑스프레이(12EA/BOX)",
+   "code": "615",
+   "cat": "우유 & 유제품",
+   "status": "photo",
+   "reason": ""
+  },
+  {
+   "name": "티라미수케익(5ea/pk)",
+   "code": "1171",
+   "cat": "베이커리 & 디저트 & 샌드위치",
+   "status": "photo",
+   "reason": ""
+  },
+  {
+   "name": "바나바나떡(10ea/pk)",
+   "code": "1311",
+   "cat": "베이커리 & 디저트 & 샌드위치",
+   "status": "missing",
+   "reason": "본사 카탈로그에 이 품목 사진이 없음"
+  },
+  {
+   "name": "구운란2구(12pk/box)",
+   "code": "1288",
+   "cat": "베이커리 & 디저트 & 샌드위치",
+   "status": "photo",
+   "reason": ""
+  },
+  {
+   "name": "프렌치토스트(10ea/pk)",
+   "code": "1312",
+   "cat": "베이커리 & 디저트 & 샌드위치",
+   "status": "missing",
+   "reason": "본사 카탈로그에 이 품목 사진이 없음"
+  },
+  {
+   "name": "맘모스샌드(12ea/box)",
+   "code": "1264",
+   "cat": "베이커리 & 디저트 & 샌드위치",
+   "status": "missing",
+   "reason": "본사 카탈로그에 이 품목 사진이 없음"
+  },
+  {
+   "name": "바닐라아이스크림(2L/ea)",
+   "code": "1244",
+   "cat": "베이커리 & 디저트 & 샌드위치",
+   "status": "photo",
+   "reason": ""
+  },
+  {
+   "name": "플레인베이글(6ea/pk)",
+   "code": "776",
+   "cat": "베이커리 & 디저트 & 샌드위치",
+   "status": "missing",
+   "reason": "본사 카탈로그 사진 주소가 만료됨(내려받기 404)"
+  },
+  {
+   "name": "[발주불가]불고기파니니(12ea/box)",
+   "code": "1199",
+   "cat": "베이커리 & 디저트 & 샌드위치",
+   "status": "photo",
+   "reason": ""
+  },
+  {
+   "name": "에그타르트(18ea/pk)",
+   "code": "1310",
+   "cat": "베이커리 & 디저트 & 샌드위치",
+   "status": "missing",
+   "reason": "본사 카탈로그에 이 품목 사진이 없음"
+  },
+  {
+   "name": "크로크무슈(12ea/box)",
+   "code": "1143",
+   "cat": "베이커리 & 디저트 & 샌드위치",
+   "status": "photo",
+   "reason": ""
+  },
+  {
+   "name": "페스츄리호두과자(50ea/pk)",
+   "code": "1291",
+   "cat": "베이커리 & 디저트 & 샌드위치",
+   "status": "missing",
+   "reason": "본사 카탈로그에 이 품목 사진이 없음"
+  },
+  {
+   "name": "핫치킨브리또(12EA/box)",
+   "code": "930",
+   "cat": "베이커리 & 디저트 & 샌드위치",
+   "status": "missing",
+   "reason": "본사 카탈로그 사진 주소가 만료됨(내려받기 404)"
+  },
+  {
+   "name": "어니언베이글(6ea/pk)",
+   "code": "777",
+   "cat": "베이커리 & 디저트 & 샌드위치",
+   "status": "photo",
+   "reason": ""
+  },
+  {
+   "name": "피자브레드(10ea/box)",
+   "code": "1232",
+   "cat": "베이커리 & 디저트 & 샌드위치",
+   "status": "photo",
+   "reason": ""
+  },
+  {
+   "name": "계란듬뿍샐러드",
+   "code": "666",
+   "cat": "베이커리 & 디저트 & 샌드위치",
+   "status": "photo",
+   "reason": ""
+  },
+  {
+   "name": "냉동건조레드커런트(50G)",
+   "code": "992",
+   "cat": "토핑 & 식자재",
+   "status": "photo",
+   "reason": ""
+  },
+  {
+   "name": "눈꽃치즈핫도그(10ea/box)",
+   "code": "1285",
+   "cat": "베이커리 & 디저트 & 샌드위치",
+   "status": "missing",
+   "reason": "본사 카탈로그에 이 품목 사진이 없음"
+  },
+  {
+   "name": "떡볶이(320g/PK)",
+   "code": "1144",
+   "cat": "베이커리 & 디저트 & 샌드위치",
+   "status": "photo",
+   "reason": ""
+  },
+  {
+   "name": "렐리쉬핫도그(10ea/box)",
+   "code": "1284",
+   "cat": "베이커리 & 디저트 & 샌드위치",
+   "status": "missing",
+   "reason": "본사 카탈로그에 이 품목 사진이 없음"
+  },
+  {
+   "name": "모닝롤(20EA/PACK)",
+   "code": "668",
+   "cat": "베이커리 & 디저트 & 샌드위치",
+   "status": "missing",
+   "reason": "본사 카탈로그 사진 주소가 만료됨(내려받기 404)"
+  },
+  {
+   "name": "미니소시지츄러스(550g)",
+   "code": "1286",
+   "cat": "베이커리 & 디저트 & 샌드위치",
+   "status": "missing",
+   "reason": "본사 카탈로그에 이 품목 사진이 없음"
+  },
+  {
+   "name": "초코프레첼(45g*24ea/box)",
+   "code": "1236",
+   "cat": "베이커리 & 디저트 & 샌드위치",
+   "status": "photo",
+   "reason": ""
+  },
+  {
+   "name": "핫도그포장재(50ea/pk)",
+   "code": "1287",
+   "cat": "포장용기 & 봉투",
+   "status": "missing",
+   "reason": "본사 카탈로그에 이 품목 사진이 없음"
+  },
+  {
+   "name": "타피오카펄(60g)10ea/pk",
+   "code": "794",
+   "cat": "토핑 & 식자재",
+   "status": "photo",
+   "reason": ""
+  },
+  {
+   "name": "블루베리베이스(kg)",
+   "code": "1299",
+   "cat": "과일베이스 & 음료베이스",
+   "status": "missing",
+   "reason": "본사 카탈로그에 이 품목 사진이 없음"
+  },
+  {
+   "name": "홍차라떼얼그레이(500G)",
+   "code": "287",
+   "cat": "파우더류",
+   "status": "photo",
+   "reason": ""
+  },
+  {
+   "name": "오렌지베이스(1.8KG)",
+   "code": "1230",
+   "cat": "과일베이스 & 음료베이스",
+   "status": "photo",
+   "reason": ""
+  },
+  {
+   "name": "커피믹스파우더(KG)",
+   "code": "910",
+   "cat": "파우더류",
+   "status": "photo",
+   "reason": ""
+  },
+  {
+   "name": "건조오렌지(100g/pk)",
+   "code": "1172",
+   "cat": "토핑 & 식자재",
+   "status": "photo",
+   "reason": ""
+  },
+  {
+   "name": "바나나향베이스(1.2KG)",
+   "code": "1307",
+   "cat": "과일베이스 & 음료베이스",
+   "status": "missing",
+   "reason": "본사 카탈로그에 이 품목 사진이 없음"
+  },
+  {
+   "name": "꿀유자차1KG",
+   "code": "1034",
+   "cat": "과일베이스 & 음료베이스",
+   "status": "photo",
+   "reason": ""
+  },
+  {
+   "name": "레몬베이스(1.8kg)",
+   "code": "553",
+   "cat": "과일베이스 & 음료베이스",
+   "status": "photo",
+   "reason": ""
+  },
+  {
+   "name": "바나프레소미숫가루파우더(KG)",
+   "code": "1192",
+   "cat": "파우더류",
+   "status": "photo",
+   "reason": ""
+  },
+  {
+   "name": "얼그레이티[30EA/PK]",
+   "code": "1197",
+   "cat": "티 & 차류",
+   "status": "missing",
+   "reason": "본사 카탈로그에 이 품목 사진이 없음"
+  },
+  {
+   "name": "데메라라사탕수수(500g)",
+   "code": "1305",
+   "cat": "토핑 & 식자재",
+   "status": "missing",
+   "reason": "본사 카탈로그에 이 품목 사진이 없음"
+  },
+  {
+   "name": "사양벌꿀(KG)",
+   "code": "552",
+   "cat": "시럽 & 소스",
+   "status": "photo",
+   "reason": ""
+  },
+  {
+   "name": "제주말차파우더N(KG)",
+   "code": "1139",
+   "cat": "파우더류",
+   "status": "photo",
+   "reason": ""
+  },
+  {
+   "name": "허니배베이스(KG)",
+   "code": "984",
+   "cat": "과일베이스 & 음료베이스",
+   "status": "photo",
+   "reason": ""
+  },
+  {
+   "name": "대추쌍화차베이스(KG)",
+   "code": "597",
+   "cat": "과일베이스 & 음료베이스",
+   "status": "missing",
+   "reason": "본사 카탈로그 사진 주소가 만료됨(내려받기 404)"
+  },
+  {
+   "name": "망고스무디(2KG)",
+   "code": "204",
+   "cat": "과일베이스 & 음료베이스",
+   "status": "photo",
+   "reason": ""
+  },
+  {
+   "name": "아쌈티백[25ea/pk]",
+   "code": "1314",
+   "cat": "티 & 차류",
+   "status": "missing",
+   "reason": "본사 카탈로그에 이 품목 사진이 없음"
+  },
+  {
+   "name": "코코넛크림파우더(800g)",
+   "code": "1269",
+   "cat": "파우더류",
+   "status": "missing",
+   "reason": "본사 카탈로그에 이 품목 사진이 없음"
+  },
+  {
+   "name": "콜라겐워터젤리(kg)",
+   "code": "1298",
+   "cat": "토핑 & 식자재",
+   "status": "missing",
+   "reason": "본사 카탈로그에 이 품목 사진이 없음"
+  },
+  {
+   "name": "다크초코렛칩(KG)",
+   "code": "188",
+   "cat": "토핑 & 식자재",
+   "status": "photo",
+   "reason": ""
+  },
+  {
+   "name": "밀크쉐이크파우더(KG)",
+   "code": "508",
+   "cat": "파우더류",
+   "status": "photo",
+   "reason": ""
+  },
+  {
+   "name": "에너지베이스(1.8kg)",
+   "code": "1258",
+   "cat": "과일베이스 & 음료베이스",
+   "status": "photo",
+   "reason": ""
+  },
+  {
+   "name": "오미자베이스(1.5L) (1.5L)",
+   "code": null,
+   "cat": "과일베이스 & 음료베이스",
+   "status": "missing",
+   "reason": "본사 발주 카탈로그(2026-11-15 수집)에 없는 품목"
+  },
+  {
+   "name": "유자과즙베이스(1.2KG)",
+   "code": "973",
+   "cat": "과일베이스 & 음료베이스",
+   "status": "photo",
+   "reason": ""
+  },
+  {
+   "name": "이천쌀막걸리향베이스(kg)",
+   "code": "1304",
+   "cat": "과일베이스 & 음료베이스",
+   "status": "missing",
+   "reason": "본사 카탈로그에 이 품목 사진이 없음"
+  },
+  {
+   "name": "제로슈가얼그레이파우더(KG)",
+   "code": null,
+   "cat": "파우더류",
+   "status": "missing",
+   "reason": "본사 발주 카탈로그(2026-11-15 수집)에 없는 품목"
+  },
+  {
+   "name": "캐모마일[30EA/PK]",
+   "code": "1196",
+   "cat": "티 & 차류",
+   "status": "photo",
+   "reason": ""
+  },
+  {
+   "name": "허니자몽",
+   "code": "880",
+   "cat": "과일베이스 & 음료베이스",
+   "status": "photo",
+   "reason": ""
+  },
+  {
+   "name": "흑당시럽(1L)",
+   "code": "383",
+   "cat": "시럽 & 소스",
+   "status": "missing",
+   "reason": "본사 카탈로그 사진 주소가 만료됨(내려받기 404)"
+  },
+  {
+   "name": "2023딸기베이스",
+   "code": "830",
+   "cat": "과일베이스 & 음료베이스",
+   "status": "photo",
+   "reason": ""
+  },
+  {
+   "name": "공주밤베이스(kg)",
+   "code": "1303",
+   "cat": "과일베이스 & 음료베이스",
+   "status": "missing",
+   "reason": "본사 카탈로그에 이 품목 사진이 없음"
+  },
+  {
+   "name": "꿀영암고구마페이스트(KG)",
+   "code": "1024",
+   "cat": "과일베이스 & 음료베이스",
+   "status": "photo",
+   "reason": ""
+  },
+  {
+   "name": "대추슬라이스칩(130G)",
+   "code": "598",
+   "cat": "토핑 & 식자재",
+   "status": "photo",
+   "reason": ""
+  },
+  {
+   "name": "딸기시럽(1L)",
+   "code": "343",
+   "cat": "시럽 & 소스",
+   "status": "photo",
+   "reason": ""
+  },
+  {
+   "name": "시나몬파우더(180G)",
+   "code": "189",
+   "cat": "파우더류",
+   "status": "photo",
+   "reason": ""
+  },
+  {
+   "name": "실론블랙퍼스트[20ea/pk]",
+   "code": "779",
+   "cat": "티 & 차류",
+   "status": "photo",
+   "reason": ""
+  },
+  {
+   "name": "옥수수수염차(KG)",
+   "code": "1320",
+   "cat": "과일베이스 & 음료베이스",
+   "status": "missing",
+   "reason": "본사 카탈로그에 이 품목 사진이 없음"
+  },
+  {
+   "name": "자몽베이스(1.8KG)",
+   "code": "565",
+   "cat": "과일베이스 & 음료베이스",
+   "status": "photo",
+   "reason": ""
+  },
+  {
+   "name": "저당피치애사비(520g)",
+   "code": "1292",
+   "cat": "과일베이스 & 음료베이스",
+   "status": "missing",
+   "reason": "본사 카탈로그에 이 품목 사진이 없음"
+  },
+  {
+   "name": "코코넛칩(500g)",
+   "code": "1282",
+   "cat": "토핑 & 식자재",
+   "status": "missing",
+   "reason": "본사 카탈로그에 이 품목 사진이 없음"
+  },
+  {
+   "name": "페퍼민트티[30EA/PK]",
+   "code": "1195",
+   "cat": "티 & 차류",
+   "status": "photo",
+   "reason": ""
+  },
+  {
+   "name": "히비스커스티[30EA/PK]",
+   "code": "1259",
+   "cat": "티 & 차류",
+   "status": "photo",
+   "reason": ""
+  },
+  {
+   "name": "[발주불가]리얼제주당근베이스(1KG)",
+   "code": "1231",
+   "cat": "과일베이스 & 음료베이스",
+   "status": "photo",
+   "reason": ""
+  },
+  {
+   "name": "[발주불가]흑임자파우더(1kg)",
+   "code": "1321",
+   "cat": "파우더류",
+   "status": "missing",
+   "reason": "본사 카탈로그에 이 품목 사진이 없음"
+  },
+  {
+   "name": "그래놀라(KG/EA)",
+   "code": "1245",
+   "cat": "토핑 & 식자재",
+   "status": "photo",
+   "reason": ""
+  },
+  {
+   "name": "루이보스오렌지티[30EA/PK]",
+   "code": "1159",
+   "cat": "티 & 차류",
+   "status": "photo",
+   "reason": ""
+  },
+  {
+   "name": "모데나발사믹식초(250ml)",
+   "code": "1297",
+   "cat": "토핑 & 식자재",
+   "status": "missing",
+   "reason": "본사 카탈로그에 이 품목 사진이 없음"
+  },
+  {
+   "name": "바나프레소시나몬시럽",
+   "code": "848",
+   "cat": "시럽 & 소스",
+   "status": "photo",
+   "reason": ""
+  },
+  {
+   "name": "시나몬스틱(30ea/pk)",
+   "code": "602",
+   "cat": "토핑 & 식자재",
+   "status": "photo",
+   "reason": ""
+  },
+  {
+   "name": "아몬드브리틀(500G)",
+   "code": "605",
+   "cat": "토핑 & 식자재",
+   "status": "photo",
+   "reason": ""
+  },
+  {
+   "name": "청포도톡톡베이스(1.2KG)",
+   "code": "202",
+   "cat": "과일베이스 & 음료베이스",
+   "status": "photo",
+   "reason": ""
+  },
+  {
+   "name": "초콜릿소스(1.25kg)",
+   "code": "1272",
+   "cat": "시럽 & 소스",
+   "status": "missing",
+   "reason": "본사 카탈로그에 이 품목 사진이 없음"
+  },
+  {
+   "name": "카라멜소스(1.2kg)",
+   "code": "1273",
+   "cat": "시럽 & 소스",
+   "status": "missing",
+   "reason": "본사 카탈로그에 이 품목 사진이 없음"
+  },
+  {
+   "name": "쿨라임민트베이스(1.2kg/ea)",
+   "code": "1119",
+   "cat": "과일베이스 & 음료베이스",
+   "status": "photo",
+   "reason": ""
+  },
+  {
+   "name": "크림샌드분태(KG)",
+   "code": "184",
+   "cat": "토핑 & 식자재",
+   "status": "photo",
+   "reason": ""
+  },
+  {
+   "name": "토피넛파우더(KG)",
+   "code": "604",
+   "cat": "파우더류",
+   "status": "photo",
+   "reason": ""
+  },
+  {
+   "name": "토핑인절미(1.5KG)",
+   "code": "1242",
+   "cat": "토핑 & 식자재",
+   "status": "photo",
+   "reason": ""
+  },
+  {
+   "name": "통통단팥(3KG)",
+   "code": "1189",
+   "cat": "토핑 & 식자재",
+   "status": "photo",
+   "reason": ""
+  },
+  {
+   "name": "통후추(50G)",
+   "code": "1241",
+   "cat": "토핑 & 식자재",
+   "status": "photo",
+   "reason": ""
+  },
+  {
+   "name": "파파야시럽(kg)",
+   "code": "1270",
+   "cat": "시럽 & 소스",
+   "status": "missing",
+   "reason": "본사 카탈로그에 이 품목 사진이 없음"
+  },
+  {
+   "name": "프로틴미숫가루파우더(KG)",
+   "code": "844",
+   "cat": "파우더류",
+   "status": "photo",
+   "reason": ""
+  },
+  {
+   "name": "핑크라떼베이스(KG)",
+   "code": "1150",
+   "cat": "과일베이스 & 음료베이스",
+   "status": "photo",
+   "reason": ""
+  },
+  {
+   "name": "핑크솔트케인시럽(2KG)",
+   "code": "923",
+   "cat": "시럽 & 소스",
+   "status": "photo",
+   "reason": ""
+  },
+  {
+   "name": "헛개베이스(850g)",
+   "code": "1075",
+   "cat": "과일베이스 & 음료베이스",
+   "status": "photo",
+   "reason": ""
+  },
+  {
+   "name": "헤이즐넛시럽(750ML)",
+   "code": "212",
+   "cat": "시럽 & 소스",
+   "status": "photo",
+   "reason": ""
+  },
+  {
+   "name": "아이스컵(10oz*78파이)50ea/pk",
+   "code": "926",
+   "cat": "컵 & 컵홀더 & 일회용품",
+   "status": "photo",
+   "reason": ""
+  },
+  {
+   "name": "돔리드(10oz*78파이)100ea/pk",
+   "code": "1157",
+   "cat": "컵 & 컵홀더 & 일회용품",
+   "status": "photo",
+   "reason": ""
+  },
+  {
+   "name": "버블스트로우(12*25/로고)/200ea/pk",
+   "code": "231",
+   "cat": "컵 & 컵홀더 & 일회용품",
+   "status": "photo",
+   "reason": ""
+  },
+  {
+   "name": "핫리드(92파이/화이트)1000ea",
+   "code": "1281",
+   "cat": "컵 & 컵홀더 & 일회용품",
+   "status": "missing",
+   "reason": "본사 카탈로그에 이 품목 사진이 없음"
+  },
+  {
+   "name": "빅머핀봉투(500ea/pk)",
+   "code": "1153",
+   "cat": "포장용기 & 봉투",
+   "status": "photo",
+   "reason": ""
+  },
+  {
+   "name": "컵캐리어(종이)/200ea",
+   "code": "336",
+   "cat": "컵 & 컵홀더 & 일회용품",
+   "status": "missing",
+   "reason": "본사 카탈로그 사진 주소가 만료됨(내려받기 404)"
+  },
+  {
+   "name": "포장박스_소(50ea/pk)",
+   "code": "1169",
+   "cat": "포장용기 & 봉투",
+   "status": "photo",
+   "reason": ""
+  },
+  {
+   "name": "모닝샌드위치뚜껑(100매)",
+   "code": "976",
+   "cat": "포장용기 & 봉투",
+   "status": "photo",
+   "reason": ""
+  },
+  {
+   "name": "모닝샌드위치용기(100매)",
+   "code": "956",
+   "cat": "포장용기 & 봉투",
+   "status": "photo",
+   "reason": ""
+  },
+  {
+   "name": "바나프레소포장박스(20ea/pk)",
+   "code": "1122",
+   "cat": "포장용기 & 봉투",
+   "status": "photo",
+   "reason": ""
+  },
+  {
+   "name": "쓰레기봉투(50매/76*94/80L대)",
+   "code": "73",
+   "cat": "포장용기 & 봉투",
+   "status": "missing",
+   "reason": "본사 카탈로그 사진 주소가 만료됨(내려받기 404)"
+  },
+  {
+   "name": "원형로고스티커(250EA/PACK)",
+   "code": "248",
+   "cat": "포장용기 & 봉투",
+   "status": "missing",
+   "reason": "본사 카탈로그 사진 주소가 만료됨(내려받기 404)"
+  },
+  {
+   "name": "크린백대 (100EA/PK)",
+   "code": "506",
+   "cat": "포장용기 & 봉투",
+   "status": "missing",
+   "reason": "본사 카탈로그 사진 주소가 만료됨(내려받기 404)"
+  },
+  {
+   "name": "크린백소(17*25*100EA/크린랩)",
+   "code": "277",
+   "cat": "포장용기 & 봉투",
+   "status": "missing",
+   "reason": "본사 카탈로그 사진 주소가 만료됨(내려받기 404)"
+  },
+  {
+   "name": "다회용아이스컵(24oz)",
+   "code": "845",
+   "cat": "바 기물 & 펌프 & 용기",
+   "status": "photo",
+   "reason": ""
+  },
+  {
+   "name": "돔리드디스펜서",
+   "code": null,
+   "cat": "바 기물 & 펌프 & 용기",
+   "status": "missing",
+   "reason": "본사 발주 카탈로그(2026-11-15 수집)에 없는 품목"
+  },
+  {
+   "name": "페이퍼타올(핸드/100밴드/팜파스)",
+   "code": "1074",
+   "cat": "위생 & 청소 & 세제",
+   "status": "photo",
+   "reason": ""
+  },
+  {
+   "name": "포스영수증",
+   "code": "308",
+   "cat": "기타 잡자재",
+   "status": "missing",
+   "reason": "본사 카탈로그 사진 주소가 만료됨(내려받기 404)"
+  },
+  {
+   "name": "냅킨(칵테일/로고)400ea/pk",
+   "code": "228",
+   "cat": "기타 잡자재",
+   "status": "photo",
+   "reason": ""
+  },
+  {
+   "name": "일회용포크[100ea/pk]",
+   "code": "487",
+   "cat": "기타 잡자재",
+   "status": "missing",
+   "reason": "본사 카탈로그 사진 주소가 만료됨(내려받기 404)"
+  },
+  {
+   "name": "글레드매직랩[대]",
+   "code": "875",
+   "cat": "포장용기 & 봉투",
+   "status": "photo",
+   "reason": ""
+  },
+  {
+   "name": "제빙기세척제(200ml)",
+   "code": "1134",
+   "cat": "위생 & 청소 & 세제",
+   "status": "photo",
+   "reason": ""
+  },
+  {
+   "name": "머신세정제(62EA/PACK)",
+   "code": "288",
+   "cat": "기타 잡자재",
+   "status": "missing",
+   "reason": "본사 카탈로그 사진 주소가 만료됨(내려받기 404)"
+  },
+  {
+   "name": "에스프레소잔(3OZ) (80ml)",
+   "code": "1188",
+   "cat": "기타 잡자재",
+   "status": "photo",
+   "reason": ""
+  },
+  {
+   "name": "비닐봉투(투명/로고)100ea/pk",
+   "code": "236",
+   "cat": "포장용기 & 봉투",
+   "status": "photo",
+   "reason": ""
+  },
+  {
+   "name": "아이스크림스쿱(노랑)",
+   "code": "1248",
+   "cat": "기타 잡자재",
+   "status": "missing",
+   "reason": "본사 카탈로그에 이 품목 사진이 없음"
+  },
+  {
+   "name": "일회용나이프[100ea/pk]",
+   "code": "811",
+   "cat": "기타 잡자재",
+   "status": "photo",
+   "reason": ""
+  },
+  {
+   "name": "15ml펌프(포모나신형대체품)",
+   "code": "326",
+   "cat": "바 기물 & 펌프 & 용기",
+   "status": "photo",
+   "reason": ""
+  },
+  {
+   "name": "가루세제[800G]",
+   "code": "344",
+   "cat": "위생 & 청소 & 세제",
+   "status": "missing",
+   "reason": "본사 카탈로그 사진 주소가 만료됨(내려받기 404)"
+  },
+  {
+   "name": "노랑수세미(망사)",
+   "code": "1099",
+   "cat": "위생 & 청소 & 세제",
+   "status": "photo",
+   "reason": ""
+  },
+  {
+   "name": "다목적세정제(740ml)",
+   "code": "1050",
+   "cat": "위생 & 청소 & 세제",
+   "status": "missing",
+   "reason": "본사 카탈로그 사진 주소가 만료됨(내려받기 404)"
+  },
+  {
+   "name": "다용도캔오프너(11cm)",
+   "code": "1254",
+   "cat": "바 기물 & 펌프 & 용기",
+   "status": "missing",
+   "reason": "본사 카탈로그에 이 품목 사진이 없음"
+  },
+  {
+   "name": "다회용아이스컵(20oz)",
+   "code": "1247",
+   "cat": "바 기물 & 펌프 & 용기",
+   "status": "missing",
+   "reason": "본사 카탈로그에 이 품목 사진이 없음"
+  },
+  {
+   "name": "다회용아이스컵(32oz)",
+   "code": "1162",
+   "cat": "바 기물 & 펌프 & 용기",
+   "status": "photo",
+   "reason": ""
+  },
+  {
+   "name": "두루마리휴지(뽀삐)/10ea/bx",
+   "code": "503",
+   "cat": "위생 & 청소 & 세제",
+   "status": "photo",
+   "reason": ""
+  },
+  {
+   "name": "디카페인샷잔(블렌더용)/8oz",
+   "code": "1210",
+   "cat": "바 기물 & 펌프 & 용기",
+   "status": "photo",
+   "reason": ""
+  },
+  {
+   "name": "라벨건용지",
+   "code": "505",
+   "cat": "위생 & 청소 & 세제",
+   "status": "missing",
+   "reason": "본사 카탈로그 사진 주소가 만료됨(내려받기 404)"
+  },
+  {
+   "name": "라벨건잉크",
+   "code": "1092",
+   "cat": "위생 & 청소 & 세제",
+   "status": "photo",
+   "reason": ""
+  },
+  {
+   "name": "락스(1KG)",
+   "code": "283",
+   "cat": "위생 & 청소 & 세제",
+   "status": "missing",
+   "reason": "본사 카탈로그 사진 주소가 만료됨(내려받기 404)"
+  },
+  {
+   "name": "마카롱트레이",
+   "code": "1023",
+   "cat": "바 기물 & 펌프 & 용기",
+   "status": "photo",
+   "reason": ""
+  },
+  {
+   "name": "물피처(2L)",
+   "code": "428",
+   "cat": "바 기물 & 펌프 & 용기",
+   "status": "missing",
+   "reason": "본사 카탈로그 사진 주소가 만료됨(내려받기 404)"
+  },
+  {
+   "name": "바나발매트(900*600)",
+   "code": "1283",
+   "cat": "위생 & 청소 & 세제",
+   "status": "photo",
+   "reason": ""
+  },
+  {
+   "name": "바스푼(24CM)",
+   "code": "416",
+   "cat": "바 기물 & 펌프 & 용기",
+   "status": "photo",
+   "reason": ""
+  },
+  {
+   "name": "바이오크린콜(1L)",
+   "code": "1237",
+   "cat": "위생 & 청소 & 세제",
+   "status": "missing",
+   "reason": "본사 카탈로그에 이 품목 사진이 없음"
+  },
+  {
+   "name": "베이스물통(2L)",
+   "code": "427",
+   "cat": "바 기물 & 펌프 & 용기",
+   "status": "missing",
+   "reason": "본사 카탈로그 사진 주소가 만료됨(내려받기 404)"
+  },
+  {
+   "name": "삼각거품기(24CM)",
+   "code": "92",
+   "cat": "바 기물 & 펌프 & 용기",
+   "status": "missing",
+   "reason": "본사 카탈로그 사진 주소가 만료됨(내려받기 404)"
+  },
+  {
+   "name": "샷잔(블렌더용)_8oz",
+   "code": "415",
+   "cat": "바 기물 & 펌프 & 용기",
+   "status": "photo",
+   "reason": ""
+  },
+  {
+   "name": "손세정제(500ml)",
+   "code": "298",
+   "cat": "위생 & 청소 & 세제",
+   "status": "photo",
+   "reason": ""
+  },
+  {
+   "name": "손소독제",
+   "code": "554",
+   "cat": "위생 & 청소 & 세제",
+   "status": "missing",
+   "reason": "본사 카탈로그 사진 주소가 만료됨(내려받기 404)"
+  },
+  {
+   "name": "쉐이크보틀",
+   "code": "1187",
+   "cat": "바 기물 & 펌프 & 용기",
+   "status": "missing",
+   "reason": "본사 카탈로그에 이 품목 사진이 없음"
+  },
+  {
+   "name": "스팀행주[화이트]",
+   "code": "75",
+   "cat": "위생 & 청소 & 세제",
+   "status": "missing",
+   "reason": "본사 카탈로그 사진 주소가 만료됨(내려받기 404)"
+  },
+  {
+   "name": "시럽펌프(공용)",
+   "code": "324",
+   "cat": "바 기물 & 펌프 & 용기",
+   "status": "photo",
+   "reason": ""
+  },
+  {
+   "name": "시럽펌프(마리브리자드)",
+   "code": "329",
+   "cat": "바 기물 & 펌프 & 용기",
+   "status": "photo",
+   "reason": ""
+  },
+  {
+   "name": "와이프올행주노랑[50ea/pk]",
+   "code": "1256",
+   "cat": "위생 & 청소 & 세제",
+   "status": "missing",
+   "reason": "본사 카탈로그에 이 품목 사진이 없음"
+  },
+  {
+   "name": "와이프올행주핑크[50ea/pk]",
+   "code": "1257",
+   "cat": "위생 & 청소 & 세제",
+   "status": "missing",
+   "reason": "본사 카탈로그에 이 품목 사진이 없음"
+  },
+  {
+   "name": "유리세정제(EA)",
+   "code": "368",
+   "cat": "위생 & 청소 & 세제",
+   "status": "missing",
+   "reason": "본사 카탈로그 사진 주소가 만료됨(내려받기 404)"
+  },
+  {
+   "name": "인쇄다회용아이스컵(10oz)",
+   "code": "1280",
+   "cat": "바 기물 & 펌프 & 용기",
+   "status": "missing",
+   "reason": "본사 카탈로그에 이 품목 사진이 없음"
+  },
+  {
+   "name": "일회용장갑(50매)",
+   "code": "125",
+   "cat": "위생 & 청소 & 세제",
+   "status": "missing",
+   "reason": "본사 카탈로그 사진 주소가 만료됨(내려받기 404)"
+  },
+  {
+   "name": "포모나펌프(구형/톡톡/시럽용)",
+   "code": "406",
+   "cat": "바 기물 & 펌프 & 용기",
+   "status": "missing",
+   "reason": "본사 카탈로그 사진 주소가 만료됨(내려받기 404)"
+  },
+  {
+   "name": "핑크수세미(망사)",
+   "code": "295",
+   "cat": "위생 & 청소 & 세제",
+   "status": "missing",
+   "reason": "본사 카탈로그 사진 주소가 만료됨(내려받기 404)"
+  },
+  {
+   "name": "호퍼청소기",
+   "code": "912",
+   "cat": "위생 & 청소 & 세제",
+   "status": "photo",
+   "reason": ""
+  },
+  {
+   "name": "화이트니트릴장갑M[100EA/box]",
+   "code": "1251",
+   "cat": "위생 & 청소 & 세제",
+   "status": "missing",
+   "reason": "본사 카탈로그에 이 품목 사진이 없음"
+  },
+  {
+   "name": "화이트니트릴장갑S[100EA/box]",
+   "code": "1250",
+   "cat": "위생 & 청소 & 세제",
+   "status": "missing",
+   "reason": "본사 카탈로그에 이 품목 사진이 없음"
+  },
+  {
+   "name": "빅머그컵600ml(R1)",
+   "code": "1183",
+   "cat": "MD상품 & 음료",
+   "status": "photo",
+   "reason": ""
+  },
+  {
+   "name": "2024동계유니폼(3호/XL)",
+   "code": "1056",
+   "cat": "유니폼 & 의류",
+   "status": "photo",
+   "reason": ""
+  },
+  {
+   "name": "2026동계유니폼(브라운/L)",
+   "code": "1316",
+   "cat": "유니폼 & 의류",
+   "status": "missing",
+   "reason": "본사 카탈로그에 이 품목 사진이 없음"
+  },
+  {
+   "name": "35cm애착에티(ea)",
+   "code": "1226",
+   "cat": "MD상품 & 음료",
+   "status": "missing",
+   "reason": "본사 카탈로그에 이 품목 사진이 없음"
+  },
+  {
+   "name": "로이첸텀블러(핑크)",
+   "code": "1029",
+   "cat": "MD상품 & 음료",
+   "status": "photo",
+   "reason": ""
+  },
+  {
+   "name": "에티의자[DP용](ea)",
+   "code": "1229",
+   "cat": "MD상품 & 음료",
+   "status": "missing",
+   "reason": "본사 카탈로그에 이 품목 사진이 없음"
+  },
+  {
+   "name": "에티키링15cm",
+   "code": "1262",
+   "cat": "MD상품 & 음료",
+   "status": "missing",
+   "reason": "본사 카탈로그에 이 품목 사진이 없음"
+  },
+  {
+   "name": "2024동계유니폼(1호/M)",
+   "code": "1054",
+   "cat": "유니폼 & 의류",
+   "status": "photo",
+   "reason": ""
+  },
+  {
+   "name": "2024동계유니폼(2호/L)",
+   "code": "1055",
+   "cat": "유니폼 & 의류",
+   "status": "photo",
+   "reason": ""
+  },
+  {
+   "name": "2024동계유니폼(4호/3XL)",
+   "code": "1057",
+   "cat": "유니폼 & 의류",
+   "status": "photo",
+   "reason": ""
+  },
+  {
+   "name": "2026동계유니폼(브라운/3XL)",
+   "code": "1318",
+   "cat": "유니폼 & 의류",
+   "status": "missing",
+   "reason": "본사 카탈로그에 이 품목 사진이 없음"
+  },
+  {
+   "name": "2026동계유니폼(브라운/M)",
+   "code": "1315",
+   "cat": "유니폼 & 의류",
+   "status": "missing",
+   "reason": "본사 카탈로그에 이 품목 사진이 없음"
+  },
+  {
+   "name": "2026동계유니폼(브라운/XL)",
+   "code": "1317",
+   "cat": "유니폼 & 의류",
+   "status": "missing",
+   "reason": "본사 카탈로그에 이 품목 사진이 없음"
+  },
+  {
+   "name": "로이첸텀블러(민트)",
+   "code": "1174",
+   "cat": "MD상품 & 음료",
+   "status": "missing",
+   "reason": "본사 카탈로그에 이 품목 사진이 없음"
+  },
+  {
+   "name": "리유저블텀블러(핑크)",
+   "code": "541",
+   "cat": "MD상품 & 음료",
+   "status": "missing",
+   "reason": "본사 카탈로그 사진 주소가 만료됨(내려받기 404)"
+  },
+  {
+   "name": "뽀로로딸기(235ml)",
+   "code": "1177",
+   "cat": "MD상품 & 음료",
+   "status": "missing",
+   "reason": "본사 카탈로그에 이 품목 사진이 없음"
+  },
+  {
+   "name": "뽀로로밀크(235ml)",
+   "code": "1176",
+   "cat": "MD상품 & 음료",
+   "status": "missing",
+   "reason": "본사 카탈로그에 이 품목 사진이 없음"
+  },
+  {
+   "name": "뽀로로보리차(220ml)",
+   "code": "1178",
+   "cat": "MD상품 & 음료",
+   "status": "missing",
+   "reason": "본사 카탈로그에 이 품목 사진이 없음"
+  },
+  {
+   "name": "유니폼(모자)",
+   "code": "563",
+   "cat": "유니폼 & 의류",
+   "status": "missing",
+   "reason": "본사 카탈로그 사진 주소가 만료됨(내려받기 404)"
+  },
+  {
+   "name": "유니폼앞치마(신형)",
+   "code": "613",
+   "cat": "유니폼 & 의류",
+   "status": "missing",
+   "reason": "본사 카탈로그 사진 주소가 만료됨(내려받기 404)"
+  },
+  {
+   "name": "핑크하계유니폼셔츠(100)",
+   "code": "1276",
+   "cat": "유니폼 & 의류",
+   "status": "missing",
+   "reason": "본사 카탈로그에 이 품목 사진이 없음"
+  },
+  {
+   "name": "핑크하계유니폼셔츠(105)",
+   "code": "1277",
+   "cat": "유니폼 & 의류",
+   "status": "missing",
+   "reason": "본사 카탈로그에 이 품목 사진이 없음"
+  },
+  {
+   "name": "핑크하계유니폼셔츠(110)",
+   "code": "1278",
+   "cat": "유니폼 & 의류",
+   "status": "missing",
+   "reason": "본사 카탈로그에 이 품목 사진이 없음"
+  },
+  {
+   "name": "핑크하계유니폼셔츠(90)",
+   "code": "1274",
+   "cat": "유니폼 & 의류",
+   "status": "missing",
+   "reason": "본사 카탈로그에 이 품목 사진이 없음"
+  },
+  {
+   "name": "핑크하계유니폼셔츠(95)",
+   "code": "1275",
+   "cat": "유니폼 & 의류",
+   "status": "missing",
+   "reason": "본사 카탈로그에 이 품목 사진이 없음"
+  },
+  {
+   "name": "치즈마스카포네파우더(800g)",
+   "code": null,
+   "cat": "파우더류",
+   "status": "missing",
+   "reason": "본사 발주 카탈로그(2026-11-15 수집)에 없는 품목"
+  },
+  {
+   "name": "고구마맛탕(1kg/pk)",
+   "code": null,
+   "cat": "베이커리 & 디저트 & 샌드위치",
+   "status": "missing",
+   "reason": "본사 발주 카탈로그(2026-11-15 수집)에 없는 품목"
+  },
+  {
+   "name": "종이호일",
+   "code": null,
+   "cat": "기타 잡자재",
+   "status": "missing",
+   "reason": "본사 발주 카탈로그(2026-11-15 수집)에 없는 품목"
+  },
+  {
+   "name": "바나프레소보틀병(1.1L)",
+   "code": null,
+   "cat": "기타 잡자재",
+   "status": "missing",
+   "reason": "본사 발주 카탈로그(2026-11-15 수집)에 없는 품목"
+  },
+  {
+   "name": "감귤(5kg/box)",
+   "code": null,
+   "cat": "과일 & 신선식품",
+   "status": "missing",
+   "reason": "본사 발주 카탈로그(2026-11-15 수집)에 없는 품목"
+  },
+  {
+   "name": "소불고기주먹밥(10ea/pk)",
+   "code": "1289",
+   "cat": "베이커리 & 디저트 & 샌드위치",
+   "status": "missing",
+   "reason": "본사 카탈로그에 이 품목 사진이 없음"
+  }
+ ]
+}
