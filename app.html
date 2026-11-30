@@ -2170,6 +2170,16 @@ input.b-biginp{border:0;border-radius:0;height:auto;padding:0;font-size:50px;fon
 .b-oi .itth img{width:100%;height:100%;object-fit:cover;object-position:center;image-rendering:auto;display:block}   /* v4.13.3 — 정사각으로 구운 사진이 칸을 꽉 채운다(여백 없음) */
 .b-oi .itth.none{background:#FBF6F4;border-color:#F3E9E4}
 .b-oi .itth.none .x-i{width:23px;height:23px;color:#CBB2A9;stroke-width:1.7}
+/* v4.13.8 — 발주 인기 순위 배지·정렬 칩. 기존 줄 모양을 건드리지 않는다(배지는 둘째 줄 맨 앞). */
+.b-oi .tx i.b-rk{display:inline-block;font-style:normal;font-weight:800;font-size:10.5px;line-height:15px;
+  padding:0 5px;margin-right:5px;border-radius:6px;background:#FBEDE7;color:#B0653F;vertical-align:1px}
+.b-oi .tx i.b-rk.top{background:var(--pink);color:#FFF}
+.b-popbar{display:flex;align-items:center;gap:6px;padding:0 3px 10px 1px;min-width:0}
+.b-pchip{flex:0 0 auto;height:30px;padding:0 12px;border-radius:10px;border:1px solid var(--b-line);
+  background:#FFF;color:#8C7E76;font-size:12.5px;font-weight:750}
+.b-pchip.on{background:var(--b-ink);color:#FFF;border-color:var(--b-ink);font-weight:800}
+.b-pnote{flex:1 1 auto;min-width:0;text-align:right;font-size:11px;color:#9C8D86;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .b-oi .itth:active{opacity:.85}
 /* 이름은 네 줄까지 — 썸네일이 들어와도 품명이 잘리지 않게(전에는 한 줄 말줄임).
    v4.12.46 — 검수 보통 결함(360px 두 품목 잘림) 수정. word-break:keep-all 만으로는
@@ -3627,7 +3637,7 @@ function buildPrice_(){
   for (var _pi = 0; _pi < PRICE_RAW.length; _pi++) { PRICE[PRICE_RAW[_pi][0]] = PRICE_RAW[_pi][1]; }
 }
 buildPrice_();
-var APP_VER = 'v4.13.7 발주 품목 사진 선명도 — 원본에서 정사각 크롭·96/192/640 WebP·srcset(레티나)·확대 640 · 앞선 v4.13.6 2026-12-01';var S = {
+var APP_VER = 'v4.13.8 발주 인기 순위 — 달력 한 달(이번 달, 없으면 직전 달) 실제 발주 이력으로 1차 발주 횟수·2차 수량 집계, 상위 10위 배지·인기순 정렬(기본 정렬 유지)·이력 없으면 숨김 · 앞선 v4.13.7 2026-12-01';var S = {
   tab:'stock',
   xApplyNeeds: [],   /* v4.12.27 — 재고 이름이 맞지 않아 수량을 넣지 못한 품목(서버 needs) */
   notices:[],
@@ -3657,6 +3667,8 @@ var APP_VER = 'v4.13.7 발주 품목 사진 선명도 — 원본에서 정사각
   orderQ:'',
   orderFilter:'all',
   ord:{},
+  xOrdSort:'def',      /* v4.13.8 — 발주 목록 정렬. 기본(def)은 기존 구역 그대로, 인기순(pop)만 더한다 */
+  xPop:null,           /* v4.13.8 — 인기 순위 집계 캐시(발주 이력이 새로 오거나 달이 바뀔 때만 다시 계산) */
   saving:false,
   ready:false,
   /* v4.12.24 — 저장해 둔 지난 값으로 먼저 그린 상태. 새 값을 받으면 false 로 돌아간다. */
@@ -10860,6 +10872,12 @@ document.addEventListener('click', function(ev){
   if(act === 'submitDoc'){ S.xDocForm = false; S.xSheet = 'notice'; render(); return; }
   if(act === 'openLib'){ scrollSheetTop(); return; }
   if(act === 'zoomImg'){ xImgZoom(el.getAttribute('data-u') || '', el.getAttribute('data-lab') || ''); return; }
+  if(act === 'xOrdSort'){
+    S.xOrdSort = (el.getAttribute('data-v') === 'pop') ? 'pop' : 'def';
+    render();
+    var mm = $('#main'); if(mm && S.xOrdSort === 'pop') mm.scrollTop = Math.min(mm.scrollTop, 400);
+    return;
+  }
   if(act === 'closeImg'){ xImgZoomClose(); return; }
   if(act === 'zoomLevel'){ xImgZoomLevel(parseFloat(el.getAttribute('data-l')) || 1); return; }
   if(act === 'docText'){ xDocTextToggle(el.getAttribute('data-id')); return; }
@@ -12367,6 +12385,98 @@ function bGoStep(d){
   bFocusNow();
 }
 
+/* ================================================================ v4.13.8 — 발주 인기 순위
+ * 동환 님 지시(2026-11-30 23:57) "발주 품목 인기 순위도 넣어줘."
+ *   · 기준은 매출 인기가 아니라 **우리 매장의 실제 발주 이력**(앱이 이미 받아 두는 S.flow.orders).
+ *     1차 = 발주 횟수(그 품목이 들어간 발주 건수), 2차 = 총 발주수량.
+ *   · 기간은 **달력 한 달(1일~말일)**. 이번 달 발주가 없으면 직전 달로 넘어가고 이유를 적는다.
+ *     달이 바뀌면 날짜 계산으로 자동으로 그 달이 된다(하드코딩 없음).
+ *   · 집계는 한 번만 하고 S.flow 가 새로 오거나 달이 바뀔 때만 다시 한다 → 발주 탭 진입에 더 드는 일이 없다.
+ *   · 이력이 없으면(S.flow 없음·빈 달) 순위 UI 자체를 그리지 않는다 — 목록·검색·발주는 그대로.
+ * ==================================================================== */
+function xPopMonthKey(d){
+  var m = d.getMonth() + 1;
+  return d.getFullYear() + '-' + (m < 10 ? '0' : '') + m;
+}
+function xPopToday(){
+  var t = String(S.today || '').slice(0, 10);
+  var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(t);
+  if(m) return new Date(+m[1], +m[2] - 1, +m[3]);
+  return new Date();
+}
+function xPopAgg(){
+  var list = (S.flow && S.flow.orders) || [];
+  var today = xPopToday();
+  var sig = String(S.flowAt || 0) + '|' + list.length + '|' + xPopMonthKey(today);
+  if(S.xPop && S.xPop.sig === sig) return S.xPop;
+  var y = today.getFullYear(), mo = today.getMonth();
+  var cur = xPopMonthKey(new Date(y, mo, 1));
+  var prev = xPopMonthKey(new Date(y, mo - 1, 1));
+  var per = {}, cnt = {};
+  for(var i = 0; i < list.length; i++){
+    var o = list[i], at = String((o && o.at) || '');
+    var ym = at.slice(0, 7);
+    if(!/^\d{4}-\d{2}$/.test(ym)) continue;
+    cnt[ym] = (cnt[ym] || 0) + 1;
+    if(!per[ym]) per[ym] = {};
+    var seen = {}, lines = (o && o.lines) || [];
+    for(var j = 0; j < lines.length; j++){
+      var nm = String((lines[j] && lines[j].name) || '').trim();
+      if(!nm || seen[nm]) continue;         /* 한 발주 안에서 같은 품목은 한 번만 센다 */
+      seen[nm] = 1;
+      var r = per[ym][nm] || (per[ym][nm] = { n: nm, c: 0, q: 0, u: String((lines[j] && lines[j].unit) || '') });
+      r.c += 1;
+      r.q += (num(lines[j].qty) || 0);
+      if(!r.u) r.u = String((lines[j] && lines[j].unit) || '');
+    }
+  }
+  var pick = '', why = '';
+  if(cnt[cur]) pick = cur;
+  else if(cnt[prev]){ pick = prev; why = '이번 달 발주 없음'; }
+  /* 앱이 받는 발주 이력은 최근 30건까지다(서버 ORD_SHOW_MAX). 그 30건이 모두 고른 달에
+     들어 있으면 그 달 앞부분이 잘렸을 수 있으므로 화면에 '최근 30건 기준'이라고 밝힌다. */
+  var trunc = false;
+  if(pick && list.length){
+    var oldest = String((list[list.length - 1] || {}).at || '').slice(0, 7);
+    trunc = (list.length >= ((S.flow && S.flow.meta && S.flow.meta.showMax) || 30)) && oldest === pick;
+  }
+  var out = { sig: sig, ym: pick, label: pick ? parseInt(pick.slice(5, 7), 10) + '월' : '',
+              why: why, orders: pick ? (cnt[pick] || 0) : 0, list: [], rank: {}, trunc: trunc };
+  if(pick){
+    var rows = [], src = per[pick] || {};
+    for(var k in src){ if(src.hasOwnProperty(k)) rows.push(src[k]); }
+    rows.sort(function(a, b){
+      if(b.c !== a.c) return b.c - a.c;
+      if(b.q !== a.q) return b.q - a.q;
+      return a.n < b.n ? -1 : (a.n > b.n ? 1 : 0);
+    });
+    out.list = rows;
+    for(var z = 0; z < rows.length; z++) out.rank[rows[z].n] = z + 1;
+  }
+  S.xPop = out;
+  return out;
+}
+/* 카드 배지 — 상위 10위까지만 붙인다(그 아래는 화면을 어지럽히지 않게 표시하지 않는다). */
+function xPopBadge(name){
+  var p = xPopAgg();
+  if(!p.ym) return '';
+  var rk = p.rank[name] || 0;
+  if(!rk || rk > 10) return '';
+  return '<i class="b-rk' + (rk <= 3 ? ' top' : '') + '">' + rk + '위</i>';
+}
+/* 정렬 칩 — 이력이 있을 때만 나온다(없으면 아무것도 그리지 않아 기존 화면 그대로). */
+function xPopBar(){
+  var p = xPopAgg();
+  if(!p.ym) return '';
+  return '<div class="b-popbar">'
+    + '<button class="b-pchip' + (S.xOrdSort !== 'pop' ? ' on' : '') + '" data-act="xOrdSort" data-v="def">기본</button>'
+    + '<button class="b-pchip' + (S.xOrdSort === 'pop' ? ' on' : '') + '" data-act="xOrdSort" data-v="pop">인기순</button>'
+    + '<span class="b-pnote">' + esc(p.label) + ' 발주 기준'
+    + (p.why ? ' (' + esc(p.why) + ')' : '') + ' · ' + p.orders + '건'
+    + (p.trunc ? ' · 최근 30건 기준' : '') + '</span>'
+    + '</div>';
+}
+
 /* ================================================================ 발주 */
 function renderOrder(){
   bTabMark();
@@ -12387,6 +12497,7 @@ function renderOrder(){
   h += '<div class="x-sw"><div class="x-search">' + ic('search')
     + '<input type="text" id="xOrdQ" placeholder="발주 품목 검색" value="' + esc(S.xOrdQ || '') + '" autocomplete="off">'
     + '</div></div>';
+  h += xPopBar();
   h += '<div id="xOrdBody">' + xOrderListBody(rows) + '</div>';
   h += '<div class="x-note">부족은 안전재고에 모자란 양입니다. 목표재고는 주간소진 × 1.2(약 8일분)이고 안전재고가 더 크면 그 값이 하한입니다. '
     + '발주불가 ' + blockedCount() + '종은 목록에서 제외했습니다. 금액은 부가세 포함입니다.'
@@ -12418,6 +12529,33 @@ function xOrderListBody(rows){
     return '<div class="x-card"><div class="x-empty"><b>발주 가능 품목 없음</b>발주 가능한 품목이 없습니다</div></div>';
   }
   var q = String(S.xOrdQ || '').trim().toLowerCase();
+  /* v4.13.8 — 인기순: 발주 이력이 있는 품목을 순위대로 먼저, 이력 없는 품목은 뒤에 그대로 둔다
+     (모든 품목이 사라지지 않으므로 담기·수량 입력은 어느 정렬에서나 똑같이 된다). */
+  var pop = xPopAgg();
+  if(S.xOrdSort === 'pop' && pop.ym){
+    var byName = {}, inPop = [], rest = [];
+    rows.forEach(function(r){ byName[r.n] = r; });
+    pop.list.forEach(function(e){
+      var r = byName[e.n];
+      if(!r) return;
+      if(q && String(r.n || '').toLowerCase().indexOf(q) < 0) return;
+      inPop.push(r);
+    });
+    rows.forEach(function(r){
+      if(q && String(r.n || '').toLowerCase().indexOf(q) < 0) return;
+      if(!pop.rank[r.n]) rest.push(r);
+    });
+    var hp = '<div class="b-sub" data-sec="pop">' + esc(pop.label) + ' 발주 ' + pop.orders + '건 기준 · '
+      + inPop.length + '품목</div><div class="b-grp">';
+    inPop.forEach(function(r){ hp += xOrderRow(r); });
+    hp += '</div>';
+    if(rest.length){
+      hp += '<div class="b-sub" data-sec="poprest">이력 없음 ' + rest.length + '품목</div><div class="b-grp">';
+      rest.forEach(function(r){ hp += xOrderRow(r); });
+      hp += '</div>';
+    }
+    return hp;
+  }
   var groups = { new: [], need: [], near: [], rest: [] };
   rows.forEach(function(r){
     if(q && String(r.n || '').toLowerCase().indexOf(q) < 0) return;
@@ -12478,7 +12616,7 @@ function xOrderRow(r){
   return '<div class="b-oi' + (q > 0 ? ' on' : '') + '" data-name="' + esc(r.n) + '">'
     + th
     + '<div class="tx"><b>' + esc(r.n) + '</b>'
-    + '<span>' + esc(meta.join(' · ')) + '</span>'
+    + '<span>' + xPopBadge(r.n) + esc(meta.join(' · ')) + '</span>'
     + dcItemTag(r.n) + '</div>'
     + '<div class="b-stp">'
     + '<button data-act="ordStep" data-name="' + esc(r.n) + '" data-d="-1" aria-label="' + esc(r.n) + ' 줄이기">' + ic('minus') + '</button>'
