@@ -2820,7 +2820,7 @@ body[data-b-tab="home"] .b-hero{
       </div>
     </div>
 
-    <div class="gate-foot"><span id="gateVer">v4.13.1</span> · 옥길점 전용 · 승인된 직원만 사용할 수 있습니다</div>
+    <div class="gate-foot"><span id="gateVer">v4.13.3</span> · 옥길점 전용 · 승인된 직원만 사용할 수 있습니다</div>
   </div>
 </div>
 
@@ -3013,7 +3013,10 @@ body.gated #gate{display:block}
     var rem = $('gRem') ? !!$('gRem').checked : true;
     if(!id.trim() || !pw){ msg('아이디와 비밀번호를 모두 넣어 주세요.'); return; }
     msg(''); setBusy(true);
-    rpc('authLogin', id.trim(), pw, rem, deviceName()).then(function(r){
+    var _pr = rpc('authLogin', id.trim(), pw, rem, deviceName());
+    /* v4.13.3 — 서버 응답을 기다리는 동안 앱 본체를 읽어 둔다(기다린 시간을 그대로 쓴다). */
+    try{ if(window.__okgilLoadApp) window.__okgilLoadApp(); }catch(eL){}
+    _pr.then(function(r){
       setBusy(false);
       if(!r || r.ok !== true){
         if(r && r.pending){ G.pending(); return; }
@@ -3022,6 +3025,8 @@ body.gated #gate{display:block}
       }
       saveAuth(r.token, r.user, rem);
       if(r.mustChange){ G.needChange(); return; }
+      /* v4.13.3 — 서버가 로그인 응답에 첫 화면 데이터를 함께 주면 그대로 쓴다(왕복 한 번 감소). */
+      try{ if(r.boot) window.__okgilBootFromLogin = r.boot; }catch(eB){}
       G.done(r.user);
     }).catch(function(e){
       setBusy(false);
@@ -3039,7 +3044,9 @@ body.gated #gate{display:block}
     if(pw.length < 8){ msg('비밀번호는 8자 이상으로 정해 주세요.'); return; }
     if(pw !== pw2){ msg('비밀번호 두 개가 서로 다릅니다.'); return; }
     msg(''); setBusy(true);
-    rpc('authSetup', code.trim(), id.trim(), name.trim(), pw, deviceName()).then(function(r){
+    var _pr = rpc('authSetup', code.trim(), id.trim(), name.trim(), pw, deviceName());
+    try{ if(window.__okgilLoadApp) window.__okgilLoadApp(); }catch(eL){}
+    _pr.then(function(r){
       setBusy(false);
       if(!r || r.ok !== true){ msg((r && r.error) || '설정하지 못했습니다.'); return; }
       saveAuth(r.token, r.user, true);
@@ -3592,7 +3599,7 @@ function buildPrice_(){
   for (var _pi = 0; _pi < PRICE_RAW.length; _pi++) { PRICE[PRICE_RAW[_pi][0]] = PRICE_RAW[_pi][1]; }
 }
 buildPrice_();
-var APP_VER = 'v4.13.2 매뉴얼 영상 4개 재생용 압축(87.6MB→13.2MB)·포스터 즉시 표시 2026-11-30';var S = {
+var APP_VER = 'v4.13.3 로그인 첫 화면 단축 + 매뉴얼 영상 4개 재생용 압축(87.6MB→13.2MB)·포스터 즉시 표시 2026-11-30';var S = {
   tab:'stock',
   xApplyNeeds: [],   /* v4.12.27 — 재고 이름이 맞지 않아 수량을 넣지 못한 품목(서버 needs) */
   notices:[],
@@ -4520,8 +4527,16 @@ function loadBootstrap(quiet){
   }
   /* v4.12.33 — 스크립트 맨 앞에서 보낸 요청이 있으면 그 응답을 쓴다(두 번 보내지 않는다). */
   var early = null;
+  /* v4.13.3 — 로그인 응답에 함께 온 첫 화면 데이터가 있으면 그것을 먼저 쓴다. */
   try{
-    if(__okgilEarly && __okgilEarly.boot && !__okgilEarly.usedBoot){
+    if(window.__okgilBootFromLogin){
+      var _bl = window.__okgilBootFromLogin; window.__okgilBootFromLogin = null;
+      try{ if(__okgilEarly) __okgilEarly.usedBoot = true; }catch(eM){}
+      early = Promise.resolve({ ok: true, v: _bl });
+    }
+  }catch(eBL){}
+  try{
+    if(!early && __okgilEarly && __okgilEarly.boot && !__okgilEarly.usedBoot){
       __okgilEarly.usedBoot = true; early = __okgilEarly.boot;
     }
   }catch(e0){}
@@ -13238,11 +13253,9 @@ function docTitleClean(n){
   };
   /* 로그인 화면을 그린 뒤, 손이 비는 순간에 읽어 둔다(최대 1.2초 뒤). */
   window.__okgilWarmApp = function(){
-    if(done) return;
-    try{
-      if(window.requestIdleCallback) requestIdleCallback(run, { timeout: 1200 });
-      else setTimeout(run, 700);
-    }catch(e){ run(); }
+    /* v4.13.3 — 첫 그림 전에 앱 본체(약 407KB)를 읽으면 로그인 화면이 늦게 뜨는 기기가 있었다.
+       미리 읽지 않고, 로그인을 누르는 순간(서버 응답을 기다리는 동안)에 읽는다. */
+    return;
   };
 })();
 </script>
