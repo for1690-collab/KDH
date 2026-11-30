@@ -2085,6 +2085,12 @@ input.b-biginp{border:0;border-radius:0;height:auto;padding:0;font-size:50px;fon
   background:#FFF;border-radius:19px;padding:12px 14px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;
   border:1.5px solid transparent;box-shadow:0 1px 3px rgba(60,32,24,.05);
 }
+/* v4.12.49 — 발주 목록은 238줄(약 260KB). 화면 밖 줄은 배치를 미루고 지금 보이는 줄부터 그린다.
+ * DOM·순서·모양·수량칸은 그대로이고(스크롤하면 그 자리에서 그려진다), auto 로 한 번 그린 줄의
+ * 실제 높이를 기억해 스크롤 길이가 튀지 않게 한다. 지원하지 않는 브라우저에서는 그냥 무시된다. */
+.b-oi{content-visibility:auto;contain-intrinsic-size:auto 72px}
+.b-mcard{content-visibility:auto;contain-intrinsic-size:auto 188px}
+@media (max-width:699px){ .x-doc{content-visibility:auto;contain-intrinsic-size:auto 140px} }
 .b-oi .rf{flex:0 0 100%;font-size:10px;font-weight:700;color:#B4A69E;letter-spacing:-.1px;line-height:1.45;
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .b-oi .rf u{text-decoration:none;color:#C4475C;font-weight:800}
@@ -3561,7 +3567,7 @@ var PRICE_RAW = [
 ];
 var PRICE = {};
 for (var _pi = 0; _pi < PRICE_RAW.length; _pi++) { PRICE[PRICE_RAW[_pi][0]] = PRICE_RAW[_pi][1]; }
-var APP_VER = 'v4.12.48 알리페이(Alipay·Alipay+) 추가 도입 공지 1369 — 수수료·정산·거부 기한(12/14)·프로모션 2026-11-30';var S = {
+var APP_VER = 'v4.12.49 속도 — 첫 화면 이후 최적화(발주 탭 같은 화면 세 번 그리던 것 제거·화면 밖 목록 줄은 배치 미루기·수량 입력 DOM 조회 축소·탭 재조회 45초) 2026-11-30';var S = {
   tab:'stock',
   xApplyNeeds: [],   /* v4.12.27 — 재고 이름이 맞지 않아 수량을 넣지 못한 품목(서버 needs) */
   notices:[],
@@ -4379,7 +4385,7 @@ function ensureDocs(){
     try{ updateNoticeBadge(); }catch(e){}
     try{
       /* v4.12.34 — 팩이 늦게 도착해도 홈 '아이콘 알림' 카드에 새 공지 줄이 빠지지 않게 다시 그린다. */
-      if(S.tab === 'resources' || S.xSheet === 'notice' || (S.tab === 'home' && !S.xSheet)) render(); else syncChrome();
+      if(S.tab === 'resources' || S.xSheet === 'notice' || (S.tab === 'home' && !S.xSheet)) renderSoon(); else syncChrome();
     }catch(e){}
   }).catch(function(){});
 }
@@ -4396,11 +4402,11 @@ function ensureRecipes(){
     BOTTLE = d.BOTTLE || {};
     _recipeReady = true;
     _recipeLoading = false;
-    try{ render(); }catch(e){}
+    try{ renderSoon(); }catch(e){}
   }).catch(function(e){
     _recipeLoading = false;
     _recipeErr = errMsg(e);
-    try{ render(); }catch(e2){}
+    try{ renderSoon(); }catch(e2){}
   });
 }
 
@@ -4751,30 +4757,33 @@ function orderTotals(rows){
 }
 function setOrdQty(name, value, fromInput){
   S.ord[name] = value;
-  var r = orderRowByName(name);
+  var r = null;
+  /* v4.12.49 — 목록을 한 번만 만들어 그 안에서 찾는다(예전에는 찾기·합계·화면 갱신이
+   * 각각 238개 목록을 새로 만들었다 — 글자 한번에 네 번 그렸다). */
+  var _rows = orderRows();
+  for(var _k = 0; _k < _rows.length; _k++){ if(_rows[_k].n === name){ r = _rows[_k]; break; } }
   if(!r) return;
-  $$('.oqin').forEach(function(inp){
-    if(inp.getAttribute('data-name') === name && inp !== fromInput) inp.value = String(r.qty);
+  /* v4.12.49 — 예전에는 수량 한 글자마다 목록의 238칸을 전부 훑어 이름을 비교했다(238×3회).
+   * 이제 이름으로 바로 찾는다(같은 칸을 같은 방식으로 갱신한다). */
+  var _nsel = String(name).replace(/(["\\])/g, '\\$1');
+  $$('.oqin[data-name="' + _nsel + '"]').forEach(function(inp){
+    if(inp !== fromInput) inp.value = String(r.qty);
   });
-  $$('[data-amt]').forEach(function(sp){
-    if(sp.getAttribute('data-name') === name){
-      sp.textContent = (r.price === null) ? (isPriceTbd(r.n) ? '단가 미확인' : '단가 없음') : (r.qty > 0 ? Math.round(r.qty * r.price).toLocaleString('ko-KR') + '원' : '');
-    }
+  $$('[data-amt][data-name="' + _nsel + '"]').forEach(function(sp){
+    sp.textContent = (r.price === null) ? (isPriceTbd(r.n) ? '단가 미확인' : '단가 없음') : (r.qty > 0 ? Math.round(r.qty * r.price).toLocaleString('ko-KR') + '원' : '');
   });
   var pkRow = packOf(r.n, r.u || r.spec);
   if(pkRow){
-    $$('[data-ordpkg]').forEach(function(sp){
-      if(sp.getAttribute('data-name') === name){
-        sp.textContent = pkgEqTxt(pkRow, r.qty);
-        if(sp.classList) sp.classList.toggle('nil', !(r.qty > 0));
-      }
+    $$('[data-ordpkg][data-name="' + _nsel + '"]').forEach(function(sp){
+      sp.textContent = pkgEqTxt(pkRow, r.qty);
+      if(sp.classList) sp.classList.toggle('nil', !(r.qty > 0));
     });
   }
   var rowEl = (fromInput && fromInput.closest) ? fromInput.closest('.ordrow') : null;
   if(rowEl) rowEl.classList.toggle('zero', !(r.qty > 0));
   var s = $('#ordSummary');
   if(s) s.innerHTML = renderOrderSummary();
-  var ot = orderTotals();
+  var ot = orderTotals(_rows);
   $$('.of-submit-btn').forEach(function(btn){
     btn.disabled = !(ot.count > 0);
     btn.style.background = ot.count > 0 ? 'var(--brown)' : '#C4B2A2';
@@ -5724,7 +5733,8 @@ function refreshOrders(silent){
       source: res.settings.source || 'sheet'
     };
     S._auditNames = null;
-    if(S.tab === 'order' || S.tab === 'loss') render();
+    S.ordAt = Date.now();          /* v4.12.49 — 탭을 오갈 때 같은 자료를 다시 부르지 않게 */
+    if(S.tab === 'order' || S.tab === 'loss') renderSoon();
     else syncChrome();
     if(!silent) toast('발주 추천을 새로 읽었습니다', 'ok');
   }).catch(function(e){
@@ -9566,6 +9576,7 @@ function xPaintSheet(){
   if(!s){
     host.hidden = true;
     host.innerHTML = '';
+    S._rSheet = '';          /* v4.12.49 — 닫았으니 기억한 내용도 버린다(다시 열 때 반드시 그린다) */
     return;
   }
   var title = '', body = '';
@@ -9579,11 +9590,15 @@ function xPaintSheet(){
   else if(s === 'docs'){ title = '매뉴얼·기기'; body = xDocSheet('device'); }
   else if(s === 'menu'){ title = '판매메뉴'; body = xMenuSheet(); }
   else if(s === 'settings'){ title = '설정'; body = renderSettings(); }
-  else { S.xSheet = null; host.hidden = true; host.innerHTML = ''; return; }
+  else { S.xSheet = null; host.hidden = true; host.innerHTML = ''; S._rSheet = ''; return; }
   host.hidden = false;
-  host.innerHTML = '<div class="x-sb"><div class="x-sh-h">'
+  var _shtml = '<div class="x-sb"><div class="x-sh-h">'
     + '<button class="x-back" data-act="xClose" aria-label="뒤로">' + ic('back') + '</button>'
     + '<b>' + title + '</b></div><div class="x-sh-b">' + body + '</div></div>';
+  /* v4.12.49 — 뒤에서 온 자료로 다시 그릴 때 시트 내용이 같으면 그대로 둔다(열어둔 시트가 깜박이지 않는다). */
+  if(__quietRender && S._rSheet === _shtml){ return; }
+  S._rSheet = _shtml;
+  host.innerHTML = _shtml;
 }
 
 /* ---------------------------------------------------------- 로스 기록 시트 */
@@ -10383,6 +10398,15 @@ function _renderInner(){
   else if(S.tab === 'order') html = renderOrder();
   else if(S.tab === 'resources') html = renderResources();
   else html = renderHome();
+  /* v4.12.49 — 뒤에서 도착한 자료로 다시 그릴 때(renderSoon) 화면이 지금과 똑같으면 DOM 을 새로
+   * 만들지 않는다. 발주 탭은 자료 세 갈래(첫 그리기·발주 추천·발주 일정)가 거의 같은 시각에
+   * 도착해 같은 238줄을 세 번 다시 그렸다. 내용이 같으면 화면도 같으므로 건너뛰어도 결과는 동일하다. */
+  if(__quietRender && S._rTab === S.tab && S._rHTML === html){
+    S._rHTML = html;
+    xSync();
+    return;
+  }
+  S._rTab = S.tab; S._rHTML = html;
   main.innerHTML = html;
   xPaintSheet();
   xSync();
@@ -10399,6 +10423,7 @@ function render(){
       main.innerHTML = '<div class="x-card"><div class="x-empty"><b style="color:var(--x-bad)">화면을 그리지 못했습니다</b>'
         + esc(errMsg(err)) + '</div></div>';
     }
+    S._rHTML = null;         /* v4.12.49 — 오류 화면을 그렸으면 기억한 내용을 버린다(다음 다시 그리기가 가리지 않게) */
     try{ hideSplash(); }catch(e){}
   }
   var m2 = $('#main');
@@ -10440,9 +10465,10 @@ function xSync(){
     q.forEach(function(it){ if(touchedQty(it.n) !== null) d++; });
     sub = dateLabel(S.today) + ' · 실사 ' + d + '/' + q.length;
   } else if(S.tab === 'order'){
-    var t = orderTotals();
+    var rowsX = orderRows();        /* v4.12.49 — 합계와 부족 수를 한번 만든 목록으로 센다 */
+    var t = orderTotals(rowsX);
     var needN = 0, nearN = 0;
-    orderRows().forEach(function(r){
+    rowsX.forEach(function(r){
       var g = xOrdGroup(r);
       if(g === 'need') needN++; else if(g === 'near') nearN++;
     });
@@ -10539,11 +10565,16 @@ function setTab(t){
   S.xSheet = sheet;
   if(t === 'order') resetOrderQty();
   scrollMainTop();
-  if(t === 'order' && S.ready){ refreshOrders(true); loadOrderFlow(true); }
+  /* v4.12.49 — 탭을 오갈 때마다 서버를 다시 부르지 않는다(45초 안에 받은 값이면 그대로 쓴다).
+   * 값이 늦게 와 화면을 다시 그리는 일(한 번에 세 번까지 겹쳤다)을 크게 줄인다. */
+  if(t === 'order' && S.ready){
+    if(!S.ordAt || (Date.now() - S.ordAt) > 45000) refreshOrders(true);
+    if(!S.flowAt || (Date.now() - S.flowAt) > 45000) loadOrderFlow(true);
+  }
   if(t === 'resources'){ try{ ensureDocs(); }catch(e){} loadNotices(); ensureRecipes(); }   /* v4.12.25 — 레시피 자료는 이때 받는다 */
   if(t === 'home' || sheet === 'today'){
     livePollStart();
-    loadLive(true);
+    if(!S.liveAt || (Date.now() - S.liveAt) > 45000) loadLive(true);   /* v4.12.49 — 45초 안에 받은 값이면 다시 부르지 않는다 */
     if(!S.flow && S.ready) loadOrderFlow(true);   /* 홈의 발주 마감 줄 */
   }
   else livePollStop();
@@ -10574,14 +10605,14 @@ function loadOrderFlow(silent){
     if(!res || res.ok === false) throw new Error((res && res.error) || '발주 자료를 받지 못했습니다');
     S.flow = res; S.flowAt = Date.now();
     S.flowErr = '';
-    if(S.tab === 'order' || S.tab === 'home') render();
+    if(S.tab === 'order' || S.tab === 'home') renderSoon();
     else syncChrome();
     if(!silent) toast('발주 현황을 새로 읽었습니다', 'ok');
     return true;
   }).catch(function(e){
     S.flowLoading = false;
     S.flowErr = errMsg(e);
-    if(S.tab === 'order' || S.tab === 'home') render();
+    if(S.tab === 'order' || S.tab === 'home') renderSoon();
     if(!silent) toast('발주 현황 실패 — ' + S.flowErr, 'err');
     return false;
   });
@@ -11632,6 +11663,21 @@ document.addEventListener('visibilitychange', function(){
 
 
 /* render() 만 다시 선언해 탭 표시(상단 바 색)를 항상 현재 탭에 맞춘다. */
+/* v4.12.49 — 자료가 뒤늦게 도착했을 때의 다시 그리기.
+ * · renderSoon: 같은 프레임에 여러 번 불려도 한 번만 그린다(자료 두 갈래가 겹쳐 오는 경우).
+ * · __quietRender: 이 다시 그리기가 '뒤에서 온 자료' 때문임을 표시 — 내용이 같으면 건너뛴다. */
+var __renderQ = 0, __quietRender = 0;
+function renderSoon(){
+  if(__renderQ) return;
+  __renderQ = 1;
+  var run = function(){
+    if(!__renderQ) return;
+    __renderQ = 0;
+    __quietRender = 1;
+    try{ render(); } finally { __quietRender = 0; }
+  };
+  try{ requestAnimationFrame(function(){ setTimeout(run, 0); }); }catch(e){ setTimeout(run, 16); }
+}
 function render(){
   bTabMark();
   var m = $('#main');
@@ -11644,6 +11690,7 @@ function render(){
       main.innerHTML = '<div class="x-card"><div class="x-empty"><b style="color:var(--x-bad)">화면을 그리지 못했습니다</b>'
         + esc(errMsg(err)) + '</div></div>';
     }
+    S._rHTML = null;         /* v4.12.49 — 오류 화면을 그렸으면 기억한 내용을 버린다(다음 다시 그리기가 가리지 않게) */
     try{ hideSplash(); }catch(e){}
   }
   var m2 = $('#main');
@@ -11687,16 +11734,16 @@ function loadLive(silent){
       snapSave(LS_LIVE_SNAP, { at: Date.now(), ver: APP_VER, res: res });
     }
     if(wasCached){
-      render();
+      renderSoon();
     } else if(S.tab === 'home'){
-      if(before && before === S.liveSig) liveTouchStrip(); else render();
+      if(before && before === S.liveSig) liveTouchStrip(); else renderSoon();
     } else if(S.tab === 'live'){
-      if(before && before === S.liveSig) liveTouchStrip(); else render();
+      if(before && before === S.liveSig) liveTouchStrip(); else renderSoon();
     } else syncChrome();
   }).catch(function(e){
     S.liveLoading = false;
     S.liveErr = errMsg(e);
-    if(S.tab === 'live' || S.tab === 'home') render(); else syncChrome();
+    if(S.tab === 'live' || S.tab === 'home') renderSoon(); else syncChrome();
     if(!silent) toast('매장현황 갱신 실패 — ' + S.liveErr, 'err');
   });
 }
@@ -12159,9 +12206,10 @@ function bGoStep(d){
 function renderOrder(){
   bTabMark();
   xPrefillOrder();
-  var t = orderTotals();
+  var rows = orderRows();            /* v4.12.49 — 한 번 만든 목록을 합계·그룹·본문이 함께 쓴다 */
+  var t = orderTotals(rows);
   var need = 0;
-  orderRows().forEach(function(r){ if(xOrdGroup(r) === 'need') need++; });
+  rows.forEach(function(r){ if(xOrdGroup(r) === 'need') need++; });
   var h = '';
   if(S.xLastOrder){
     h += '<div class="x-hint ok">' + ic('check') + '<div><b>발주 신청 완료</b>'
@@ -12174,7 +12222,7 @@ function renderOrder(){
   h += '<div class="x-sw"><div class="x-search">' + ic('search')
     + '<input type="text" id="xOrdQ" placeholder="발주 품목 검색" value="' + esc(S.xOrdQ || '') + '" autocomplete="off">'
     + '</div></div>';
-  h += '<div id="xOrdBody">' + xOrderListBody() + '</div>';
+  h += '<div id="xOrdBody">' + xOrderListBody(rows) + '</div>';
   h += '<div class="x-note">부족은 안전재고에 모자란 양입니다. 목표재고는 주간소진 × 1.2(약 8일분)이고 안전재고가 더 크면 그 값이 하한입니다. '
     + '발주불가 ' + blockedCount() + '종은 목록에서 제외했습니다. 금액은 부가세 포함입니다.'
     + (PRICE_TBD.length ? ' 단가 미확인 ' + PRICE_TBD.length + '품목(' + PRICE_TBD.join('·') + ')은 본사 출고가가 아직 공개되지 않아 금액을 비워 두었습니다.' : '') + '</div>';
@@ -12199,8 +12247,8 @@ function bOrderHead(t, need){
     + '<div class="rt"><b>' + t.count + '품목 입력</b>추천 ' + rt.cnt + '품목 · ' + fmtNum(rt.sum) + '원' + recTbd + '</div></div>'
     + dl + '</div>';
 }
-function xOrderListBody(){
-  var rows = orderRows();
+function xOrderListBody(rows){
+  rows = rows || orderRows();          /* v4.12.49 — renderOrder 가 만든 목록을 그대로 받는다 */
   if(!rows.length){
     return '<div class="x-card"><div class="x-empty"><b>발주 가능 품목 없음</b>발주 가능한 품목이 없습니다</div></div>';
   }
