@@ -2820,7 +2820,7 @@ body[data-b-tab="home"] .b-hero{
       </div>
     </div>
 
-    <div class="gate-foot"><span id="gateVer">v4.13.3</span> · 옥길점 전용 · 승인된 직원만 사용할 수 있습니다</div>
+    <div class="gate-foot"><span id="gateVer">v4.13.4</span> · 옥길점 전용 · 승인된 직원만 사용할 수 있습니다</div>
   </div>
 </div>
 
@@ -3007,6 +3007,26 @@ body.gated #gate{display:block}
     }catch(e){}
   }
 
+  /* v4.13.4 — 확인을 기다리는 동안 앱 틀을 먼저 열어 둔다(멈춘 것처럼 보이지 않게). */
+  var _peeked = false;
+  function peekApp(){
+    try{
+      _peeked = true;
+      document.body.setAttribute('data-gate-mode', 'app');
+      document.body.classList.remove('gated');
+      if(window.__okgilPeekApp) window.__okgilPeekApp();
+    }catch(e){}
+  }
+  function unpeek(reason){
+    if(!_peeked) return;
+    _peeked = false;
+    try{
+      document.body.classList.add('gated');
+      document.body.setAttribute('data-gate-mode', 'login');
+      view('login');
+      if(reason) setTimeout(function(){ msg(reason); }, 60);
+    }catch(e){}
+  }
   function doLogin(){
     var id = ($('gId') || {}).value || '';
     var pw = ($('gPw') || {}).value || '';
@@ -3016,21 +3036,23 @@ body.gated #gate{display:block}
     var _pr = rpc('authLogin', id.trim(), pw, rem, deviceName());
     /* v4.13.3 — 서버 응답을 기다리는 동안 앱 본체를 읽어 둔다(기다린 시간을 그대로 쓴다). */
     try{ if(window.__okgilLoadApp) window.__okgilLoadApp(); }catch(eL){}
+    /* v4.13.4 — 확인되는 대로 값이 채워지도록 앱 틀을 먼저 연다. */
+    peekApp();
     _pr.then(function(r){
       setBusy(false);
       if(!r || r.ok !== true){
-        if(r && r.pending){ G.pending(); return; }
-        msg((r && r.error) || '로그인하지 못했습니다.');
+        if(r && r.pending){ unpeek(); G.pending(); return; }
+        unpeek((r && r.error) || '로그인하지 못했습니다.');
         return;
       }
       saveAuth(r.token, r.user, rem);
-      if(r.mustChange){ G.needChange(); return; }
+      if(r.mustChange){ unpeek(); G.needChange(); return; }
       /* v4.13.3 — 서버가 로그인 응답에 첫 화면 데이터를 함께 주면 그대로 쓴다(왕복 한 번 감소). */
       try{ if(r.boot) window.__okgilBootFromLogin = r.boot; }catch(eB){}
       G.done(r.user);
     }).catch(function(e){
       setBusy(false);
-      msg(window.errMsg ? window.errMsg(e) : String(e));
+      unpeek(window.errMsg ? window.errMsg(e) : String(e));
     });
   }
 
@@ -3419,6 +3441,12 @@ function __okgilStart(){
   try{ loadLive(true); }catch(e){}
   setTimeout(function(){ try{ ensureDocs(); }catch(e){} }, 2500);
 }
+/* v4.13.4 — 로그인을 누른 직후, 서버 확인을 기다리는 동안 앱 틀(스켈레톤)만 먼저 그린다.
+   값은 하나도 넣지 않는다 — 서버가 토큰을 확인한 뒤에만 내려 준다. */
+window.__okgilPeekApp = function(){
+  try{ S.loadErr = null; }catch(e){}
+  try{ renderSoon(); }catch(e){}
+};
 window.__okgilEnterApp = function(user){
   if(user){ __okgilAuth.user = user; }
   try{ __okgilAuth.tok = (window.__okgilGate && window.__okgilGate.token) ? window.__okgilGate.token() : __okgilAuth.tok; }catch(e){}
@@ -3599,7 +3627,7 @@ function buildPrice_(){
   for (var _pi = 0; _pi < PRICE_RAW.length; _pi++) { PRICE[PRICE_RAW[_pi][0]] = PRICE_RAW[_pi][1]; }
 }
 buildPrice_();
-var APP_VER = 'v4.13.3 로그인 첫 화면 단축 + 매뉴얼 영상 4개 재생용 압축(87.6MB→13.2MB)·포스터 즉시 표시 2026-11-30';var S = {
+var APP_VER = 'v4.13.4 로그인 첫 화면 단축 + 매뉴얼 영상 4개 재생용 압축(87.6MB→13.2MB)·포스터 즉시 표시 2026-11-30';var S = {
   tab:'stock',
   xApplyNeeds: [],   /* v4.12.27 — 재고 이름이 맞지 않아 수량을 넣지 못한 품목(서버 needs) */
   notices:[],
