@@ -80,6 +80,10 @@
     if (c < 0xac00 || c > 0xd7a3) return w + '는';
     return w + (((c - 0xac00) % 28) ? '은' : '는');
   }
+  /* 매출 화면이 잠겨 있으면(4자리 암호) 묻기에서도 숫자를 꺼내 보여 주지 않는다. */
+  function salesLocked() {
+    try { return (typeof window.lockOn === 'function') && window.lockOn(); } catch (e) { return false; }
+  }
   function authTok() { try { return (window.__okgilAuth && window.__okgilAuth.tok) || ''; } catch (e) { return ''; } }
   function appUser() { try { return window.__okgilAuth && window.__okgilAuth.user; } catch (e) { return null; } }
 
@@ -423,6 +427,7 @@
     }
     var k = res.k;
     if (k === 'nosheet') { renderNoPerm(res); return; }
+    if ((k === 'sales' || k === 'close') && salesLocked()) { renderLocked(q); return; }
     if (k === 'hello') { greet(); return; }
     if (k === 'stock') return renderStock(res);
     if (k === 'low') return renderLow(res);
@@ -440,6 +445,24 @@
   }
 
   function keep(html) { pushHistory('a', html, ''); }
+
+  function renderLocked(q) {
+    var d = bubble('a', '매출은 잠겨 있어요. 홈의 매출 화면과 같은 4자리 암호로만 열려요.'
+      + '<br><button class="retry" type="button">암호 입력하고 보기</button>');
+    var b = d.querySelector('.retry');
+    if (b) b.addEventListener('click', function () {
+      try { if (typeof window.lockOpen === 'function') window.lockOpen(); } catch (e) {}
+      var n = 0;
+      var t = setInterval(function () {
+        n++;
+        if (!salesLocked() || n > 85) {
+          clearInterval(t);
+          if (!salesLocked() && q) send(q);
+        }
+      }, 700);
+    });
+    keep(d.innerHTML);
+  }
 
   function renderNoPerm(res) {
     var nm = { stock: '재고', order: '발주', sales: '매출', menu: '메뉴·가격', docs: '자료' }[res.need] || '이 항목';
