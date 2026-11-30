@@ -3,7 +3,8 @@
 <head>
   <meta charset="utf-8">
   <title>바나프레소·바나커피 옥길점</title>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="바나프레소·바나커피 옥길점">
@@ -59,8 +60,11 @@
   <script>
   (function () {
     var EXEC = 'https://script.google.com/macros/s/AKfycbxLARknNh7EdhMHr73c8M1UW5KeMzrVJw_t4B-zQbpcrVKVEIz_CEghKGiz-bChC0X3/exec';
-    var KEY = 'okgil-boot-2f7d41c8e6';
     var box = window.__okgilEarlyBoot = {};
+    /* v4.13.0 — 로그인 토큰이 없으면 아무것도 미리 받지 않는다(가격·재고·매출 요청 자체를 보내지 않는다). */
+    var TOK = '';
+    try { TOK = localStorage.getItem('okgil.auth.v2') || sessionStorage.getItem('okgil.auth.v2') || ''; } catch (e) {}
+    if (!TOK) { window.__okgilEarlyTake = function () { return null; }; return; }
     function make(task, slot) {
       box[slot] = new Promise(function (resolve) {
         var done = false, tag = null;
@@ -78,7 +82,7 @@
         try {
           tag = document.createElement('script');
           tag.async = true;
-          tag.src = EXEC + '?task=' + task + '&key=' + KEY + '&cb=' + cb + '&_=' + (+new Date());
+          tag.src = EXEC + '?task=' + task + '&tok=' + encodeURIComponent(TOK) + '&cb=' + cb + '&_=' + (+new Date());
           tag.onerror = function () { fin('network', true); };
           (document.head || document.documentElement).appendChild(tag);
         } catch (e) { fin(String(e), true); }
@@ -194,7 +198,7 @@
        첫 데이터는 앱이 직접 JSONP 로 받고, 저장만 아래 다리(앱스크립트 ?task=bridge)로 간다. -->
   <iframe
     id="app-frame"
-    src="app.html?v=4172"
+    src="app.html?v=4173"
     allow="clipboard-read; clipboard-write; camera"
   ></iframe>
 

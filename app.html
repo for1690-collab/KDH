@@ -3,25 +3,32 @@
 <head>
 <meta charset="utf-8">
 <script>
-/* ===== v4.12.42 — 앱 화면은 깃허브 페이지(정적), 첫 데이터만 앱스크립트에서 ==========
- * 이 파일(app.html)은 앱스크립트 밖 정적 호스팅에서 열린다. 그래서 앱스크립트 HTML 껍데기
- * (약 2.3초: /exec TTFB + 구글 껍데기 4홉 + 614K자 파싱)를 기다리지 않고 바로 뜬다.
- *  · 첫 화면 데이터: 읽기 전용 JSONP `?task=bootjs`·`?task=livejs` — 문서 맨 앞에서 동시에 쏜다.
- *  · 저장(쓰기): 뒤에서 뜨는 작은 다리 iframe(`?task=bridge` = 앱스크립트) 안의 google.script.run.
- *  · 앱스크립트가 직접 서빙할 때(롤백 경로 /exec)는 지금처럼 google.script.run 을 그대로 쓴다.
+/* ===== v4.13.0 — 첫 요청에도 세션 토큰을 붙인다 ============================
+ * 이 파일(app.html)은 누구나 받을 수 있는 화면 틀이다. 판매메뉴 가격표·재고·매출은
+ * 이 파일에 없고, 서버(Apps Script)가 세션 토큰을 확인한 뒤에만 내려 준다.
+ * 토큰이 없으면 첫 화면에서 아무 데이터도 요청하지 않는다 — 로그인 화면만 보인다.
+ *  · 첫 화면 데이터: `?task=bootjs`·`?task=livejs` (+ tok)
+ *  · 저장(쓰기): 다리 iframe(`?task=bridge`) 안의 google.script.run (+ tok)
  * ==================================================================== */
 (function(){
   var EXEC = 'https://script.google.com/macros/s/AKfycbxLARknNh7EdhMHr73c8M1UW5KeMzrVJw_t4B-zQbpcrVKVEIz_CEghKGiz-bChC0X3/exec';
-  var BOOT_KEY = 'okgil-boot-2f7d41c8e6';
   window.__okgilExec = EXEC;
+  var A = window.__okgilAuth = window.__okgilAuth || { tok:'', remember:true, user:null };
+  if(!A.tok){
+    try{
+      var lt = localStorage.getItem('okgil.auth.v2');
+      var stk = sessionStorage.getItem('okgil.auth.v2');
+      A.tok = lt || stk || '';
+      A.remember = !!lt;
+    }catch(e0){}
+  }
   var P;
   try{ P = window.__okgilPerf = window.__okgilPerf || { t: performance.now(), marks: {} }; }
   catch(e){ P = { t: 0, marks: {} }; }
   var out = window.__okgilEarly = { boot: null, live: null, usedBoot: false, usedLive: false,
-                                    sentAt: null, avail: null, waited: 0 };
-  /* 앱스크립트가 서빙하는 중인가(롤백 경로). 아니면 정적 호스팅 = JSONP. */
+                                    sentAt: null, avail: null, waited: 0, noAuth: false };
   var GAS = /(^|\.)googleusercontent\.com$/i.test(location.hostname) || location.hostname === 'script.google.com';
-  function fire(fn){
+  function fire(fn, arg){
     return new Promise(function(resolve){
       try{
         google.script.run
@@ -31,7 +38,7 @@
             resolve({ ok: true, v: v });
           })
           .withFailureHandler(function(e){ resolve({ ok: false, e: e }); })
-          [fn]();
+          [fn](arg);
       }catch(e){ resolve({ ok: false, e: e }); }
     });
   }
@@ -40,11 +47,9 @@
     out.avail = performance.now();
     out.sentAt = out.avail;
     try{ P.marks.earlySent = performance.now(); }catch(e){}
-    out.boot = fire('getBootstrap');
-    out.live = fire('getLive');
+    out.boot = fire('getBootstrap', A.tok);
+    out.live = fire('getLive', A.tok);
   }
-  /* 런처(같은 오리진 top)가 먼저 받아 둔 약속을 그대로 쓴다 — 앱 HTML 이 도착하기 전에
-     요청이 뜨 있어 모바일에서 0.2~0.4초 빨라진다. 없으면 스스로 쏜다. */
   function takeFromHost(which){
     try{
       if(window.top && window.top !== window && window.top.__okgilEarlyTake){
@@ -73,15 +78,18 @@
       try{
         tag = document.createElement('script');
         tag.async = true;
-        tag.src = EXEC + '?task=' + task + '&key=' + BOOT_KEY + '&cb=' + cb + '&_=' + (+new Date());
+        tag.src = EXEC + '?task=' + task + '&tok=' + encodeURIComponent(A.tok || '') + '&cb=' + cb + '&_=' + (+new Date());
         tag.onerror = function(){ fin('network', true); };
         (document.head || document.documentElement).appendChild(tag);
       }catch(e){ fin(String(e), true); }
     });
   }
+  window.__okgilJsonp = jsonp;
   out.avail = performance.now();
   out.sentAt = out.avail;
   try{ P.marks.earlySent = performance.now(); }catch(e){}
+  /* 로그인 전에는 서버에 아무것도 묻지 않는다(가격·재고·매출 요청 자체를 보내지 않는다). */
+  if(!A.tok){ out.noAuth = true; return; }
   if(GAS){
     var tries = 0;
     (function wait(){
@@ -213,6 +221,7 @@
   }
 })();
 </script>
+<meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#FAFAFA">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -2738,7 +2747,382 @@ body[data-b-tab="home"] .b-hero{
 }
 .b-dark .rt b{color:#FF8FA3}
 </style></head>
-<body>
+<body class="gated">
+
+<!-- ================================================================================
+     v4.13.0 — 앱 진입 잠금(로그인) 화면
+     · body.gated 상태에서는 #fit(앱 화면)이 display:none 이라 앱은 보이지 않는다.
+     · 로그인 전에는 서버에 데이터를 요청하지 않는다(가격·재고·매출은 서버가 토큰 확인 뒤에만 준다).
+     ================================================================================ -->
+<div id="gate" role="dialog" aria-modal="true" aria-label="로그인">
+  <div class="gate-wrap">
+    <div class="gate-brand">
+      <div class="gate-mark"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></div>
+      <b>바나프레소 · 바나커피</b>
+      <span>부천옥길점 직원 앱</span>
+    </div>
+
+    <div class="gate-card" id="gateCard">
+      <div id="gateBody">
+        <div class="gate-h"><b>로그인</b><span>직원 아이디와 비밀번호를 넣어 주세요</span></div>
+        <label class="gate-f"><span>아이디</span>
+          <input id="gId" type="text" autocomplete="username" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="아이디">
+        </label>
+        <label class="gate-f"><span>비밀번호</span>
+          <input id="gPw" type="password" autocomplete="current-password" placeholder="비밀번호">
+        </label>
+        <label class="gate-rem"><input id="gRem" type="checkbox" checked><span>이 기기에서 기억하기 (14일)</span></label>
+        <div class="gate-msg" id="gMsg"></div>
+        <button class="gate-btn" id="gLogin" type="button">로그인</button>
+        <div class="gate-links">
+          <button type="button" data-g="signup">직원 가입</button>
+          <button type="button" data-g="findpw">비밀번호를 잊었어요</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="gate-foot"><span id="gateVer">v4.13.0</span> · 옥길점 전용 · 승인된 직원만 사용할 수 있습니다</div>
+  </div>
+</div>
+
+<style>
+/* ---- 진입 잠금 ---- */
+body.gated{overflow:hidden}
+body.gated #fit{display:none !important}
+#gate{position:fixed;inset:0;z-index:9000;display:none;background:
+  radial-gradient(120% 80% at 50% -10%, #FFE3E9 0%, #FFF6F2 46%, #FAFAFA 100%);
+  overflow-y:auto;-webkit-overflow-scrolling:touch}
+body.gated #gate{display:block}
+.gate-wrap{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:calc(28px + env(safe-area-inset-top)) 20px calc(24px + env(safe-area-inset-bottom));gap:18px}
+.gate-brand{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}
+.gate-mark{width:56px;height:56px;border-radius:18px;background:#C4475C;color:#fff;display:flex;align-items:center;justify-content:center;
+  box-shadow:0 10px 24px rgba(196,71,92,.28);margin-bottom:4px}
+.gate-mark svg{width:26px;height:26px}
+.gate-brand b{font-size:21px;letter-spacing:-.6px;color:#2B211D;font-weight:900}
+.gate-brand span{font-size:12.5px;color:#9A8A82;font-weight:700;letter-spacing:.2px}
+.gate-card{width:100%;max-width:392px;background:#fff;border-radius:22px;padding:22px 20px 18px;
+  box-shadow:0 18px 40px rgba(60,32,24,.10),0 2px 6px rgba(60,32,24,.05);border:1px solid rgba(60,32,24,.05)}
+.gate-h b{display:block;font-size:17px;font-weight:900;color:#2B211D;letter-spacing:-.4px}
+.gate-h span{display:block;margin-top:3px;font-size:12.5px;color:#9A8A82;line-height:1.5;word-break:keep-all}
+.gate-f{display:block;margin-top:14px}
+.gate-f>span{display:block;font-size:12px;font-weight:800;color:#8A7770;margin-bottom:6px;letter-spacing:-.1px}
+.gate-f input{width:100%;height:48px;border:1.5px solid #EDE3DE;border-radius:14px;background:#FDFBFA;padding:0 14px;
+  font-size:16px;color:#2B211D;font-weight:600;outline:none;-webkit-appearance:none}
+.gate-f input:focus{border-color:#C4475C;background:#fff;box-shadow:0 0 0 3px rgba(196,71,92,.10)}
+.gate-rem{display:flex;align-items:center;gap:8px;margin-top:12px;font-size:13px;color:#6B5B54;font-weight:700}
+.gate-rem input{width:18px;height:18px;accent-color:#C4475C}
+.gate-msg{min-height:18px;margin-top:8px;font-size:12.5px;color:#C4475C;font-weight:700;line-height:1.45;word-break:keep-all}
+.gate-msg.ok{color:#2E7D5B}
+.gate-btn{width:100%;height:50px;margin-top:12px;border:0;border-radius:14px;background:#C4475C;color:#fff;
+  font-size:16px;font-weight:900;letter-spacing:-.2px;box-shadow:0 8px 18px rgba(196,71,92,.24)}
+.gate-btn:active{transform:translateY(1px)}
+.gate-btn[disabled]{opacity:.55;box-shadow:none}
+.gate-btn.sub{background:#F4EDE9;color:#6B5B54;box-shadow:none}
+.gate-links{display:flex;justify-content:center;gap:18px;margin-top:12px}
+.gate-links button{border:0;background:none;padding:6px 2px;font-size:12.5px;font-weight:800;color:#A08A80;text-decoration:underline;text-underline-offset:3px}
+.gate-back{border:0;background:none;padding:4px 0;margin-top:10px;font-size:12.5px;font-weight:800;color:#A08A80}
+.gate-note{margin-top:12px;padding:12px 13px;border-radius:13px;background:#FBF4F0;color:#7A675F;font-size:12px;line-height:1.6;word-break:keep-all}
+.gate-note b{color:#C4475C}
+.gate-foot{font-size:11px;color:#B3A29A;font-weight:700;text-align:center;line-height:1.6;word-break:keep-all}
+.gate-load{display:flex;flex-direction:column;align-items:center;gap:12px;padding:10px 0 4px}
+.gate-spin{width:26px;height:26px;border-radius:50%;border:3px solid #F3DCE1;border-top-color:#C4475C;animation:gspin .9s linear infinite}
+@keyframes gspin{to{transform:rotate(360deg)}}
+.gate-code{font-family:ui-monospace,Menlo,monospace;font-size:15px;letter-spacing:1px;font-weight:800}
+.gate-temp{display:flex;align-items:center;gap:10px;padding:12px 13px;border-radius:13px;background:#FFF3F5;border:1px dashed #E8A9B6;margin-top:10px}
+.gate-temp code{flex:1;font-family:ui-monospace,Menlo,monospace;font-size:19px;letter-spacing:2px;font-weight:900;color:#B03A50}
+</style>
+
+<script>
+/* ================================================================================
+   로그인 화면 동작 — 앱 본체 스크립트보다 먼저 뜨고, 로그인이 끝나면 앱을 연다.
+   ================================================================================ */
+(function(){
+  var G = window.__okgilGate = {};
+  var A = window.__okgilAuth = window.__okgilAuth || { tok:'', remember:true, user:null };
+  function $(id){ return document.getElementById(id); }
+  function esc(s){
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){
+      return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c];
+    });
+  }
+  function msg(t, ok){ var m = $('gMsg'); if(m){ m.textContent = t || ''; m.className = 'gate-msg' + (ok ? ' ok' : ''); } }
+  function setBusy(on){
+    var b = $('gLogin'); if(!b) return;
+    b.disabled = !!on;
+    b.textContent = on ? '확인 중…' : '로그인';
+  }
+  function body(html){ var b = $('gateBody'); if(b) b.innerHTML = html; }
+  function view(v){
+    if(v === 'loading'){
+      body('<div class="gate-load"><div class="gate-spin"></div><b style="font-size:14px;color:#2B211D">앱을 여는 중…</b>'
+        + '<span style="font-size:12px;color:#9A8A82">확인되면 바로 열립니다</span></div>');
+      return;
+    }
+    if(v === 'login'){ renderLogin(); return; }
+    if(v === 'setup'){ renderSetup(); return; }
+    if(v === 'signup'){ renderSignup(); return; }
+    if(v === 'change'){ renderChange(); return; }
+    if(v === 'findpw'){ renderFindPw(); return; }
+    if(v === 'pending'){
+      body('<div class="gate-h"><b>가입 신청 완료</b><span>관리자가 승인하면 로그인할 수 있습니다.</span></div>'
+        + '<div class="gate-note">승인 전에는 매장 자료가 열리지 않습니다.<br>관리자에게 <b>이름</b>을 말씀해 주세요.</div>'
+        + '<button class="gate-btn sub" type="button" data-g="login">로그인 화면으로</button>');
+      return;
+    }
+  }
+
+  function renderLogin(){
+    body('<div class="gate-h"><b>로그인</b><span>직원 아이디와 비밀번호를 넣어 주세요</span></div>'
+      + '<label class="gate-f"><span>아이디</span><input id="gId" type="text" autocomplete="username" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="아이디"></label>'
+      + '<label class="gate-f"><span>비밀번호</span><input id="gPw" type="password" autocomplete="current-password" placeholder="비밀번호"></label>'
+      + '<label class="gate-rem"><input id="gRem" type="checkbox"' + (A.remember === false ? '' : ' checked') + '><span>이 기기에서 기억하기 (14일)</span></label>'
+      + '<div class="gate-msg" id="gMsg"></div>'
+      + '<button class="gate-btn" id="gLogin" type="button">로그인</button>'
+      + '<div class="gate-links"><button type="button" data-g="signup">직원 가입</button><button type="button" data-g="findpw">비밀번호를 잊었어요</button></div>');
+    var pw = $('gPw');
+    if(pw) pw.addEventListener('keydown', function(e){ if(e.key === 'Enter') doLogin(); });
+    var id = $('gId');
+    if(id) id.addEventListener('keydown', function(e){ if(e.key === 'Enter'){ var p = $('gPw'); if(p) p.focus(); } });
+  }
+
+  function renderSetup(){
+    body('<div class="gate-h"><b>관리자 암호 만들기</b><span>처음 한 번만 하는 설정입니다(동환 님)</span></div>'
+      + '<label class="gate-f"><span>설정 코드</span><input id="sCode" type="text" class="gate-code" autocapitalize="characters" autocorrect="off" spellcheck="false" placeholder="XXXXX-XXXXX"></label>'
+      + '<label class="gate-f"><span>아이디</span><input id="sId" type="text" value="admin" autocapitalize="off" autocorrect="off" spellcheck="false"></label>'
+      + '<label class="gate-f"><span>이름</span><input id="sName" type="text" value="동환" placeholder="동환"></label>'
+      + '<label class="gate-f"><span>비밀번호 (8자 이상)</span><input id="sPw" type="password" autocomplete="new-password"></label>'
+      + '<label class="gate-f"><span>비밀번호 확인</span><input id="sPw2" type="password" autocomplete="new-password"></label>'
+      + '<div class="gate-msg" id="gMsg"></div>'
+      + '<button class="gate-btn" id="gLogin" type="button">관리자로 시작하기</button>'
+      + '<div class="gate-note">설정 코드는 자비스가 채팅으로 한 번 보낸 값입니다. 시간이 지나면 만료됩니다. '
+      + '이 암호를 아는 사람만 관리자로 들어옵니다.</div>');
+  }
+
+  function renderSignup(){
+    body('<div class="gate-h"><b>직원 가입</b><span>본인 정보로 직접 만들어 주세요</span></div>'
+      + '<label class="gate-f"><span>이름</span><input id="uName" type="text" autocomplete="name" placeholder="홍길동"></label>'
+      + '<label class="gate-f"><span>휴대폰 번호</span><input id="uPhone" type="tel" inputmode="numeric" autocomplete="tel" placeholder="010-0000-0000"></label>'
+      + '<label class="gate-f"><span>아이디</span><input id="uId" type="text" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="영문·숫자 3~20자"></label>'
+      + '<label class="gate-f"><span>비밀번호 (8자 이상)</span><input id="uPw" type="password" autocomplete="new-password"></label>'
+      + '<label class="gate-f"><span>비밀번호 확인</span><input id="uPw2" type="password" autocomplete="new-password"></label>'
+      + '<div class="gate-msg" id="gMsg"></div>'
+      + '<button class="gate-btn" id="gLogin" type="button">가입 신청</button>'
+      + '<button class="gate-back" type="button" data-g="login">← 로그인으로</button>'
+      + '<div class="gate-note">휴대폰 번호는 <b>중복 가입을 막는 데만</b> 쓰고 다른 직원 화면에는 보이지 않습니다. '
+      + '관리자가 승인하면 앱이 열립니다. 매출·메뉴 가격은 관리자가 허용해야 보입니다.</div>');
+  }
+
+  function renderChange(claim){
+    body('<div class="gate-h"><b>' + (claim ? '관리자 암호 정하기' : '비밀번호 바꾸기') + '</b><span>'
+      + (claim ? '동환 님 계정입니다. 앞으로 쓸 암호를 직접 정해 주세요.' : '임시 비밀번호로 들어왔습니다. 본인 비밀번호로 바꿔 주세요.') + '</span></div>'
+      + '<label class="gate-f"><span>새 비밀번호 (8자 이상)</span><input id="cPw" type="password" autocomplete="new-password"></label>'
+      + '<label class="gate-f"><span>새 비밀번호 확인</span><input id="cPw2" type="password" autocomplete="new-password"></label>'
+      + '<div class="gate-msg" id="gMsg"></div>'
+      + '<button class="gate-btn" id="gLogin" type="button">' + (claim ? '이 암호로 시작하기' : '바꾸고 시작하기') + '</button>'
+      + (claim ? '<div class="gate-note">이 암호는 서버에 <b>암호화(해시)로만</b> 저장됩니다. 자비스도 볼 수 없습니다. 한 번 정하면 이 설정 링크는 더 이상 쓰이지 않습니다.</div>' : ''));
+  }
+
+  function renderFindPw(){
+    body('<div class="gate-h"><b>비밀번호를 잊었어요</b><span>관리자가 임시 비밀번호를 만들어 줄 수 있습니다</span></div>'
+      + '<div class="gate-note">① 관리자(동환 님)에게 말씀해 주세요.<br>'
+      + '② 관리자가 <b>설정 → 직원 관리</b>에서 [비밀번호 초기화]를 누르면 8자리 임시 비밀번호가 한 번 보입니다.<br>'
+      + '③ 그 번호로 로그인하면 바로 <b>본인 비밀번호로 바꾸는 화면</b>이 뜹니다.<br><br>'
+      + '비밀번호는 암호화(해시)되어 저장되므로 <b>관리자도 원래 비밀번호를 볼 수 없습니다.</b></div>'
+      + '<button class="gate-btn sub" type="button" data-g="login">로그인 화면으로</button>');
+  }
+
+  /* ---- 서버 호출 ---- */
+  function rpc(fn){
+    var args = Array.prototype.slice.call(arguments, 1);
+    if(!window.call) return Promise.reject(new Error('앱을 아직 읽는 중입니다. 잠시 뒤 다시 눌러 주세요.'));
+    return window.call.apply(null, [fn].concat(args));
+  }
+  function deviceName(){
+    try{
+      var ua = navigator.userAgent || '';
+      var m = ua.match(/iPhone|iPad|Android|Macintosh|Windows/);
+      return (m ? m[0] : '기기') + (navigator.maxTouchPoints > 1 ? '·터치' : '');
+    }catch(e){ return '기기'; }
+  }
+  function saveAuth(tok, user, remember){
+    A.tok = String(tok || '');
+    A.user = user || null;
+    A.remember = !!remember;
+    try{
+      localStorage.removeItem('okgil.auth.v2'); sessionStorage.removeItem('okgil.auth.v2');
+      if(A.tok) (remember ? localStorage : sessionStorage).setItem('okgil.auth.v2', A.tok);
+    }catch(e){}
+  }
+
+  function doLogin(){
+    var id = ($('gId') || {}).value || '';
+    var pw = ($('gPw') || {}).value || '';
+    var rem = $('gRem') ? !!$('gRem').checked : true;
+    if(!id.trim() || !pw){ msg('아이디와 비밀번호를 모두 넣어 주세요.'); return; }
+    msg(''); setBusy(true);
+    rpc('authLogin', id.trim(), pw, rem, deviceName()).then(function(r){
+      setBusy(false);
+      if(!r || r.ok !== true){
+        if(r && r.pending){ G.pending(); return; }
+        msg((r && r.error) || '로그인하지 못했습니다.');
+        return;
+      }
+      saveAuth(r.token, r.user, rem);
+      if(r.mustChange){ G.needChange(); return; }
+      G.done(r.user);
+    }).catch(function(e){
+      setBusy(false);
+      msg(window.errMsg ? window.errMsg(e) : String(e));
+    });
+  }
+
+  function doSetup(){
+    var code = ($('sCode') || {}).value || '';
+    var id = ($('sId') || {}).value || '';
+    var name = ($('sName') || {}).value || '';
+    var pw = ($('sPw') || {}).value || '';
+    var pw2 = ($('sPw2') || {}).value || '';
+    if(!code.trim()){ msg('설정 코드를 넣어 주세요.'); return; }
+    if(pw.length < 8){ msg('비밀번호는 8자 이상으로 정해 주세요.'); return; }
+    if(pw !== pw2){ msg('비밀번호 두 개가 서로 다릅니다.'); return; }
+    msg(''); setBusy(true);
+    rpc('authSetup', code.trim(), id.trim(), name.trim(), pw, deviceName()).then(function(r){
+      setBusy(false);
+      if(!r || r.ok !== true){ msg((r && r.error) || '설정하지 못했습니다.'); return; }
+      saveAuth(r.token, r.user, true);
+      G.done(r.user);
+    }).catch(function(e){ setBusy(false); msg(window.errMsg ? window.errMsg(e) : String(e)); });
+  }
+
+  function doSignup(){
+    var name = ($('uName') || {}).value || '';
+    var phone = ($('uPhone') || {}).value || '';
+    var id = ($('uId') || {}).value || '';
+    var pw = ($('uPw') || {}).value || '';
+    var pw2 = ($('uPw2') || {}).value || '';
+    if(!name.trim()){ msg('이름을 적어 주세요.'); return; }
+    if(!phone.trim()){ msg('휴대폰 번호를 적어 주세요.'); return; }
+    if(pw.length < 8){ msg('비밀번호는 8자 이상으로 정해 주세요.'); return; }
+    if(pw !== pw2){ msg('비밀번호 두 개가 서로 다릅니다.'); return; }
+    msg(''); setBusy(true);
+    rpc('authSignup', { id: id.trim(), name: name.trim(), phone: phone.trim(), password: pw }).then(function(r){
+      setBusy(false);
+      if(!r || r.ok !== true){ msg((r && r.error) || '가입하지 못했습니다.'); return; }
+      G.pending();
+    }).catch(function(e){ setBusy(false); msg(window.errMsg ? window.errMsg(e) : String(e)); });
+  }
+
+  function doChange(){
+    var pw = ($('cPw') || {}).value || '';
+    var pw2 = ($('cPw2') || {}).value || '';
+    if(pw.length < 8){ msg('새 비밀번호는 8자 이상으로 정해 주세요.'); return; }
+    if(pw !== pw2){ msg('두 개가 서로 다릅니다.'); return; }
+    msg(''); setBusy(true);
+    rpc('authChangePass', A.tok, '', pw).then(function(r){
+      setBusy(false);
+      if(!r || r.ok !== true){ msg((r && r.error) || '바꾸지 못했습니다.'); return; }
+      saveAuth(r.token, r.user, A.remember);
+      try{ history.replaceState(null, '', location.pathname); }catch(e){}
+      G.done(r.user);
+    }).catch(function(e){ setBusy(false); msg(window.errMsg ? window.errMsg(e) : String(e)); });
+  }
+
+  document.addEventListener('click', function(ev){
+    var t = ev.target;
+    if(t && t.id === 'gLogin'){
+      var mode = document.body.getAttribute('data-gate-mode') || 'login';
+      if(mode === 'setup') doSetup();
+      else if(mode === 'signup') doSignup();
+      else if(mode === 'change') doChange();
+      else doLogin();
+      return;
+    }
+    var g = t && t.getAttribute ? t.getAttribute('data-g') : null;
+    if(!g) return;
+    if(g === 'signup') G.signup();
+    else if(g === 'findpw') G.findPw();
+    else if(g === 'login') G.login();
+  });
+
+  /* ---- 바깥에 보이는 동작 ---- */
+  G.loading = function(){ document.body.setAttribute('data-gate-mode', 'loading'); view('loading'); };
+  G.login = function(){ document.body.setAttribute('data-gate-mode', 'login'); view('login'); };
+  G.setup = function(){ document.body.setAttribute('data-gate-mode', 'setup'); view('setup'); };
+  G.signup = function(){ document.body.setAttribute('data-gate-mode', 'signup'); view('signup'); };
+  G.needChange = function(){ document.body.setAttribute('data-gate-mode', 'change'); view('change'); };
+  G.findPw = function(){ document.body.setAttribute('data-gate-mode', 'findpw'); view('findpw'); };
+  G.pending = function(){ document.body.setAttribute('data-gate-mode', 'pending'); view('pending'); };
+  G.msg = msg;
+  /** 잠그기 — 앱 화면을 다시 가리고 로그인 화면으로 돌린다. */
+  G.lock = function(reason){
+    A.tok = ''; A.user = null;
+    try{ localStorage.removeItem('okgil.auth.v2'); sessionStorage.removeItem('okgil.auth.v2'); }catch(e){}
+    try{ if(window.__okgilLockApp) window.__okgilLockApp(); }catch(e){}
+    document.body.classList.add('gated');
+    G.login();
+    if(reason) setTimeout(function(){ msg(reason); }, 60);
+  };
+  /** 열기 — 앱 화면을 보이고 데이터를 받는다. */
+  G.done = function(user){
+    if(user){ A.user = user; }
+    document.body.classList.remove('gated');
+    try{ if(window.__okgilEnterApp) window.__okgilEnterApp(user); }catch(e){}
+  };
+  G.ready = function(){ return !!A.tok; };
+  G.token = function(){ return A.tok; };
+  G.user = function(){ return A.user; };
+
+  /* 첫 진입: 토큰이 있으면 바로 열어 보고(부트 요청이 판정), 없으면 로그인/설정 화면. */
+  function claimParam(){
+    try{
+      var q = String(location.search || '') + String(location.hash || '');
+      var m = /[?&#]claim=([A-Za-z0-9_.%-]+)/.exec(q);
+      return m ? decodeURIComponent(m[1]) : '';
+    }catch(e){ return ''; }
+  }
+  function doClaim(tok){
+    A.tok = tok; A.remember = true; A.user = null;
+    document.body.setAttribute('data-gate-mode', 'change');
+    body('<div class="gate-load"><div class="gate-spin"></div><b style="font-size:14px;color:#2B211D">관리자 계정을 여는 중…</b>'
+      + '<span style="font-size:12px;color:#9A8A82">잠시만 기다려 주세요</span></div>');
+    rpc('authMe', tok).then(function(r){
+      if(!r || r.ok !== true){ A.tok = ''; G.login(); setTimeout(function(){ msg('설정 링크가 만료되었습니다. 자비스에게 새 링크를 요청해 주세요.'); }, 80); return; }
+      A.user = r.user;
+      renderChange(true);
+    }).catch(function(){ A.tok = ''; G.login(); });
+  }
+  function boot(){
+    var cp = claimParam();
+    if(cp){ doClaim(cp); return; }
+    if(A.tok){ G.loading(); return; }
+    /* 관리자가 아직 없으면 '관리자 암호 만들기', 있으면 로그인 화면. */
+    document.body.setAttribute('data-gate-mode', 'loading');
+    view('loading');
+    setBusy(true);
+    rpc('authState').then(function(v){
+      if(v && v.setupOpen){ G.setup(); return; }
+      G.login();
+    }).catch(function(){ G.login(); });
+    setTimeout(function(){
+      if(document.body.getAttribute('data-gate-mode') === 'loading') G.login();
+    }, 9000);
+  }
+  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+
+  /* 뒤로가기 캐시로 앱이 되살아나도 잠금을 다시 확인한다 */
+  window.addEventListener('pageshow', function(e){
+    if(e.persisted && A.tok){
+      rpc('authMe', A.tok).then(function(r){
+        if(!r || r.ok !== true){ G.lock('다시 로그인해 주세요.'); }
+        else if(r.user){ A.user = r.user; }
+      }).catch(function(){});
+    }
+  });
+})();
+</script>
+
 
 <div id="fit">
 
@@ -2860,11 +3244,11 @@ body[data-b-tab="home"] .b-hero{
     <div class="x-lock-ic"><svg class="x-i" viewBox="0 0 24 24" aria-hidden="true"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></div>
     <b class="x-lock-t">매출 잠금</b>
     <div class="x-lock-s" id="lockMsg">4자리 숫자를 입력하세요</div>
-    <input id="lockPin" class="x-lock-in" type="tel" inputmode="numeric" pattern="[0-9]*" maxlength="4"
+    <input id="lockPin" class="x-lock-in" type="tel" inputmode="numeric" pattern="[0-9]*" maxlength="6"
            autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"
-           placeholder="••••" aria-label="4자리 암호">
+           placeholder="••••••" aria-label="매출 암호">
     <button class="x-lock-ok" id="lockOk" data-act="xLockSubmit">열기</button>
-    <div class="x-lock-n">매출 화면은 4자리 암호로만 열립니다 · 30분 뒤 자동으로 다시 잠깁니다</div>
+    <div class="x-lock-n">매출 화면은 암호로만 열립니다 · 30분 뒤 자동으로 다시 잠깁니다</div>
   </div>
 </div>
 
@@ -2874,6 +3258,85 @@ body[data-b-tab="home"] .b-hero{
 
 <!-- v4.12.37 — 데이터 요청은 문서 맨 앞(<head>)에서 보낸다. 아래는 그 자리 표시 주석. -->
 <script>
+
+/* ====================================================================================
+ * v4.13.0 — 권한 · 카탈로그 · 앱 열기/잠그기
+ * ------------------------------------------------------------------------------------
+ *  권한 이름: stock 재고 / order 발주·입고 / live 현황 / docs 자료 / sales 매출 /
+ *             menu 메뉴·가격 / settings 설정 / staff 직원 관리
+ *  화면 숨김은 보기 좋게 하려는 것이고, 진짜 차단은 서버(authNeed_)가 한다.
+ * ==================================================================================== */
+var AUTH_NOARG = { authLogin: 1, authSignup: 1, authSetup: 1, authState: 1 };
+var _catalogReady = false, _catalogLoading = false;
+function can(p){
+  try{
+    var u = __okgilAuth && __okgilAuth.user;
+    if(!u || !u.perms) return false;
+    return !!u.perms[p];
+  }catch(e){ return false; }
+}
+function isAdmin(){ try{ return __okgilAuth.user && __okgilAuth.user.role === 'admin'; }catch(e){ return false; } }
+function meName(){ try{ return (__okgilAuth.user && __okgilAuth.user.name) || ''; }catch(e){ return ''; } }
+function buildCatalog_(c){
+  if(!c || !c.m) return false;
+  MENU_RAW = c.m || [];
+  MENU_LIST = c.l || {};
+  PRICE_RAW = c.p || [];
+  buildMenu_();
+  buildPrice_();
+  S._livePrice = null;
+  _catalogReady = true;
+  return true;
+}
+/** 판매메뉴·단가표 — 권한 menu 가 있을 때만 서버에서 받는다. */
+function loadCatalog(){
+  if(_catalogReady || _catalogLoading) return Promise.resolve(_catalogReady);
+  if(!can('menu')) return Promise.resolve(false);
+  _catalogLoading = true;
+  window.__catTry = (window.__catTry || 0) + 1;
+  var p;
+  if(typeof google !== 'undefined' && google.script && google.script.run) p = call('getCatalog');
+  else if(window.__okgilJsonp) p = window.__okgilJsonp('catalogjs').then(function(r){ return (r && r.ok) ? r.v : r; });
+  else p = call('getCatalog');
+  return p.then(function(r){
+    _catalogLoading = false;
+    var good = buildCatalog_(r);
+    window.__catOk = good;
+    if(good){ try{ renderSoon(); }catch(e){} }
+    return good;
+  }).catch(function(e){ _catalogLoading = false; window.__catErr = String(e); return false; });
+}
+/** 로그인 직후 — 데이터를 처음 받아 온다. */
+function __okgilStart(){
+  if(S._started) return;
+  S._started = true;
+  S.needAuth = false;
+  if(!S.ready){
+    try{ if(bootFromSnap()) renderSoon(); }catch(e){}
+  }
+  setTimeout(function(){ try{ loadCatalog(); }catch(e){} }, 0);
+  loadBootstrap(false);
+  try{ loadLive(true); }catch(e){}
+  setTimeout(function(){ try{ ensureDocs(); }catch(e){} }, 2500);
+}
+window.__okgilEnterApp = function(user){
+  if(user){ __okgilAuth.user = user; }
+  try{ __okgilAuth.tok = (window.__okgilGate && window.__okgilGate.token) ? window.__okgilGate.token() : __okgilAuth.tok; }catch(e){}
+  try{ S.loadErr = null; }catch(e){}
+  try{ if(user && !S.author){ S.author = user.name; } }catch(e){}
+  __okgilStart();
+  try{ renderSoon(); }catch(e){}
+};
+/** 잠글 때 — 화면에 남은 값(재고·매출·가격)을 지운다. */
+window.__okgilLockApp = function(){
+  try{
+    S.ready = false; S.items = []; S.order = []; S.losses = []; S.live = null; S.notices = [];
+    S.audit = null; S.flow = null; S._started = false; S.xSheet = null; S.liveSig = null;
+    MENU_RAW = []; MENU = []; MENU_LIST = {}; PRICE_RAW = []; PRICE = {}; _catalogReady = false;
+  }catch(e){}
+  try{ localStorage.removeItem('okgil.bootSnap.v1'); localStorage.removeItem('okgil.liveSnap.v1'); }catch(e){}
+  try{ render(); }catch(e){}
+};
 
 /* ========== v3.3 기기 폭 맞춤 =========================================
  * Apps Script 껍데기 페이지에는 viewport meta가 없어, 폰 브라우저가 980px
@@ -2924,313 +3387,14 @@ var FITK = 1;
 })();
 
 
-var MENU_RAW = [
-  ["빅바나 진라떼", "BIG BANA JIN Latte", "빅바나", "ICE", "ICE 940ml", 4500, 4500, 4500, 4500, null, true, null, null, null, "11/26 출시 · 진한 샷에 라이트크리미베이직액과 연유를 더한 빅바나 사이즈 라떼", "https://for1690-collab.github.io/KDH/images/menu/bigvana_jinlatte.png", ["신메뉴", "빅바나"]],
-  ["빅바나 강남라떼", "BIG BANA Gangnam Latte", "빅바나", "ICE", "ICE 940ml", 4500, 4500, 4500, 4500, null, true, null, null, null, "11/26 출시 · 슈가시럽·옥수수수염차에 우유와 샷을 더한 빅바나 사이즈 강남라떼", "https://for1690-collab.github.io/KDH/images/menu/bigvana_gangnam_latte.png", ["신메뉴", "빅바나"]],
-  ["빅바나 생케일망고주스", "BIG BANA Kale Mango Juice", "빅바나", "ICE", "ICE 940ml", 5400, 5400, 5400, 5400, null, true, null, null, null, "11/26 출시 · 손질한 케일과 망고스무디·냉동망고를 갈아 만든 빅바나 사이즈 주스", "https://for1690-collab.github.io/KDH/images/menu/bigvana_kale_mango.png", ["신메뉴", "빅바나"]],
-  ["솔티꿀고구마라떼","Salted Honey Sweet Potato Latte","논커피라떼","HOT·ICE","ICE 591ml, HOT 500ml",3900,3900,3900,3900,null,true,null,null,null,"11/30 출시 예정 · 꿀고구마페이스트에 사양벌꿀·핑크솔트케인시럽을 더한 달콤짭짤 라떼","https://for1690-collab.github.io/KDH/images/menu/goguma_saltyhoney_latte.png",["신메뉴","논커피라떼"]],
-  ["고구마밤라떼","Sweet Potato Chestnut Latte","논커피라떼","HOT·ICE","ICE 591ml, HOT 500ml",3900,3900,3900,3900,null,true,null,null,null,"11/30 출시 예정 · 고구마페이스트와 공주밤베이스를 함께 스팀한 든든한 라떼","https://for1690-collab.github.io/KDH/images/menu/goguma_bam_latte.png",["신메뉴","논커피라떼"]],
-  ["고구마마스카포네스무디","Sweet Potato Mascarpone Smoothie","바나치노&스무디","ICE","ICE 591ml",4400,4400,4400,4400,null,true,null,null,null,"11/30 출시 예정 · 고구마페이스트에 치즈마스카포네파우더를 더하고 카라멜드리즐을 두른 스무디","https://for1690-collab.github.io/KDH/images/menu/goguma_mascarpone_smoothie.png",["신메뉴","바나치노&스무디"]],
-  ["고구마맛탕","Sweet Potato Mattang","디저트",null,"110g",2300,2300,2300,2300,null,true,null,null,null,"11/30 출시 예정 · 에어프라이어 200℃ 4분(2set 6분) 조리하는 달콤한 고구마 맛탕 110g","https://for1690-collab.github.io/KDH/images/menu/goguma_mattang.png",["신메뉴","디저트"]],
-  ["흑임자라떼", "Black Sesame Latte", "논커피라떼", "HOT·ICE", "ICE 591ml, HOT 500ml", 3900, 3900, 3900, 3900, null, true, null, null, null, "11/23 출시 예정 · 고소한 흑임자파우더와 라이트크리미베이직액으로 만든 부드러운 라떼", "https://raw.githubusercontent.com/for1690-collab/banapresso/gh-pages/images/heukimja_latte.png", ["신메뉴", "논커피라떼"]],
-  ["흑임자카페라떼", "Black Sesame Cafe Latte", "커피", "HOT·ICE", "ICE 591ml, HOT 500ml", 4400, 4400, 4400, 4400, null, true, null, null, null, "11/23 출시 예정 · 진한 에스프레소 위에 흑임자크림 60g을 올린 카페라떼", "https://raw.githubusercontent.com/for1690-collab/banapresso/gh-pages/images/heukimja_cafe_latte.png", ["신메뉴", "커피"]],
-  ["디카페인 흑임자카페라떼", "Decaf Black Sesame Cafe Latte", "디카페인커피", "HOT·ICE", "ICE 591ml, HOT 500ml", 5300, 5300, 5300, 5300, null, false, null, null, null, null, "https://raw.githubusercontent.com/for1690-collab/banapresso/gh-pages/images/heukimja_cafe_latte.png", ["디카페인커피"]],
-  ["흑임자인절미스무디", "Black Sesame Injeolmi Smoothie", "바나치노&스무디", "ICE", "ICE 591ml", 4900, 4900, 4900, 4900, null, true, null, null, null, "11/23 출시 예정 · 고소한 흑임자 스무디에 쫀득한 인절미 토핑을 올린 스무디", "https://raw.githubusercontent.com/for1690-collab/banapresso/gh-pages/images/heukimja_injeolmi_smoothie.png", ["신메뉴", "바나치노&스무디"]],
-  ["옥수수리카노", "Corn Silk Americano", "커피", "HOT·ICE", "ICE 650ml, HOT 500ml", 2900, 2900, 2900, 2900, null, true, null, null, null, "11/9 출시 · 아메리카노에 옥수수수염차의 구수한 풍미를 더한 커피", "https://cdn.banapresso.com/from_open_storage?ws=fprocess&file=banapresso/menu/img_ice_20261030_1793319163540.png", ["신메뉴", "커피"]],
-  ["레모니카노", "Lemon Americano", "커피", "ICE", "ICE 650ml", 3400, 3400, 3400, 3400, null, true, null, null, null, "11/9 출시 · 아메리카노에 꿀의 달콤함과 레몬의 상큼함을 더한 커피", "https://cdn.banapresso.com/from_open_storage?ws=fprocess&file=banapresso/menu/img_ice_20261030_1793319360083.png", ["신메뉴", "커피"]],
-  ["레몬스파클링커피", "Lemon Sparkling Coffee", "커피", "ICE", "ICE 650ml", 4400, 4400, 4400, 4400, null, true, null, null, null, "11/9 출시 · 달콤상큼한 허니레몬에 톡 쏘는 탄산과 에스프레소를 더한 커피", "https://cdn.banapresso.com/from_open_storage?ws=fprocess&file=banapresso/menu/img_ice_20261030_1793319478633.png", ["신메뉴", "커피"]],
-  ["강남라떼", "Gangnam Latte", "커피", "HOT·ICE", "ICE 591ml, HOT 500ml", 3300, 3300, 3300, 3300, null, true, null, null, null, null, "https://cdn.banapresso.com/from_open_storage?ws=fprocess&file=banapresso/menu/new_img_hot_20261013_1791855813766.jpg", ["신메뉴", "커피"]],
-  ["홍콩아쌈커피밀크티", "Hong Kong Assam Coffee Milk Tea", "커피", "HOT·ICE", "ICE 591ml, HOT 500ml", 4400, 4400, 4400, 4400, null, true, null, null, null, null, "https://cdn.banapresso.com/from_open_storage?ws=fprocess&file=banapresso/menu/img_hot_20261027_1793056503638.png", ["신메뉴", "커피"]],
-  ["바나나우유라떼", "Banana Milk Latte", "커피", "HOT·ICE", "ICE 591ml, HOT 500ml", 3400, 3400, 3400, 3400, null, true, null, null, null, null, "https://cdn.banapresso.com/from_open_storage?ws=fprocess&file=banapresso/menu/img_hot_20261002_1790905798890.png", ["신메뉴", "커피"]],
-  ["바나나브레드라떼", "Banana Bread Latte", "커피", "HOT·ICE", "ICE 591ml, HOT 500ml", 3900, 3900, 3900, 3900, null, true, null, null, null, null, "https://cdn.banapresso.com/from_open_storage?ws=fprocess&file=banapresso/menu/img_hot_20261002_1790905945267.png", ["신메뉴", "커피"]],
-  ["진라떼", "JIN Latte", "커피", "HOT·ICE", "ICE 591ml, HOT 500ml", 3300, 3300, 3300, 3300, null, true, null, null, null, null, "https://cdn.banapresso.com/from_open_storage?ws=fprocess&file=banapresso/menu/img_hot_20260915_1789456239908.png", ["신메뉴", "커피"]],
-  ["카페라떼", "Cafe Latte", "커피", "HOT·ICE", "ICE 591ml, HOT 500ml", 3300, 3300, 3300, 3300, null, false, null, null, null, null, "https://cdn.banapresso.com/from_open_storage?ws=fprocess&file=banapresso/menu/img_0ed3e8f8382d.png", ["커피"]],
-  ["아그작라떼", "Agjak Crunch Latte", "커피", "ICE", "ICE 591ml", 3400, 3400, 3400, 3400, null, true, null, null, null, null, "https://cdn.banapresso.com/from_open_storage?ws=fprocess&file=banapresso/menu/img_hot_20260909_1788914509237.png", ["신메뉴", "커피"]],
-  ["바닐라빈라떼", "Vanilla Bean Latte", "커피", "HOT·ICE", "ICE 591ml, HOT 500ml", 3900, 3900, 3900, 3900, null, false, null, null, null, null, "https://cdn.banapresso.com/from_open_storage?ws=fprocess&file=banapresso/menu/img_b238bb432998.png", ["커피"]],
-  ["아메리카노", "Americano", "커피", "HOT", "HOT 500ml", 1800, 1800, 1800, 1800, null, false, null, null, null, null, "https://cdn.banapresso.com/from_open_storage?ws=fprocess&file=banapresso/menu/img_ee8ade40602b.png", ["커피", "다이어트"]],
-  ["아이스 아메리카노", null, "커피", "ICE", "ICE 650ml", 2000, 2000, 2000, 2000, null, false, null, null, null, null, "https://cdn.banapresso.com/from_open_storage?ws=fprocess&file=banapresso/menu/img_31895e5758db.png", ["커피", "다이어트"]],
-  ["오렌지아메리카노", "orange Americano", "커피", "ICE", "ICE 650ml", 3400, 3400, 3400, 3400, null, false, null, null, null, null, "https://cdn.banapresso.com/from_open_storage?ws=fprocess&file=banapresso/menu/img_hot_20261001_1790821544167.png", ["커피"]],
-  ["아샷추", "Peach Iced Tea with shot", "커피", "ICE", "ICE 650ml", 3700, 3700, 3700, 3700, null, false, null, null, null, null, "https://cdn.banapresso.com/from_open_storage?ws=fprocess&file=banapresso/menu/img_hot_20260227_1772161289278.png", ["커피"]],
-  ["크리미라떼", "Creamy Latte", "커피", "HOT·ICE", "ICE 591ml, HOT 500ml", 3900, 3900, 3900, 3900, null, false, null, null, null, null, "https://cdn.banapresso.com/from_open_storage?ws=fprocess&file=banapresso/menu/img_hot_20260304_1772577703177.png", ["커피"]],
-  ["바닐라빈크리미라떼", "Vanilla bean creamy latte", "커피", "HOT·ICE", "ICE 591ml, HOT 500ml", 4500, 4500, 4500, 4500, null, false, null, null, null, null, "https://cdn.banapresso.com/from_open_storage?ws=fprocess&file=banapresso/menu/img_hot_20260803_1785744983759.png", ["커피"]],
-  ["아이스크림라떼", "Ice Cream Latte", "커피", "ICE", "ICE 591ml", 3800, 3800, 3800, 3800, null, true, null, null, null, null, "https://cdn.banapresso.com/from_open_storage?ws=fprocess&file=banapresso/menu/img_hot_20260904_1788509849181.png", ["신메뉴", "커피"]],
-  ["코코넛연유라떼", "Coconut Condensed Milk Latte", "커피", "ICE", "ICE 591ml", 4400, 4400, 4400, 4400, null, false, null, null, null, null, "https://cdn.banapresso.com/from_open_storage?ws=fprocess&file=banapresso/menu/img_hot_20260727_1785122083572.png", ["커피"]],
-  ["유자셔벗아메리카노", null, "커피", null, null, 4400, 4400, 4400, 4400, null, false, null, null, null, null, "https://cdn.banapresso.com/from_open_storage?ws=fprocess&file=banapresso/menu/img_7c2018d36ca4.png", ["커피"]],
-  ["스위티소금라떼", "Sweety Salted Latte", "커피", "HOT·ICE", "ICE 591ml, HOT 500ml", 4400, 4400, 4400, 4400, null, false, null, null, null, null, "https://cdn.banapresso.com/from_open_storage?ws=fprocess&file=banapresso/menu/img_a6db7781e290.png", ["커피"]],
-  ["연유라떼", "Condensed Milk Cafe Latte", "커피", "HOT·ICE", "ICE 591ml, HOT 500ml", 4400, 4400, 4400, 4400, null, false, null, null, null, null, "https://cdn.banapresso.com/from_open_storage?ws=fprocess&file=banapresso/menu/img_51e4e44f4a48.png", ["커피"]],
-  ["에너지샷에이드", null, "커피", null, null, 3900, 3900, 3900, 3900, null, false, null, null, null, null, "https://cdn.banapresso.com/from_open_storage?ws=fprocess&file=banapresso/menu/img_hot_20261001_1790821700094.png", ["커피"]],
-  ["바닐라빈크림아메리카노", "Vanilla bean cream americano", "커피", "ICE", "ICE 650ml", 3100, 3100, 3100, 3100, null, false, null, null, null, null, "https://cdn.banapresso.com/from_open_storage?ws=fprocess&file=banapresso/menu/img_hot_20260803_1785744628479.png", ["커피"]],
-  ["강남다방커피", "Gangnam Retro Coffee", "커피", "HOT·ICE", "ICE 650ml, HOT 500ml", 2700, 2700, 2700, 2700, null, false, null, null, null, null, "https://cdn.banapresso.com/from_open_storage?ws=fprocess&file=banapresso/menu/img_hot_20260730_1785374981360.png", ["커피"]],
-  ["밀크카라멜마키아또", "Milk Caramel Macchiato", "커피", "HOT·ICE", "ICE 650ml, HOT 500ml", 4400, 4400, 4400, 4400, null, false, null, null, null, null, "https://cdn.banapresso.com/from_open_storage?ws=fprocess&file=banapresso/menu/img_971de6e262d9.png", ["커피"]],
-  ["바닐라빈크리미더블샷", "Vanilla Bean Creamy Double Espresso", "커피", "ICE", "ICE 295ml", 3400, 3400, 3400, 3400, null, false, null, null, null, null, "https://cdn.banapresso.com/from_open_storage?ws=fprocess&file=banapresso/menu/img_hot_20260803_1785745140053.png", ["커피"]],
-  ["에너지셔벗아메리카노", null, "커피", null, null, 4400, 4400, 4400, 4400, null, false, null, null, null, null, "https://cdn.banapresso.com/from_open_storage?ws=fprocess&file=banapresso/menu/img_hot_20260601_1780299332661.png", ["커피"]],
-  ["카푸치노", "Cappuccino", "커피", "HOT", "HOT 450ml", 3300, 3300, 3300, 3300, null, false, null, null, null, null, "https://cdn.banapresso.com/from_open_storage?ws=fprocess&file=banapresso/menu/img_hot_20250929_1759104417203.png", ["커피"]],
-  ["오렌지라떼", "orange Latte", "커피", "ICE", "ICE 591ml", 4400, 4400, 4400, 4400, null, false, null, null, null, null, "https://cdn.banapresso.com/from_open_storage?ws=fprocess&file=banapresso/menu/img_hot_20260406_1775464170809.png", ["커피"]],
-  ["크리미더블샷", "Creamy Double Espresso", "커피", "ICE", "ICE 295ml", 2900, 2900, 2900, 2900, null, false, null, null, null, null, "https://cdn.banapresso.com/from_open_storage?ws=fprocess&file=banapresso/menu/img_hot_20260715_1784074721579.png", ["커피"]],
-  ["카페모카", "Cafe Mocha", "커피", "HOT·ICE", "ICE 650ml, HOT 500ml", 4400, 4400, 4400, 4400, null, false, null, null, null, null, "https://cdn.banapresso.com/from_open_storage?ws=fprocess&file=banapresso/menu/img_82028a65b247.png", ["커피"]],
-  ["허니아메리카노", null, "커피", null, null, 3100, 3100, 3100, 3100, null, false, null, null, null, null, "https://cdn.banapresso.com/from_open_storage?ws=fprocess&file=banapresso/menu/img_6031e857f98b.png", ["커피"]],
-  ["헛개리카노", "Hovenia Dulcis  Americano", "커피", "HOT·ICE", null, 3100, 3100, 3100, 3100, null, false, null, null, null, null, "https://cdn.banapresso.com/from_open_storage?ws=fprocess&file=banapresso/menu/img_ed32e90cf993.png", ["커피"]],
-  ["화이트아메리카노", "White Americano", "커피", "HOT·ICE", "ICE 650ml, HOT 500ml", 3100, 3100, 3100, 3100, null, false, null, null, null, null, "https://cdn.banapresso.com/from_open_storage?ws=fprocess&file=banapresso/menu/img_6e9e707834aa.png", ["커피"]],
-  ["아이스크리미더블샷", "Icecream Creamy Double Espresso", "커피", "ICE", "ICE 295ml", 3400, 3400, 3400, 3400, null, false, null, null, null, null, "https://cdn.banapresso.com/from_open_storage?ws=fprocess&file=banapresso/menu/img_hot_20260715_1784074620221.png", ["커피"]],
-  ["시나몬라떼", "Cinnamon Latte", "커피", "HOT·ICE", "ICE 591ml, HOT 500ml", 4400, 4400, 4400, 4400, null, false, null, null, null, null, "https://cdn.banapresso.com/from_open_storage?ws=fprocess&file=banapresso/menu/img_hot_2048_1760332786765.png", ["커피"]],
-  ["허니카페라떼", "Honey Cafe Latte", "커피", "HOT·ICE", "ICE 591ml, HOT 500ml", 3900, 3900, 3900, 3900, null, false, null, null, null, null, "https://cdn.banapresso.com/from_open_storage?ws=fprocess&file=banapresso/menu/img_hot_20250929_1759104463293.png", ["커피"]],
-  ["에스프레소", "Espresso", "커피", "HOT", "HOT 60ml", 1800, 1800, 1800, 1800, null, false, null, null, null, null, "https://cdn.banapresso.com/from_open_storage?ws=fprocess&file=banapresso/menu/img_32290f158c1f.png", ["커피"]],
-  ["콜드브루", "Cold Brew", "커피", "ICE", "ICE 650ml", 3600, 3600, 3600, 3600, null, false, null, null, null, null, "https://cdn.banapresso.com/from_open_storage?ws=fprocess&file=banapresso/menu/img_b067da189f90.png", ["커피"]],
-  ["돌체 콜드브루", "Dolce Cold Brew", "커피", "ICE", "ICE 650ml", 4800, 4800, 4800, 4800, null, false, null, null, null, null, "https://cdn.banapresso.com/from_open_storage?ws=fprocess&file=banapresso/menu/img_f77524b97ee6.png", ["커피"]],
-  ["바닐라빈 콜드브루", "Vanilla Bean Cold Brew", "커피", "ICE", "ICE 650ml", 4300, 4300, 4300, 4300, null, false, null, null, null, null, "https://cdn.banapresso.com/from_open_storage?ws=fprocess&file=banapresso/menu/img_a9bd286aa608.png", ["커피"]],
-  ["콜드브루 라떼", "Cold Brew Latte", "커피", "ICE", "ICE 591ml", 4100, 4100, 4100, 4100, null, false, null, null, null, null, "https://cdn.banapresso.com/from_open_storage?ws=fprocess&file=banapresso/menu/img_75505397ef85.png", ["커피"]],
-  ["제주말차 콜드브루", "Jeju Matcha Cold Brew", "커피", "ICE", null, 5100, 5100, 5100, 5100, null, false, null, null, null, null, "https://cdn.banapresso.com/from_open_storage?ws=fprocess&file=banapresso/menu/img_hot_2064_1764284360989.png", ["커피"]],
-  ["핫치킨부리또 세트", null, "세트", null, null, 6900, 6900, 6900, 6900, null, false, null, null, null, null, "https://cdn.banapresso.com/from_open_storage?ws=fprocess&file=banapresso/menu/new_img_hot_20250818_1755494626092.jpg", ["세트"]],
-  ["어니언베이글 라떼세트", null, "세트", "HOT·ICE", null, 5200, 5200, 5200, 5200, null, false, null, null, null, null, "https://cdn.banapresso.com/from_open_storage?ws=fprocess&file=banapresso/menu/new_img_hot_20250818_1755495227639.jpg", ["세트"]],
-  ["햄치즈머핀 세트", null, "세트", null, null, 5200, 5200, 5200, 5200, null, false, null, null, null, null, "https://cdn.banapresso.com/from_open_storage?ws=fprocess&file=banapresso/menu/new_img_hot_20250818_1755494681923.jpg", ["세트"]],
-  ["매콤 닭가슴살파니니 세트", "spicy chicken breast panini SET", "세트", "HOT·ICE", null, 6900, 6900, 6900, 6900, null, false, null, null, null, null, "https://cdn.banapresso.com/from_open_storage?ws=fprocess&file=banapresso/menu/new_img_hot_20250818_1755494586371.jpg", ["세트"]],
-  ["크로크무슈 세트", "croque monsieur SET", "세트", "HOT·ICE", "ICE 650ml , HOT 500ml", 5500, 5500, 5500, 5500, null, false, null, null, null, null, "https://cdn.banapresso.com/from_open_storage?ws=fprocess&file=banapresso/menu/new_img_hot_20250818_1755494601280.jpg", ["세트"]],
-  ["어니언베이글 세트", null, "세트", null, null, 3900, 3900, 3900, 3900, null, false, null, null, null, null, "https://cdn.banapresso.com/from_open_storage?ws=fprocess&file=banapresso/menu/new_img_hot_20250818_1755494661589.jpg", ["세트"]],
-  ["플레인베이글 세트", null, "세트", null, null, 3900, 3900, 3900, 3900, null, false, null, null, null, null, "https://cdn.banapresso.com/from_open_storage?ws=fprocess&file=banapresso/menu/new_img_hot_20250818_1755494643489.jpg", ["세트"]],
-  ["매콤 닭가슴살파니니 라떼세트", null, "세트", null, null, 8200, 8200, 8200, 8200, null, false, null, null, null, null, "https://cdn.banapresso.com/from_open_storage?ws=fprocess&file=banapresso/menu/new_img_hot_20250818_1755495099345.jpg", ["세트"]],
-  ["크로크무슈 라떼세트", null, "세트", null, null, 6800, 6800, 6800, 6800, null, false, null, null, null, null, "https://cdn.banapresso.com/from_open_storage?ws=fprocess&file=banapresso/menu/new_img_hot_20250818_1755495122625.jpg", ["세트"]],
-  ["핫치킨부리또 라떼세트", null, "세트", null, null, 8200, 8200, 8200, 8200, null, false, null, null, null, null, "https://cdn.banapresso.com/from_open_storage?ws=fprocess&file=banapresso/menu/new_img_hot_20250818_1755495140603.jpg", ["세트"]],
-  ["햄치즈머핀 라떼세트", null, "세트", null, null, 6500, 6500, 6500, 6500, null, false, null, null, null, null, "https://cdn.banapresso.com/from_open_storage?ws=fprocess&file=banapresso/menu/new_img_hot_20250818_1755495161465.jpg", ["세트"]],
-  ["플레인베이글 라떼세트", null, "세트", null, null, 5200, 5200, 5200, 5200, null, false, null, null, null, null, "https://cdn.banapresso.com/from_open_storage?ws=fprocess&file=banapresso/menu/new_img_hot_20250818_1755495196249.jpg", ["세트"]],
-  ["구운란 세트", "Baked egg set", "세트", "HOT·ICE", "ICE 650ml, HOT 500ml", 4200, 4200, 4200, 4200, null, false, null, null, null, null, "https://cdn.banapresso.com/from_open_storage?ws=fprocess&file=banapresso/menu/new_img_hot_20260907_1788763703238.jpg", ["세트"]],
-  ["생골드키위요거트드링크", "Fresh Gold Kiwi Yogurt Drink", "생과일", "ICE", "ICE 591ml", 4400, 4400, 4400, 4400, null, true, null, null, null, null, "https://cdn.banapresso.com/from_open_storage?ws=fprocess&file=banapresso/menu/img_hot_20260923_1790139337252.png", ["신메뉴", "생과일", "주스&드링크"]],
-  ["생골드키위주스", "Fresh Gold Kiwi Juice", "생과일", "ICE", "ICE 591ml", 5500, 5500, 5500, 5500, null, true, null, null, null, null, "https://cdn.banapresso.com/from_open_storage?ws=fprocess&file=banapresso/menu/img_hot_20260923_1790139260823.png", ["신메뉴", "생과일", "주스&드링크"]],
-  ["생케일골드키위주스", "Fresh Kale Gold Kiwi Juice", "생과일", "ICE", "ICE 591ml", 4900, 4900, 4900, 4900, null, true, null, null, null, null, "https://cdn.banapresso.com/from_open_storage?ws=fprocess&file=banapresso/menu/img_hot_20260923_1790139172891.png", ["신메뉴", "생과일", "주스&드링크"]],
-  ["생케일망고주스", "kale Mango juice", "생과일", "ICE", "590ml", 3900, 3900, 3900, 3900, null, false, null, null, null, null, "https://cdn.banapresso.com/from_open_storage?ws=fprocess&file=banapresso/menu/img_hot_20260511_1778453763228.png", ["생과일", "주스&드링크"]],
-  ["생토마토주스", "Tomato Fresh Juice", "생과일", "ICE", "ICE 590", 4500, 4500, 4500, 4500, null, false, null, null, null, null, "https://cdn.banapresso.com/from_open_storage?ws=fprocess&file=banapresso/menu/img_587cd9bae11b.png", ["생과일", "주스&드링크"]],
-  ["생귤주스", "Fresh Tangerine Juice", "생과일", "ICE", "ICE 591ml", 3900, 3900, 3900, 3900, null, true, null, null, null, "11/19 출시 예정 · 신선한 생감귤을 통째로 갈아 만든 달콤상큼 생과일 주스", "https://for1690-collab.github.io/KDH/images/tangerine_juice.png?v=2", ["신메뉴", "생과일"]],
-  ["저당 바닐라빈라떼", null, "저당&제로슈가", null, null, 4400, 4400, 4400, 4400, null, false, null, null, null, null, "https://cdn.banapresso.com/from_open_storage?ws=fprocess&file=banapresso/menu/img_hot_20260410_1775796479066.png", ["저당&제로슈가"]],
-  ["디카페인 저당 바닐라빈라떼", "Decaf Low Sugar Vanilla Bean Latte", "디카페인커피", "HOT·ICE", "ICE 591ml, HOT 500ml", 5300, 5300, 5300, 5300, null, false, null, null, null, null, "https://www.banapresso.com/from_open_storage?ws=fprocess&file=banapresso/menu/img_efdec44a04b0.png", ["디카페인커피", "저당&제로슈가"]],
-  ["제로슈가 아샷추", "Zero Sugar Peach Iced Tea with shot", "저당&제로슈가", "ICE", "ICE 650ml", 3700, 3700, 3700, 3700, null, false, null, null, null, null, "https://cdn.banapresso.com/from_open_storage?ws=fprocess&file=banapresso/menu/img_hot_20260227_1772166872036.png", ["커피", "저당&제로슈가"]],
-  ["저당 크리미라떼", "Low Sugar Creamy Latte", "저당&제로슈가", "HOT·ICE", "ICE 591ml, HOT 500ml", 4400, 4400, 4400, 4400, null, false, null, null, null, null, "https://cdn.banapresso.com/from_open_storage?ws=fprocess&file=banapresso/menu/img_hot_20260407_1775557718649.png", ["저당&제로슈가"]],
-  ["디카페인 저당 크리미라떼", "Decaf Low Sugar Creamy Latte", "디카페인커피", "HOT·ICE", "ICE 591ml, HOT 500ml", 5300, 5300, 5300, 5300, null, false, null, null, null, null, "https://www.banapresso.com/from_open_storage?ws=fprocess&file=banapresso/menu/img_ice_20260409_1775695320734.png", ["디카페인커피", "저당&제로슈가"]],
-  ["저당 바닐라빈 콜드브루", null, "저당&제로슈가", null, null, 4800, 4800, 4800, 4800, null, false, null, null, null, null, "https://cdn.banapresso.com/from_open_storage?ws=fprocess&file=banapresso/menu/img_hot_20260409_1775695143901.png", ["저당&제로슈가"]],
-  ["저당 얼그레이밀크티", null, "저당&제로슈가", null, null, 4300, 4300, 4300, 4300, null, false, null, null, null, null, "https://cdn.banapresso.com/from_open_storage?ws=fprocess&file=banapresso/menu/img_hot_20260513_1778656971799.png", ["저당&제로슈가"]],
-  ["저당 얼그레이버블티", null, "저당&제로슈가", null, null, 4800, 4800, 4800, 4800, null, false, null, null, null, null, "https://cdn.banapresso.com/from_open_storage?ws=fprocess&file=banapresso/menu/img_hot_20260409_1775699312686.png", ["저당&제로슈가"]],
-  ["제로슈가 복숭아아이스티", "Zero Sugar Peach Iced Tea", "저당&제로슈가", "ICE", "ICE 650ml", 3000, 3000, 3000, 3000, null, false, null, null, null, null, "https://cdn.banapresso.com/from_open_storage?ws=fprocess&file=banapresso/menu/img_dcdab8d3e263.png", ["다이어트", "저당&제로슈가", "티&에이드"]],
-  ["빅바나 바닐라빈라떼", "Big Bana Vanilla Bean Latte", "빅바나", "ICE", "ICE 940ml", 5200, 5200, 5200, 5200, null, false, null, null, null, null, "https://cdn.banapresso.com/from_open_storage?ws=fprocess&file=banapresso/menu/img_b7078bfa4dcd.png", ["빅바나"]],
-  ["빅바나 저당 바닐라빈라떼", "BIG BANA Low Sugar Vanilla Bean Latte", "빅바나", "ICE", "ICE 940ml", 5700, 5700, 5700, 5700, null, false, null, null, null, null, "https://www.banapresso.com/from_open_storage?ws=fprocess&file=banapresso/menu/img_23684e13214e.png", ["빅바나", "저당&제로슈가"]],
-  ["빅바나 디카페인 저당 바닐라빈라떼", "BIG BANA Decaf Low Sugar Vanilla Bean Latte", "빅바나", "ICE", "ICE 940ml", 7400, 7400, 7400, 7400, null, false, null, null, null, null, "https://www.banapresso.com/from_open_storage?ws=fprocess&file=banapresso/menu/img_0a24419459bb.png", ["빅바나", "디카페인커피", "저당&제로슈가"]],
-  ["바나리카노", "Banaricano", "빅바나", "ICE", "ICE 940ml", 3300, 3300, 3300, 3300, null, false, null, null, null, null, "https://cdn.banapresso.com/from_open_storage?ws=fprocess&file=banapresso/menu/new_img_hot_20250818_1755483455094.jpg", ["커피", "다이어트", "빅바나"]],
-  ["빅바나 카페라떼", "BIG BANA Cafe Latte", "빅바나", "ICE", "ICE 940ml", 4500, 4500, 4500, 4500, null, false, null, null, null, null, "https://cdn.banapresso.com/from_open_storage?ws=fprocess&file=banapresso/menu/img_7039bc919a2c.png", ["빅바나"]],
-  ["빅바나 크리미라떼", "BIG BANA Creamy Latte", "빅바나", "ICE", "ICE 940ml", 5200, 5200, 5200, 5200, null, false, null, null, null, null, "https://cdn.banapresso.com/from_open_storage?ws=fprocess&file=banapresso/menu/img_bcc19fd49089.png", ["빅바나"]],
-  ["빅바나 저당 크리미라떼", "BIG BANA Low Sugar Creamy Latte", "빅바나", "ICE", "ICE 940ml", 5700, 5700, 5700, 5700, null, false, null, null, null, null, "https://www.banapresso.com/from_open_storage?ws=fprocess&file=banapresso/menu/img_ice_20260409_1775699427917.png", ["빅바나", "저당&제로슈가"]],
-  ["빅바나 아샷추", "BIG BANA Peach ICED Tea with shot", "빅바나", "ICE", "ICE 940ml", 5400, 5400, 5400, 5400, null, false, null, null, null, null, "https://cdn.banapresso.com/from_open_storage?ws=fprocess&file=banapresso/menu/img_hot_20260303_1772500412179.png", ["빅바나"]],
-  ["빅바나 강남다방커피", "BIG BANA Gangnam Retro Coffee", "빅바나", "ICE", "ICE 940ml", 3700, 3700, 3700, 3700, null, false, null, null, null, null, "https://cdn.banapresso.com/from_open_storage?ws=fprocess&file=banapresso/menu/img_hot_20260730_1785375006927.png", ["빅바나"]],
-  ["빅바나 제로슈가 아샷추", "BIG BANA Zero Sugar Peach ICED Tea with shot", "빅바나", "ICE", "ICE 940ml", 5400, 5400, 5400, 5400, null, false, null, null, null, null, "https://cdn.banapresso.com/from_open_storage?ws=fprocess&file=banapresso/menu/img_hot_20260304_1772577457080.png", ["다이어트", "빅바나"]],
-  ["빅바나 헛개리카노", "BIG BANA Hovenia Dulcis Americano", "빅바나", "ICE", null, 4700, 4700, 4700, 4700, null, false, null, null, null, null, "https://cdn.banapresso.com/from_open_storage?ws=fprocess&file=banapresso/menu/img_17cc5123fd7e.png", ["빅바나"]],
-  ["빅바나 콜드브루", "BIG BANA Cold Brew", "빅바나", "ICE", "ICE 940ml", 5000, 5000, 5000, 5000, null, false, null, null, null, null, "https://cdn.banapresso.com/from_open_storage?ws=fprocess&file=banapresso/menu/img_3c7e7ebe5cf0.png", ["빅바나"]],
-  ["빅바나 디카페인 제로슈가 아샷추", "BIG BANA Zero Sugar Peach ICED Tea with Decaf shot", "빅바나", "ICE", "ICE 940ml", 6400, 6400, 6400, 6400, null, false, null, null, null, null, "https://cdn.banapresso.com/from_open_storage?ws=fprocess&file=banapresso/menu/img_hot_20260304_1772577488984.png", ["다이어트", "빅바나", "디카페인커피"]],
-  ["빅바나 디카페인 카페라떼", "BIG BANA DECAF Cafe Latte", "빅바나", "ICE", "ICE 940ml", 6200, 6200, 6200, 6200, null, false, null, null, null, null, "https://cdn.banapresso.com/from_open_storage?ws=fprocess&file=banapresso/menu/img_6c6f042be113.png", ["빅바나", "디카페인커피"]],
-  ["빅바나 디카페인 바닐라빈라떼", "Big Bana Decaf Vanilla Bean Latte", "빅바나", "ICE", "ICE 940ml", 6900, 6900, 6900, 6900, null, false, null, null, null, null, "https://cdn.banapresso.com/from_open_storage?ws=fprocess&file=banapresso/menu/img_8363171e2e6d.png", ["빅바나", "디카페인커피"]],
-  ["빅바나 디카페인 크리미라떼", "BIG BANA DECAF Creamy Latte", "빅바나", "ICE", "ICE 940ml", 6900, 6900, 6900, 6900, null, false, null, null, null, null, "https://cdn.banapresso.com/from_open_storage?ws=fprocess&file=banapresso/menu/img_4f7cafbfb33b.png", ["빅바나", "디카페인커피"]],
-  ["빅바나 디카페인 헛개리카노", "BIG BANA DECAF Hovenia Dulcis Americano", "빅바나", "ICE", null, 6300, 6300, 6300, 6300, null, false, null, null, null, null, "https://cdn.banapresso.com/from_open_storage?ws=fprocess&file=banapresso/menu/img_4e28a9a61352.png", ["빅바나", "디카페인커피"]],
-  ["빅바나 디카페인 아샷추", "BIG BANA Peach ICED Tea with Decaf shot", "빅바나", "ICE", "ICE 940ml", 6400, 6400, 6400, 6400, null, false, null, null, null, null, "https://cdn.banapresso.com/from_open_storage?ws=fprocess&file=banapresso/menu/img_hot_20260304_1772578563587.png", ["빅바나", "디카페인커피"]],
-  ["빅바나 리얼초코", "BIG BANA Real Chocolate", "빅바나", "ICE", "ICE 940ml", 5000, 5000, 5000, 5000, null, false, null, null, null, null, "https://cdn.banapresso.com/from_open_storage?ws=fprocess&file=banapresso/menu/img_14c78a2ef9ec.png", ["빅바나", "논커피라떼"]],
-  ["빅바나 오곡미숫가루라떼", "BIG BANA Roasted Grain Latte", "빅바나", "ICE", "ICE 940ml", 4700, 4700, 4700, 4700, null, false, null, null, null, null, "https://cdn.banapresso.com/from_open_storage?ws=fprocess&file=banapresso/menu/img_hot_20260127_1769490079604.png", ["빅바나", "논커피라떼"]],
-  ["빅바나 제로슈가 복숭아아이스티", "BIG BANA Zero Sugar Peach Iced Tea", "빅바나", "ICE", "ICE 940ml", 4000, 4000, 4000, 4000, null, false, null, null, null, null, "https://cdn.banapresso.com/from_open_storage?ws=fprocess&file=banapresso/menu/img_a4799bc1e54a.png", ["다이어트", "빅바나", "티&에이드"]],
-  ["빅바나 복숭아아이스티", "BIG BANA Peach Iced Tea", "빅바나", "ICE", "ICE 940ml", 4000, 4000, 4000, 4000, null, false, null, null, null, null, "https://cdn.banapresso.com/from_open_storage?ws=fprocess&file=banapresso/menu/img_hot_203703_1764719096065.png", ["빅바나", "티&에이드"]],
-  ["빅바나 얼음동동식혜", "BIG BANA Sikhye", "빅바나", "ICE", "ICE 940ml", 4000, 4000, 4000, 4000, null, false, null, null, null, null, "https://cdn.banapresso.com/from_open_storage?ws=fprocess&file=banapresso/menu/img_9e85d58f2390.png", ["빅바나", "티&에이드"]],
-  ["빅바나 헛개차", "BIG BANA Hovenia Dulcis Tea", "빅바나", "ICE", null, 3500, 3500, 3500, 3500, null, false, null, null, null, null, "https://cdn.banapresso.com/from_open_storage?ws=fprocess&file=banapresso/menu/img_590622843bf2.png", ["빅바나", "티&에이드"]],
-  ["디카페인 레몬스파클링커피", "DECAF Lemon Sparkling Coffee", "디카페인커피", "ICE", "ICE 650ml", 5300, 5300, 5300, 5300, null, true, null, null, null, "11/9 출시 · 레몬스파클링커피의 디카페인 버전 (D샷)", "https://cdn.banapresso.com/from_open_storage?ws=fprocess&file=banapresso/menu/img_ice_20261030_1793319569572.png", ["신메뉴", "디카페인커피"]],
-  ["디카페인 레모니카노", "DECAF Lemon Americano", "디카페인커피", "ICE", "ICE 650ml", 4300, 4300, 4300, 4300, null, true, null, null, null, "11/9 출시 · 레모니카노의 디카페인 버전 (D샷)", "https://cdn.banapresso.com/from_open_storage?ws=fprocess&file=banapresso/menu/img_ice_20261030_1793319430891.png", ["신메뉴", "디카페인커피"]],
-  ["디카페인 옥수수리카노", "DECAF Corn Silk Americano", "디카페인커피", "HOT·ICE", "ICE 650ml, HOT 500ml", 3800, 3800, 3800, 3800, null, true, null, null, null, "11/9 출시 · 옥수수리카노의 디카페인 버전 (D샷)", "https://cdn.banapresso.com/from_open_storage?ws=fprocess&file=banapresso/menu/img_ice_20261030_1793319223385.png", ["신메뉴", "디카페인커피"]],
-  ["디카페인 강남라떼", "DECAF Gangnam Latte", "디카페인커피", "HOT·ICE", "ICE 591ml, HOT 500ml", 4200, 4200, 4200, 4200, null, false, null, null, null, null, "https://cdn.banapresso.com/from_open_storage?ws=fprocess&file=banapresso/menu/new_img_hot_20261013_1791855813766.jpg", ["디카페인커피"]],
-  ["디카페인 홍콩아쌈커피밀크티", "DECAF Hong Kong Assam Coffee Milk Tea", "디카페인커피", "HOT·ICE", "ICE 591ml, HOT 500ml", 5300, 5300, 5300, 5300, null, true, null, null, null, null, "https://cdn.banapresso.com/from_open_storage?ws=fprocess&file=banapresso/menu/img_hot_20261023_1792737248750.png", ["신메뉴", "디카페인커피"]],
-  ["디카페인 바나나우유라떼", "DECAF Banana Milk Latte", "디카페인커피", "HOT·ICE", "ICE 591ml, HOT 500ml", 4300, 4300, 4300, 4300, null, false, null, null, null, null, "https://cdn.banapresso.com/from_open_storage?ws=fprocess&file=banapresso/menu/img_hot_20261002_1790905888919.png", ["디카페인커피"]],
-  ["디카페인 바나나브레드라떼", "DECAF Banana Bread Latte", "디카페인커피", "HOT·ICE", "ICE 591ml, HOT 500ml", 4800, 4800, 4800, 4800, null, false, null, null, null, null, "https://cdn.banapresso.com/from_open_storage?ws=fprocess&file=banapresso/menu/img_hot_20261002_1790906019306.png", ["디카페인커피"]],
-  ["디카페인 카페라떼", "DECAF Cafe Latte", "디카페인커피", "HOT·ICE", "ICE 650ml, HOT 500ml", 4200, 4200, 4200, 4200, null, false, null, null, null, null, "https://cdn.banapresso.com/from_open_storage?ws=fprocess&file=banapresso/menu/img_b16b7a73ad25.png", ["디카페인커피"]],
-  ["디카페인 바나리카노", "DECAF Banaricano", "디카페인커피", "ICE", "ICE 650ml", 4800, 4800, 4800, 4800, null, false, null, null, null, null, "https://cdn.banapresso.com/from_open_storage?ws=fprocess&file=banapresso/menu/new_img_hot_20250818_1755483473824.jpg", ["디카페인커피"]],
-  ["디카페인 아그작라떼", "DECAF Agjak Crunch Latte", "디카페인커피", "ICE", "ICE 591ml", 4300, 4300, 4300, 4300, null, false, null, null, null, null, "https://cdn.banapresso.com/from_open_storage?ws=fprocess&file=banapresso/menu/img_hot_20260909_1788914728013.png", ["디카페인커피"]],
-  ["디카페인 진라떼", "DECAF JIN Latte", "디카페인커피", "HOT·ICE", "ICE 591ml, HOT 500ml", 4200, 4200, 4200, 4200, null, false, null, null, null, null, "https://cdn.banapresso.com/from_open_storage?ws=fprocess&file=banapresso/menu/img_hot_20260915_1789456395403.png", ["디카페인커피"]],
-  ["디카페인 바닐라빈라떼", "Decaf Vanilla Bean Latte", "디카페인커피", "HOT·ICE", "ICE 591ml, HOT 500ml", 4800, 4800, 4800, 4800, null, false, null, null, null, null, "https://cdn.banapresso.com/from_open_storage?ws=fprocess&file=banapresso/menu/img_6d58e1f8013b.png", ["디카페인커피"]],
-  ["디카페인 크리미라떼", "DECAF Creamy Latte", "디카페인커피", "HOT·ICE", "ICE 591ml, HOT 500ml", 4800, 4800, 4800, 4800, null, false, null, null, null, null, "https://cdn.banapresso.com/from_open_storage?ws=fprocess&file=banapresso/menu/img_hot_20260304_1772578419320.png", ["디카페인커피"]],
-  ["디카페인 오렌지아메리카노", "DECAF orange Americano", "디카페인커피", "ICE", "ICE 650ml", 4300, 4300, 4300, 4300, null, false, null, null, null, null, "https://cdn.banapresso.com/from_open_storage?ws=fprocess&file=banapresso/menu/img_hot_20261001_1790821586791.png", ["디카페인커피"]],
-  ["디카페인 아메리카노", "DECAF Americano", "디카페인커피", "HOT·ICE", "ICE 650ml, HOT 500ml", 3000, 3000, 3000, 3000, null, false, null, null, null, null, "https://cdn.banapresso.com/from_open_storage?ws=fprocess&file=banapresso/menu/img_4dc8a7630712.png", ["커피", "다이어트", "디카페인커피"]],
-  ["디카페인 아이스크림라떼", "DECAF Ice Cream Latte", "디카페인커피", "ICE", "ICE 591ml", 4700, 4700, 4700, 4700, null, false, null, null, null, null, "https://cdn.banapresso.com/from_open_storage?ws=fprocess&file=banapresso/menu/img_hot_20260904_1788509914666.png", ["디카페인커피"]],
-  ["디카페인 바닐라빈크리미라떼", "DECAF Vanilla Bean Creamy Latte", "디카페인커피", "HOT·ICE", "ICE 591ml, HOT 500ml", 5400, 5400, 5400, 5400, null, false, null, null, null, null, "https://cdn.banapresso.com/from_open_storage?ws=fprocess&file=banapresso/menu/img_hot_20260803_1785744918083.png", ["디카페인커피"]],
-  ["디카페인 코코넛연유라떼", "DECAF Coconut Condensed Milk Latte", "디카페인커피", "ICE", "ICE 591ml", 5300, 5300, 5300, 5300, null, false, null, null, null, null, "https://cdn.banapresso.com/from_open_storage?ws=fprocess&file=banapresso/menu/img_hot_20260727_1785122186132.png", ["디카페인커피"]],
-  ["디카페인 유자셔벗아메리카노", null, "디카페인커피", null, null, 5300, 5300, 5300, 5300, null, false, null, null, null, null, "https://cdn.banapresso.com/from_open_storage?ws=fprocess&file=banapresso/menu/img_479b8c9162fa.png", ["디카페인커피"]],
-  ["디카페인 바닐라빈크리미더블샷", "DECAF Vanilla Bean Creamy Double Espresso", "디카페인커피", "ICE", "ICE 295ml", 4300, 4300, 4300, 4300, null, false, null, null, null, null, "https://cdn.banapresso.com/from_open_storage?ws=fprocess&file=banapresso/menu/img_hot_20260803_1785745100417.png", ["디카페인커피"]],
-  ["디카페인 바닐라빈크림아메리카노", "DECAF Vanilla Bean Cream Americano", "디카페인커피", "ICE", "ICE 650ml", 4000, 4000, 4000, 4000, null, false, null, null, null, null, "https://cdn.banapresso.com/from_open_storage?ws=fprocess&file=banapresso/menu/img_hot_20260803_1785744747042.png", ["디카페인커피"]],
-  ["디카페인 아샷추", "Peach Iced Tea with Decaf shot", "디카페인커피", "ICE", "ICE 650ml", 4200, 4200, 4200, 4200, null, false, null, null, null, null, "https://cdn.banapresso.com/from_open_storage?ws=fprocess&file=banapresso/menu/img_hot_20260304_1772578528785.png", ["디카페인커피"]],
-  ["디카페인 스위티소금라떼", "DECAF Sweety Salted Latte", "디카페인커피", "HOT·ICE", null, 5300, 5300, 5300, 5300, null, false, null, null, null, null, "https://cdn.banapresso.com/from_open_storage?ws=fprocess&file=banapresso/menu/img_d56f7e418afb.png", ["디카페인커피"]],
-  ["디카페인 연유라떼", "DECAF Condensed Milk Cafe Latte", "디카페인커피", "HOT·ICE", "ICE 650ml, HOT 500ml", 5300, 5300, 5300, 5300, null, false, null, null, null, null, "https://cdn.banapresso.com/from_open_storage?ws=fprocess&file=banapresso/menu/img_37232b38ee5e.png", ["디카페인커피"]],
-  ["디카페인 카푸치노", "DECAF Cappuccino", "디카페인커피", "HOT", "HOT 450ml", 4200, 4200, 4200, 4200, null, false, null, null, null, null, "https://cdn.banapresso.com/from_open_storage?ws=fprocess&file=banapresso/menu/img_hot_20250929_1759104384234.png", ["디카페인커피"]],
-  ["디카페인 밀크카라멜마키아또", "DECAF Milk Caramel Macchiato", "디카페인커피", "HOT·ICE", "ICE 591ml, HOT 500ml", 5300, 5300, 5300, 5300, null, false, null, null, null, null, "https://cdn.banapresso.com/from_open_storage?ws=fprocess&file=banapresso/menu/img_5c0cf702f07d.png", ["디카페인커피"]],
-  ["디카페인 크리미더블샷", "DECAF Creamy Double Espresso", "디카페인커피", "ICE", "ICE 295ml", 3800, 3800, 3800, 3800, null, false, null, null, null, null, "https://cdn.banapresso.com/from_open_storage?ws=fprocess&file=banapresso/menu/img_hot_20260715_1784074880740.png", ["디카페인커피"]],
-  ["디카페인 오렌지라떼", "DECAF orange Latte", "디카페인커피", "ICE", "ICE 590ml", 5300, 5300, 5300, 5300, null, false, null, null, null, null, "https://cdn.banapresso.com/from_open_storage?ws=fprocess&file=banapresso/menu/img_hot_20260406_1775464224961.png", ["디카페인커피"]],
-  ["디카페인 카페모카", "DECAF Cafe Mocha", "디카페인커피", "HOT·ICE", "ICE 591ml, HOT 500ml", 5300, 5300, 5300, 5300, null, false, null, null, null, null, "https://cdn.banapresso.com/from_open_storage?ws=fprocess&file=banapresso/menu/img_7c1d216c95ac.png", ["디카페인커피"]],
-  ["디카페인 제로슈가 아샷추", "Zero Sugar Peach Iced Tea with Decaf shot", "디카페인커피", "ICE", "ICE 650ml", 4200, 4200, 4200, 4200, null, false, null, null, null, null, "https://cdn.banapresso.com/from_open_storage?ws=fprocess&file=banapresso/menu/img_hot_20260304_1772577420390.png", ["다이어트", "디카페인커피"]],
-  ["디카페인 아이스크리미더블샷", "DECAF Icecream Creamy Double Espresso", "디카페인커피", "ICE", "ICE 295ml", 4300, 4300, 4300, 4300, null, false, null, null, null, null, "https://cdn.banapresso.com/from_open_storage?ws=fprocess&file=banapresso/menu/img_hot_20260715_1784074921307.png", ["디카페인커피"]],
-  ["디카페인 화이트아메리카노", "DECAF White Americano", "디카페인커피", "HOT·ICE", "ICE 650ml, HOT 500ml", 4000, 4000, 4000, 4000, null, false, null, null, null, null, "https://cdn.banapresso.com/from_open_storage?ws=fprocess&file=banapresso/menu/img_16efb9b6b46f.png", ["디카페인커피"]],
-  ["디카페인 헛개리카노", "DECAF Hovenia Dulcis Americano", "디카페인커피", "HOT·ICE", null, 4000, 4000, 4000, 4000, null, false, null, null, null, null, "https://cdn.banapresso.com/from_open_storage?ws=fprocess&file=banapresso/menu/img_aa1ccfac189d.png", ["디카페인커피"]],
-  ["디카페인 허니아메리카노", null, "디카페인커피", null, null, 4000, 4000, 4000, 4000, null, false, null, null, null, null, "https://cdn.banapresso.com/from_open_storage?ws=fprocess&file=banapresso/menu/img_dc0689753d2a.png", ["디카페인커피"]],
-  ["디카페인 에너지샷에이드", null, "디카페인커피", null, null, 4800, 4800, 4800, 4800, null, false, null, null, null, null, "https://cdn.banapresso.com/from_open_storage?ws=fprocess&file=banapresso/menu/img_ice_20260601_1780299476243.png", ["디카페인커피"]],
-  ["디카페인 에너지셔벗아메리카노", null, "디카페인커피", null, null, 5300, 5300, 5300, 5300, null, false, null, null, null, null, "https://cdn.banapresso.com/from_open_storage?ws=fprocess&file=banapresso/menu/img_hot_20261014_1791956211732.png", ["디카페인커피"]],
-  ["디카페인 시나몬라떼", "DECAF Cinnamon Latte", "디카페인커피", "HOT·ICE", "ICE 591ml, HOT 500ml", 5300, 5300, 5300, 5300, null, false, null, null, null, null, "https://cdn.banapresso.com/from_open_storage?ws=fprocess&file=banapresso/menu/img_hot_2048_1760332813393.png", ["디카페인커피"]],
-  ["디카페인 허니카페라떼", "DECAF Honey Cafe Latte", "디카페인커피", "HOT·ICE", "ICE 591ml, HOT 500ml", 4800, 4800, 4800, 4800, null, false, null, null, null, null, "https://cdn.banapresso.com/from_open_storage?ws=fprocess&file=banapresso/menu/img_hot_20250929_1759104494912.png", ["디카페인커피"]],
-  ["디카페인 에스프레소", "DECAF Espresso", "디카페인커피", "HOT", "HOT 500ml", 3000, 3000, 3000, 3000, null, false, null, null, null, null, "https://cdn.banapresso.com/from_open_storage?ws=fprocess&file=banapresso/menu/img_2985b4b2aaef.png", ["디카페인커피"]],
-  ["홍콩아쌈밀크티", "Hong Kong Assam Milk Tea", "논커피라떼", "HOT·ICE", "ICE 591ml, HOT 500ml", 3900, 3900, 3900, 3900, null, true, null, null, null, null, "https://cdn.banapresso.com/from_open_storage?ws=fprocess&file=banapresso/menu/img_hot_20261023_1792737303155.png", ["신메뉴", "논커피라떼"]],
-  ["바나나말차라떼", "Banana Matcha Latte", "논커피라떼", "HOT·ICE", "ICE 591ml, HOT 500ml", 3400, 3400, 3400, 3400, null, true, null, null, null, null, "https://cdn.banapresso.com/from_open_storage?ws=fprocess&file=banapresso/menu/img_hot_20261002_1790906076284.png", ["신메뉴", "논커피라떼"]],
-  ["흑당버블티", "Black Sugar Bubble Tea", "논커피라떼", "ICE", "ICE 591ml", 4300, 4300, 4300, 4300, null, false, null, null, null, null, "https://cdn.banapresso.com/from_open_storage?ws=fprocess&file=banapresso/menu/img_3fb035f75ed4.png", ["논커피라떼"]],
-  ["딸기라떼", "Strawberry Latte", "논커피라떼", "ICE", "ICE 591ml", 4000, 4000, 4000, 4000, null, false, null, null, null, null, "https://cdn.banapresso.com/from_open_storage?ws=fprocess&file=banapresso/menu/img_ed01e8bf6c94.png", ["논커피라떼"]],
-  ["딸기크리미라떼", "Strawberry Creamy Latte", "논커피라떼", "ICE", "ICE 591ml", 4500, 4500, 4500, 4500, null, false, null, null, null, null, "https://cdn.banapresso.com/from_open_storage?ws=fprocess&file=banapresso/menu/img_61d83f935dbf.png", ["논커피라떼"]],
-  ["제주말차크리미라떼", "Jeju Matcha Creamy Latte", "논커피라떼", "ICE", "ICE 591ml", 4300, 4300, 4300, 4300, null, false, null, null, null, null, "https://cdn.banapresso.com/from_open_storage?ws=fprocess&file=banapresso/menu/img_8fabf457d945.png", ["논커피라떼"]],
-  ["제주말차라떼", "Jeju Matcha Latte", "논커피라떼", "HOT·ICE", "ICE 591ml , HOT 500ml", 3800, 3800, 3800, 3800, null, false, null, null, null, null, "https://cdn.banapresso.com/from_open_storage?ws=fprocess&file=banapresso/menu/img_62a3414d25e3.png", ["논커피라떼"]],
-  ["리얼초코", "Real Chocolate", "논커피라떼", "HOT·ICE", "ICE 591ml, HOT 500ml", 3800, 3800, 3800, 3800, null, false, null, null, null, null, "https://cdn.banapresso.com/from_open_storage?ws=fprocess&file=banapresso/menu/img_18741264a71e.png", ["논커피라떼"]],
-  ["코코넛딸기라떼", "Coconut Strawberry Latte", "논커피라떼", "ICE", "ICE 591ml", 4400, 4400, 4400, 4400, null, false, null, null, null, null, "https://cdn.banapresso.com/from_open_storage?ws=fprocess&file=banapresso/menu/img_hot_20260727_1785122233363.png", ["논커피라떼"]],
-  ["얼그레이버블티", "Earl Grey Bubble Tea", "논커피라떼", "ICE", "ICE 591ml", 4300, 4300, 4300, 4300, null, false, null, null, null, null, "https://cdn.banapresso.com/from_open_storage?ws=fprocess&file=banapresso/menu/img_4b6657923bb9.png", ["논커피라떼"]],
-  ["오곡미숫가루라떼", "Roasted Grain Latte", "논커피라떼", "HOT·ICE", "ICE 591ml, HOT 500ml", 3500, 3500, 3500, 3500, null, false, null, null, null, null, "https://cdn.banapresso.com/from_open_storage?ws=fprocess&file=banapresso/menu/img_hot_20260304_1772577671665.png", ["논커피라떼"]],
-  ["얼그레이밀크티", "Earl Grey Milk Tea", "논커피라떼", "HOT·ICE", "ICE 591ml, HOT 500ml", 3800, 3800, 3800, 3800, null, false, null, null, null, null, "https://cdn.banapresso.com/from_open_storage?ws=fprocess&file=banapresso/menu/img_hot_20260513_1778656952197.png", ["논커피라떼"]],
-  ["바닐라빈크림밀크티", "Vanilla Bean Cream Milk Tea Latte", "논커피라떼", "ICE", "ICE 591ml", 4400, 4400, 4400, 4400, null, false, null, null, null, null, "https://cdn.banapresso.com/from_open_storage?ws=fprocess&file=banapresso/menu/img_hot_20260803_1785744513960.png", ["논커피라떼"]],
-  ["흑당밀크티", "Black Sugar Milk Tea", "논커피라떼", "ICE", "ICE 591ml", 3800, 3800, 3800, 3800, null, false, null, null, null, null, "https://cdn.banapresso.com/from_open_storage?ws=fprocess&file=banapresso/menu/img_db5784a48c64.png", ["논커피라떼"]],
-  ["홍시라떼", "Ripe Persimmon Latte", "논커피라떼", "ICE", "ICE 591ml", 4000, 4000, 4000, 4000, null, false, null, null, null, null, "https://cdn.banapresso.com/from_open_storage?ws=fprocess&file=banapresso/menu/img_82ed43c5739d.png", ["논커피라떼"]],
-  ["토피넛라떼", "Toffee Nut Latte", "논커피라떼", "HOT·ICE", "ICE 591ml, HOT 500ml", 3800, 3800, 3800, 3800, null, false, null, null, null, null, "https://cdn.banapresso.com/from_open_storage?ws=fprocess&file=banapresso/menu/img_040871505846.png", ["논커피라떼"]],
-  ["영암고구마라떼", "Yeongam Sweet Potato Latte", "논커피라떼", "HOT·ICE", "ICE 591ml, HOT 500ml", 3800, 3800, 3800, 3800, null, false, null, null, null, null, "https://cdn.banapresso.com/from_open_storage?ws=fprocess&file=banapresso/menu/img_dfd7b6cf9d85.png", ["논커피라떼"]],
-  ["헛개버블티", "Hovenia Dulcis Bubble Tea", "논커피라떼", "ICE", "ICE 591ml", 4500, 4500, 4500, 4500, null, false, null, null, null, null, "https://cdn.banapresso.com/from_open_storage?ws=fprocess&file=banapresso/menu/img_6e1f360b1021.png", ["논커피라떼"]],
-  ["블루베리요거트드링크", "Blueberry Yogurt Drink", "주스&드링크", "ICE", "ICE 591ml", 4400, 4400, 4400, 4400, null, true, null, null, null, null, "https://cdn.banapresso.com/from_open_storage?ws=fprocess&file=banapresso/menu/img_hot_20260911_1789092315366.png", ["신메뉴", "주스&드링크"]],
-  ["홍시주스", "Ripe Persimmon Juice", "주스&드링크", "ICE", "ICE 591ml", 4000, 4000, 4000, 4000, null, false, null, null, null, null, "https://cdn.banapresso.com/from_open_storage?ws=fprocess&file=banapresso/menu/img_9f7854d43534.png", ["주스&드링크"]],
-  ["딸기주스", "Strawberry Juice", "주스&드링크", "ICE", "ICE 591ml", 4000, 4000, 4000, 4000, null, false, null, null, null, null, "https://cdn.banapresso.com/from_open_storage?ws=fprocess&file=banapresso/menu/img_9296dc3ffeee.png", ["주스&드링크"]],
-  ["망고주스", "Mango Juice", "주스&드링크", "ICE", "ICE 591ml", 4000, 4000, 4000, 4000, null, false, null, null, null, null, "https://cdn.banapresso.com/from_open_storage?ws=fprocess&file=banapresso/menu/img_6cd6e7c0d9dd.png", ["주스&드링크"]],
-  ["딸기요거트드링크", "Strawberry Yogurt drink", "주스&드링크", "ICE", "ICE 591ml", 4000, 4000, 4000, 4000, null, false, null, null, null, null, "https://cdn.banapresso.com/from_open_storage?ws=fprocess&file=banapresso/menu/img_d6be6f01fd10.png", ["주스&드링크"]],
-  ["복숭아요거트드링크", "Peach Yogurt Drink", "주스&드링크", "ICE", "ICE 591ml", 4300, 4300, 4300, 4300, null, false, null, null, null, null, "https://cdn.banapresso.com/from_open_storage?ws=fprocess&file=banapresso/menu/img_a33c04a08419.png", ["주스&드링크"]],
-  ["블루베리주스", "Blueberry Juice", "주스&드링크", "ICE", "ICE 591ml", 4900, 4900, 4900, 4900, null, true, null, null, null, null, "https://cdn.banapresso.com/from_open_storage?ws=fprocess&file=banapresso/menu/img_hot_20260911_1789092350167.png", ["신메뉴", "주스&드링크"]],
-  ["플레인요거트드링크", "Plain Yogurt Drink", "주스&드링크", "ICE", "ICE 591ml", 3800, 3800, 3800, 3800, null, false, null, null, null, null, "https://cdn.banapresso.com/from_open_storage?ws=fprocess&file=banapresso/menu/img_7a4a5c7e10e1.png", ["주스&드링크"]],
-  ["딸기요거트스무디", "Strawberry Yogurt Smoothie", "바나치노&스무디", "ICE", "ICE 591ml", 4000, 4000, 4000, 4000, null, false, null, null, null, null, "https://cdn.banapresso.com/from_open_storage?ws=fprocess&file=banapresso/menu/img_71669e336984.png", ["바나치노&스무디"]],
-  ["플레인요거트스무디", "Plain Yogurt Smoothie", "바나치노&스무디", "ICE", "ICE 591ml", 4000, 4000, 4000, 4000, null, false, null, null, null, null, "https://cdn.banapresso.com/from_open_storage?ws=fprocess&file=banapresso/menu/img_efa6992a6040.png", ["바나치노&스무디"]],
-  ["망고요거트스무디", "Mango Yogurt Smoothie", "바나치노&스무디", "ICE", "ICE 591ml", 4000, 4000, 4000, 4000, null, false, null, null, null, null, "https://cdn.banapresso.com/from_open_storage?ws=fprocess&file=banapresso/menu/img_cdc98384aac0.png", ["바나치노&스무디"]],
-  ["레몬요거트스무디", "Lemon Yogurt Smoothie", "바나치노&스무디", "ICE", "ICE 591ml", 4000, 4000, 4000, 4000, null, false, null, null, null, null, "https://cdn.banapresso.com/from_open_storage?ws=fprocess&file=banapresso/menu/img_3ac1d234947d.png", ["바나치노&스무디"]],
-  ["블루베리요거트스무디", "Blueberry Yogurt Smoothie", "바나치노&스무디", "ICE", "ICE 591ml", 4400, 4400, 4400, 4400, null, true, null, null, null, null, "https://cdn.banapresso.com/from_open_storage?ws=fprocess&file=banapresso/menu/img_hot_20260825_1787615828570.png", ["신메뉴", "바나치노&스무디"]],
-  ["아보카도꿀스무디", "Avocado Honey Smoothie", "바나치노&스무디", "ICE", "ICE 591ml", 4900, 4900, 4900, 4900, null, false, null, null, null, null, "https://cdn.banapresso.com/from_open_storage?ws=fprocess&file=banapresso/menu/img_hot_20260707_1783385937647.png", ["바나치노&스무디"]],
-  ["탐라는감귤스무디", "Mandarin Smoothie", "바나치노&스무디", "ICE", "ICE 591ml", 4000, 4000, 4000, 4000, null, false, null, null, null, null, "https://cdn.banapresso.com/from_open_storage?ws=fprocess&file=banapresso/menu/img_551b1a0d6e8f.png", ["바나치노&스무디"]],
-  ["코코넛커피스무디", "Coconut Coffee Smoothie", "바나치노&스무디", "ICE", "ICE 591ml", 4900, 4900, 4900, 4900, null, false, null, null, null, null, "https://cdn.banapresso.com/from_open_storage?ws=fprocess&file=banapresso/menu/img_hot_20260727_1785121993611.png", ["바나치노&스무디"]],
-  ["블루베리스무디", "Blueberry Smoothie", "바나치노&스무디", "ICE", "ICE 591ml", 4400, 4400, 4400, 4400, null, true, null, null, null, null, "https://cdn.banapresso.com/from_open_storage?ws=fprocess&file=banapresso/menu/img_hot_20260825_1787615772678.png", ["신메뉴", "바나치노&스무디"]],
-  ["아보카도망고스무디", "Avocado Mango Smoothie", "바나치노&스무디", "ICE", "ICE 591ml", 4900, 4900, 4900, 4900, null, false, null, null, null, null, "https://cdn.banapresso.com/from_open_storage?ws=fprocess&file=banapresso/menu/img_hot_20260707_1783385973896.png", ["바나치노&스무디"]],
-  ["초콜릿칩쉐이크", "Chocolate chip shake", "바나치노&스무디", "ICE", "640g", 4500, 4500, 4500, 4500, null, false, null, null, null, null, "https://cdn.banapresso.com/from_open_storage?ws=fprocess&file=banapresso/menu/img_e3e720d19fe1.png", ["바나치노&스무디"]],
-  ["커피슬러시", "Coffee Slush", "바나치노&스무디", "ICE", "ICE 650ml", 3400, 3400, 3400, 3400, null, false, null, null, null, null, "https://cdn.banapresso.com/from_open_storage?ws=fprocess&file=banapresso/menu/img_hot_20261001_1790822310976.png", ["바나치노&스무디"]],
-  ["망고스무디", "Mango Smoothie", "바나치노&스무디", "ICE", "ICE 591ml", 4000, 4000, 4000, 4000, null, false, null, null, null, null, "https://cdn.banapresso.com/from_open_storage?ws=fprocess&file=banapresso/menu/img_d29bc0f905bc.png", ["바나치노&스무디"]],
-  ["초코쉐이크", "Chocolate Shake", "바나치노&스무디", "ICE", "ICE 590ml", 4500, 4500, 4500, 4500, null, false, null, null, null, null, "https://cdn.banapresso.com/from_open_storage?ws=fprocess&file=banapresso/menu/img_hot_20260522_1779411584790.png", ["바나치노&스무디"]],
-  ["자바칩바나치노", "JavaChip Banaccino", "바나치노&스무디", "ICE", "ICE 650ml", 4500, 4500, 4500, 4500, null, false, null, null, null, null, "https://cdn.banapresso.com/from_open_storage?ws=fprocess&file=banapresso/menu/img_d7713eea776a.png", ["바나치노&스무디"]],
-  ["꿀배스무디", "Honey Pear Smoothie", "바나치노&스무디", "ICE", "ICE 591ml", 4000, 4000, 4000, 4000, null, false, null, null, null, null, "https://cdn.banapresso.com/from_open_storage?ws=fprocess&file=banapresso/menu/img_8ef9193e99f6.png", ["바나치노&스무디"]],
-  ["바닐라빈쉐이크", "Vanilla Bean Shake", "바나치노&스무디", "ICE", "ICE 650ml", 4500, 4500, 4500, 4500, null, false, null, null, null, null, "https://cdn.banapresso.com/from_open_storage?ws=fprocess&file=banapresso/menu/img_cc9f85bdada3.png", ["바나치노&스무디"]],
-  ["쿠앤크바나치노", "Cookie & Cream Banaccino", "바나치노&스무디", "ICE", "ICE 650ml", 4500, 4500, 4500, 4500, null, false, null, null, null, null, "https://cdn.banapresso.com/from_open_storage?ws=fprocess&file=banapresso/menu/img_f70bb557a0df.png", ["바나치노&스무디"]],
-  ["미숫가루슬러시", "Roasted Grain Slush", "바나치노&스무디", "ICE", "ICE 650ml", 3400, 3400, 3400, 3400, null, false, null, null, null, null, "https://cdn.banapresso.com/from_open_storage?ws=fprocess&file=banapresso/menu/img_hot_20261001_1790822329893.png", ["바나치노&스무디"]],
-  ["레인보우스무디", "Rainbow Smoothie", "바나치노&스무디", "ICE", "ICE 591ml", 4400, 4400, 4400, 4400, null, false, null, null, null, null, "https://cdn.banapresso.com/from_open_storage?ws=fprocess&file=banapresso/menu/img_hot_20260716_1784184313763.png", ["바나치노&스무디"]],
-  ["식혜슬러시", "Sweet Rice Slush", "바나치노&스무디", "ICE", "ICE 650ml", 3400, 3400, 3400, 3400, null, false, null, null, null, null, "https://cdn.banapresso.com/from_open_storage?ws=fprocess&file=banapresso/menu/img_hot_20261001_1790822348238.png", ["바나치노&스무디"]],
-  ["딸기스무디", "Strawberry Smoothie", "바나치노&스무디", "ICE", "ICE 591ml", 4000, 4000, 4000, 4000, null, false, null, null, null, null, "https://cdn.banapresso.com/from_open_storage?ws=fprocess&file=banapresso/menu/img_fac82e226aad.png", ["바나치노&스무디"]],
-  ["꿀자몽스무디", "Honey grapefruit Smoothie", "바나치노&스무디", "ICE", "ICE 591ml", 4000, 4000, 4000, 4000, null, false, null, null, null, null, "https://cdn.banapresso.com/from_open_storage?ws=fprocess&file=banapresso/menu/img_9f89f5eadd38.png", ["바나치노&스무디"]],
-  ["딸기복숭아스무디", "Strawberry Peach Smoothie", "바나치노&스무디", "ICE", "ICE 591ml", 4000, 4000, 4000, 4000, null, false, null, null, null, null, "https://cdn.banapresso.com/from_open_storage?ws=fprocess&file=banapresso/menu/img_fdcd4764c2ba.png", ["바나치노&스무디"]],
-  ["코코넛라임스무디", "Coconut Lime Smoothie", "바나치노&스무디", "ICE", "ICE 591ml", 4400, 4400, 4400, 4400, null, false, null, null, null, null, "https://cdn.banapresso.com/from_open_storage?ws=fprocess&file=banapresso/menu/img_hot_20260716_1784184382787.png", ["바나치노&스무디"]],
-  ["제주말차바나치노", "Jeju Matcha Banaccino", "바나치노&스무디", "ICE", "640g", 4500, 4500, 4500, 4500, null, false, null, null, null, null, "https://cdn.banapresso.com/from_open_storage?ws=fprocess&file=banapresso/menu/img_ec489a725aef.png", ["바나치노&스무디"]],
-  ["제주청귤레몬스무디", "Jeju Green Tangerine Lemon", "바나치노&스무디", "ICE", "ICE 591ml", 4000, 4000, 4000, 4000, null, false, null, null, null, null, "https://cdn.banapresso.com/from_open_storage?ws=fprocess&file=banapresso/menu/img_fa2eb4a86a36.png", ["바나치노&스무디"]],
-  ["생귤젤리스무디", "Fresh Tangerine Jelly Smoothie", "바나치노&스무디", "ICE", "ICE 591ml", 4400, 4400, 4400, 4400, null, true, null, null, null, "11/19 출시 예정 · 쫀득한 워터젤리와 상큼한 감귤 스무디의 조화", "https://for1690-collab.github.io/KDH/images/tangerine_jelly_smoothie.png?v=2", ["신메뉴", "바나치노&스무디"]],
-  ["옥수수수염차", "Corn Silk Tea", "티&에이드", "HOT·ICE", "ICE 650ml, HOT 500ml", 2400, 2400, 2400, 2400, null, true, null, null, null, "11/9 출시 · 은은한 구수함과 깔끔한 맛으로 부담 없이 즐기는 옥수수수염차", "https://cdn.banapresso.com/from_open_storage?ws=fprocess&file=banapresso/menu/img_ice_20261030_1793319314237.png", ["신메뉴", "티&에이드"]],
-  ["홍콩레몬홍차", "Hong Kong Lemon Assam Tea", "티&에이드", "ICE", "ICE 650ml", 3900, 3900, 3900, 3900, null, true, null, null, null, null, "https://cdn.banapresso.com/from_open_storage?ws=fprocess&file=banapresso/menu/img_hot_20261023_1792737496867.png", ["신메뉴", "티&에이드"]],
-  ["대추쌍화차", "Jujube Ssanghwa Tea", "티&에이드", "HOT·ICE", "ICE 650ml, HOT 500ml", 3400, 3400, 3400, 3400, null, true, null, null, null, null, "https://cdn.banapresso.com/from_open_storage?ws=fprocess&file=banapresso/menu/img_hot_20260929_1790666309425.png", ["신메뉴", "티&에이드"]],
-  ["꿀배쌍화차", "Honey Pear Ssanghwa Tea", "티&에이드", "HOT·ICE", "ICE 650ml, HOT 500ml", 3400, 3400, 3400, 3400, null, true, null, null, null, null, "https://cdn.banapresso.com/from_open_storage?ws=fprocess&file=banapresso/menu/img_hot_20260929_1790666410544.png", ["신메뉴", "티&에이드"]],
-  ["복숭아아이스티", "Peach Iced Tea", "티&에이드", "ICE", "ICE 650ml", 3000, 3000, 3000, 3000, null, false, null, null, null, null, "https://cdn.banapresso.com/from_open_storage?ws=fprocess&file=banapresso/menu/img_hot_2064_1764283976607.png", ["티&에이드"]],
-  ["블루베리에이드", "Blueberry Ade", "티&에이드", "ICE", "ICE 650ml", 3800, 3800, 3800, 3800, null, true, null, null, null, null, "https://cdn.banapresso.com/from_open_storage?ws=fprocess&file=banapresso/menu/img_hot_20260825_1787615856731.png", ["신메뉴", "티&에이드"]],
-  ["복숭아애사비에이드", "Peach Apple Cider Vinegar Ade", "티&에이드", "ICE", "ICE 710ml", 4300, 4300, 4300, 4300, null, true, null, null, null, null, "https://cdn.banapresso.com/from_open_storage?ws=fprocess&file=banapresso/menu/img_hot_20260812_1786521803266.png", ["신메뉴", "티&에이드"]],
-  ["레몬에이드", "Lemon Ade", "티&에이드", "ICE", "ICE 650ml", 3800, 3800, 3800, 3800, null, false, null, null, null, null, "https://cdn.banapresso.com/from_open_storage?ws=fprocess&file=banapresso/menu/img_33fd8d12b151.png", ["티&에이드"]],
-  ["오렌지콜라겐에이드", "Orange Collagen Ade", "티&에이드", "ICE", "ICE 710ml", 4300, 4300, 4300, 4300, null, true, null, null, null, null, "https://cdn.banapresso.com/from_open_storage?ws=fprocess&file=banapresso/menu/img_hot_20260812_1786521626367.png", ["신메뉴", "티&에이드"]],
-  ["자몽에이드", "Grapefruit Ade", "티&에이드", "ICE", "ICE 650ml", 3800, 3800, 3800, 3800, null, false, null, null, null, null, "https://cdn.banapresso.com/from_open_storage?ws=fprocess&file=banapresso/menu/img_24b162bd157b.png", ["티&에이드"]],
-  ["에너지에이드", "Energy  Ade", "티&에이드", "ICE", "ICE 650ml", 3400, 3400, 3400, 3400, null, false, null, null, null, null, "https://cdn.banapresso.com/from_open_storage?ws=fprocess&file=banapresso/menu/img_hot_20261001_1790821720293.png", ["티&에이드"]],
-  ["얼음동동식혜", "Sikhye(Sweet Rice Punch)", "티&에이드", "ICE", "ICE 650ml", 3000, 3000, 3000, 3000, null, false, null, null, null, null, "https://cdn.banapresso.com/from_open_storage?ws=fprocess&file=banapresso/menu/img_fb80abc79206.png", ["티&에이드"]],
-  ["청포도에이드", "Green Grape Ade", "티&에이드", "ICE", "ICE 650ml", 3800, 3800, 3800, 3800, null, false, null, null, null, null, "https://cdn.banapresso.com/from_open_storage?ws=fprocess&file=banapresso/menu/img_0abd5bdb7424.png", ["티&에이드"]],
-  ["문경오미자티", "Munkyeong Omija Tea", "티&에이드", "HOT·ICE", "ICE 650ml, HOT 500ml", 3800, 3800, 3800, 3800, null, false, null, null, null, null, "https://cdn.banapresso.com/from_open_storage?ws=fprocess&file=banapresso/menu/img_18e95e556577.png", ["티&에이드"]],
-  ["아삭복숭아아이스티", "Fresh Peach Iced Tea", "티&에이드", "ICE", "ICE 650ml", 3500, 3500, 3500, 3500, null, false, null, null, null, null, "https://cdn.banapresso.com/from_open_storage?ws=fprocess&file=banapresso/menu/img_02e3ce4883ac.png", ["티&에이드"]],
-  ["망고레몬스파클러", "Mango Lemon Sparkler", "티&에이드", "ICE", "ICE 650ml", 3900, 3900, 3900, 3900, null, false, null, null, null, null, "https://cdn.banapresso.com/from_open_storage?ws=fprocess&file=banapresso/menu/img_hot_20260716_1784184456273.png", ["티&에이드"]],
-  ["복숭아에이드", "Peach Ade", "티&에이드", "ICE", "ICE 650ml", 4300, 4300, 4300, 4300, null, false, null, null, null, null, "https://cdn.banapresso.com/from_open_storage?ws=fprocess&file=banapresso/menu/img_e6062a5735c4.png", ["티&에이드"]],
-  ["캐모마일", "Chamomile Tea", "티&에이드", "HOT·ICE", "ICE 650ml, HOT 500ml", 2800, 2800, 2800, 2800, null, false, null, null, null, null, "https://cdn.banapresso.com/from_open_storage?ws=fprocess&file=banapresso/menu/img_hot_20250918_1758152991637.png", ["다이어트", "티&에이드"]],
-  ["페퍼민트", "Peppermint Tea", "티&에이드", "HOT·ICE", "ICE 650ml, HOT 500ml", 2800, 2800, 2800, 2800, null, false, null, null, null, null, "https://cdn.banapresso.com/from_open_storage?ws=fprocess&file=banapresso/menu/img_2396a2defe2a.png", ["다이어트", "티&에이드"]],
-  ["히비스커스", "Hibiscus Tea", "티&에이드", "HOT·ICE", "ICE 650ml, HOT 500ml", 2800, 2800, 2800, 2800, null, false, null, null, null, null, "https://cdn.banapresso.com/from_open_storage?ws=fprocess&file=banapresso/menu/img_60a3f50ac638.png", ["다이어트", "티&에이드"]],
-  ["자몽허니블랙티", "Grapefruit Honey Black Tea", "티&에이드", "HOT·ICE", "ICE 650ml, HOT 500ml", 3800, 3800, 3800, 3800, null, false, null, null, null, null, "https://cdn.banapresso.com/from_open_storage?ws=fprocess&file=banapresso/menu/img_bfac9d7809ef.png", ["티&에이드"]],
-  ["허니배콜라겐에이드", "Honey Pear Collagen Ade", "티&에이드", "ICE", "ICE 710ml", 4300, 4300, 4300, 4300, null, true, null, null, null, null, "https://cdn.banapresso.com/from_open_storage?ws=fprocess&file=banapresso/menu/img_hot_20260812_1786521692032.png", ["신메뉴", "티&에이드"]],
-  ["허니유자티", "Honey Yuja Tea", "티&에이드", "HOT·ICE", "ICE 650ml, HOT 500ml", 3500, 3500, 3500, 3500, null, false, null, null, null, null, "https://cdn.banapresso.com/from_open_storage?ws=fprocess&file=banapresso/menu/img_6f54c982299f.png", ["티&에이드"]],
-  ["유자민트티", "Yuja Mint Tea", "티&에이드", "HOT·ICE", "ICE 650ml, HOT 500ml", 3800, 3800, 3800, 3800, null, false, null, null, null, null, "https://cdn.banapresso.com/from_open_storage?ws=fprocess&file=banapresso/menu/img_acc7a24e51ef.png", ["티&에이드"]],
-  ["딸기발사믹에이드", "Strawberry Balsamic Ade", "티&에이드", "ICE", "ICE 710ml", 4300, 4300, 4300, 4300, null, true, null, null, null, null, "https://cdn.banapresso.com/from_open_storage?ws=fprocess&file=banapresso/menu/img_hot_20260812_1786521744841.png", ["신메뉴", "티&에이드"]],
-  ["루이보스오렌지", "Rooibos Orange Tea", "티&에이드", "HOT·ICE", "ICE 650ml, HOT 500ml", 2800, 2800, 2800, 2800, null, false, null, null, null, null, "https://cdn.banapresso.com/from_open_storage?ws=fprocess&file=banapresso/menu/img_hot_20250929_1759104541014.png", ["티&에이드"]],
-  ["탐라는감귤티", "Mandarin Tea", "티&에이드", "HOT·ICE", "ICE 650ml, HOT 500ml", 3800, 3800, 3800, 3800, null, false, null, null, null, null, "https://cdn.banapresso.com/from_open_storage?ws=fprocess&file=banapresso/menu/img_4b74be75ccbc.png", ["티&에이드"]],
-  ["헛개차", "Hovenia Dulcis Tea", "티&에이드", "HOT·ICE", null, 2500, 2500, 2500, 2500, null, false, null, null, null, null, "https://cdn.banapresso.com/from_open_storage?ws=fprocess&file=banapresso/menu/img_c8760612007a.png", ["다이어트", "티&에이드"]],
-  ["레드뱅쇼", "Red Vin Chaud", "티&에이드", "HOT·ICE", "ICE 650ml, HOT 500ml", 4000, 4000, 4000, 4000, null, false, null, null, null, null, "https://cdn.banapresso.com/from_open_storage?ws=fprocess&file=banapresso/menu/img_hot_20250929_1759104583210.png", ["티&에이드"]],
-  ["레몬티", "Lemon Tea", "티&에이드", "HOT·ICE", "ICE 650ml, HOT 500ml", 3800, 3800, 3800, 3800, null, false, null, null, null, null, "https://cdn.banapresso.com/from_open_storage?ws=fprocess&file=banapresso/menu/img_ccdb3f1ec0ee.png", ["티&에이드"]],
-  ["얼그레이", "Earl Grey Tea", "티&에이드", "HOT·ICE", "ICE 650ml, HOT 500ml", 2800, 2800, 2800, 2800, null, false, null, null, null, null, "https://cdn.banapresso.com/from_open_storage?ws=fprocess&file=banapresso/menu/img_eede9614e3a9.png", ["다이어트", "티&에이드"]],
-  ["자몽티", "Grapefruit Tea", "티&에이드", "HOT·ICE", "ICE 650ml, HOT 500ml", 3800, 3800, 3800, 3800, null, false, null, null, null, null, "https://cdn.banapresso.com/from_open_storage?ws=fprocess&file=banapresso/menu/img_ba280467f714.png", ["티&에이드"]],
-  ["제주청귤에이드", "Jeju Green Tangerine Ade", "티&에이드", "ICE", "ICE 650ml", 3800, 3800, 3800, 3800, null, false, null, null, null, null, "https://cdn.banapresso.com/from_open_storage?ws=fprocess&file=banapresso/menu/img_b67179a2501d.png", ["티&에이드"]],
-  ["제주청귤티", "Jeju Green Tangerine Tea", "티&에이드", "HOT·ICE", "ICE 650ml, HOT 500ml", 3500, 3500, 3500, 3500, null, false, null, null, null, null, "https://cdn.banapresso.com/from_open_storage?ws=fprocess&file=banapresso/menu/img_36e552cf7d77.png", ["티&에이드"]],
-  ["생귤허니블랙티", "Fresh Tangerine Honey Black Tea", "티&에이드", "HOT·ICE", "ICE 650ml, HOT 500ml", 3900, 3900, 3900, 3900, null, true, null, null, null, "11/19 출시 예정 · 깊고 진한 블랙티에 달콤한 꿀과 상큼한 생감귤의 조화", "https://for1690-collab.github.io/KDH/images/tangerine_honey_black_tea.png?v=2", ["신메뉴", "티&에이드"]],
-  ["페스츄리 에그타르트", "Pastry Egg Tart", "디저트", null, "150g(확인필요)", 2700, 2700, 2700, 2700, null, true, null, null, null, null, "https://cdn.banapresso.com/from_open_storage?ws=fprocess&file=banapresso/menu/img_hot_20261027_1793056549290.png", ["신메뉴", "디저트"]],
-  ["버터 프렌치토스트", "Butter French Toast", "디저트", null, "150g(확인필요)", 2200, 2200, 2200, 2200, null, true, null, null, null, null, "https://cdn.banapresso.com/from_open_storage?ws=fprocess&file=banapresso/menu/img_hot_20261023_1792737648863.png", ["신메뉴", "디저트"]],
-  ["바나바나떡", "Banana Mochi", "디저트", null, "1ea", 800, 800, 800, 800, null, true, null, null, null, null, "https://cdn.banapresso.com/from_open_storage?ws=fprocess&file=banapresso/menu/img_hot_20261002_1790906151561.png", ["신메뉴", "디저트"]],
-  ["한입꿀떡", "Honey Rice Cake", "디저트", null, "10ea", 1900, 1900, 1900, 1900, null, false, null, null, null, null, "https://cdn.banapresso.com/from_open_storage?ws=fprocess&file=banapresso/menu/img_hot_20260715_1784098594209.png", ["디저트"]],
-  ["소불고기주먹밥", "Bulgogi Rice Ball", "디저트", null, "1ea", 2700, 2700, 2700, 2700, null, false, null, null, null, null, "https://www.banapresso.com/from_open_storage?ws=fprocess&file=banapresso/menu/img_ice_20260812_1786505097130.png", ["디저트"]],
-  ["햄치즈잉글리시머핀", "Ham & Cheese English Muffin", "디저트", null, "120g", 3200, 3200, 3200, 3200, null, false, null, null, null, null, "https://cdn.banapresso.com/from_open_storage?ws=fprocess&file=banapresso/menu/img_6e69df93ab8e.png", ["디저트"]],
-  ["바삭페스츄리호두과자", "Crispy Walnut Pastry Cake", "디저트", null, "3ea", 2500, 2500, 2500, 2500, null, false, null, null, null, null, "https://cdn.banapresso.com/from_open_storage?ws=fprocess&file=banapresso/menu/img_hot_20260812_1786505011893.png", ["디저트"]],
-  ["버터리소금빵", "Butteried Salt Bread", "디저트", null, "75g", 2800, 2800, 2800, 2800, null, false, null, null, null, null, "https://cdn.banapresso.com/from_open_storage?ws=fprocess&file=banapresso/menu/img_8447fbbe4c44.png", ["디저트"]],
-  ["알밤술빵", "Chest Nut makgeolli bread", "디저트", null, "120g", 2900, 2900, 2900, 2900, null, true, null, null, null, null, "https://cdn.banapresso.com/from_open_storage?ws=fprocess&file=banapresso/menu/img_hot_20261001_1790821968478.png", ["신메뉴", "디저트"]],
-  ["구운란", "Baked egg", "디저트", null, "35g X 2ea", 2200, 2200, 2200, 2200, null, false, null, null, null, null, "https://cdn.banapresso.com/from_open_storage?ws=fprocess&file=banapresso/menu/img_hot_20260907_1788759893071.png", ["디저트"]],
-  ["티라미수케이크", "Tiramisu", "디저트", null, "86g", 3900, 3900, 3900, 3900, null, false, null, null, null, null, "https://cdn.banapresso.com/from_open_storage?ws=fprocess&file=banapresso/menu/img_hot_20261001_1790823351535.png", ["디저트"]],
-  ["핫치킨부리또", "Hot chicken burrito", "디저트", null, "163g", 4900, 4900, 4900, 4900, null, false, null, null, null, null, "https://cdn.banapresso.com/from_open_storage?ws=fprocess&file=banapresso/menu/img_fefce66949d1.png", ["디저트"]],
-  ["더블초코칩쿠키", "Double chocolate cookie", "디저트", null, "70g", 2300, 2300, 2300, 2300, null, false, null, null, null, null, "https://cdn.banapresso.com/from_open_storage?ws=fprocess&file=banapresso/menu/img_52a83b92b3dd.png", ["디저트"]],
-  ["크로크무슈", "croque monsieur", "디저트", null, "140g", 3500, 3500, 3500, 3500, null, false, null, null, null, null, "https://cdn.banapresso.com/from_open_storage?ws=fprocess&file=banapresso/menu/img_6f020edf6249.png", ["디저트"]],
-  ["초당옥수수볼", "Chodang Corn Balls", "디저트", null, "150g", 3400, 3400, 3400, 3400, null, false, null, null, null, null, "https://cdn.banapresso.com/from_open_storage?ws=fprocess&file=banapresso/menu/img_hot_20260630_1782795476252.png", ["디저트"]],
-  ["수플레치즈케이크", "Soufflé Cheese Cake", "디저트", null, "90g", 3900, 3900, 3900, 3900, null, false, null, null, null, null, "https://cdn.banapresso.com/from_open_storage?ws=fprocess&file=banapresso/menu/img_hot_20261001_1790823313683.png", ["디저트"]],
-  ["클래식카스테라", "Classic Castella", "디저트", null, "68g", 2000, 2000, 2000, 2000, null, false, null, null, null, null, "https://cdn.banapresso.com/from_open_storage?ws=fprocess&file=banapresso/menu/img_e836fa8b40cf.png", ["디저트"]],
-  ["아메리칸쿠키", "American Cookie", "디저트", null, "70g", 2300, 2300, 2300, 2300, null, false, null, null, null, null, "https://cdn.banapresso.com/from_open_storage?ws=fprocess&file=banapresso/menu/img_66fb804c6223.png", ["디저트"]],
-  ["소불고기치즈파니니", "Cheese bulgogi pannini", "디저트", null, "140g", 4900, 4900, 4900, 4900, null, false, null, null, null, null, "https://cdn.banapresso.com/from_open_storage?ws=fprocess&file=banapresso/menu/img_b69cc392f293.png", ["디저트"]],
-  ["매콤닭가슴살파니니", "spicy chicken breast panini", "디저트", null, "155g", 4900, 4900, 4900, 4900, null, false, null, null, null, null, "https://cdn.banapresso.com/from_open_storage?ws=fprocess&file=banapresso/menu/img_d887d6639edd.png", ["디저트"]],
-  ["맘모스샌드", "Mammoth sand", "디저트", null, "145g", 3900, 3900, 3900, 3900, null, false, null, null, null, null, "https://cdn.banapresso.com/from_open_storage?ws=fprocess&file=banapresso/menu/img_hot_20261001_1790821886778.png", ["디저트"]],
-  ["플레인베이글", "Plain Bagel", "디저트", null, "100g", 1900, 1900, 1900, 1900, null, false, null, null, null, null, "https://cdn.banapresso.com/from_open_storage?ws=fprocess&file=banapresso/menu/img_f08e1365b5a9.png", ["디저트"]],
-  ["피자베이크", "Pizza Bake", "디저트", null, "150g", 4500, 4500, 4500, 4500, null, false, null, null, null, null, "https://cdn.banapresso.com/from_open_storage?ws=fprocess&file=banapresso/menu/img_hot_20261001_1790823408510.png", ["디저트"]],
-  ["어니언베이글", "Onion Bagel", "디저트", null, "100g", 1900, 1900, 1900, 1900, null, false, null, null, null, null, "https://cdn.banapresso.com/from_open_storage?ws=fprocess&file=banapresso/menu/img_2171854899c3.png", ["디저트"]],
-  ["폴리크림치즈", null, "디저트", null, null, 900, 900, 900, 900, null, false, null, null, null, null, "https://cdn.banapresso.com/from_open_storage?ws=fprocess&file=banapresso/menu/img_263ad6809ba6.png", ["디저트"]],
-  ["바나프레소 핑크 텀블러 900ml", "banapresso Pink Tumbler 900ml", "상품", null, null, 14800, 14800, 14800, 14800, null, false, null, null, null, null, "https://cdn.banapresso.com/from_open_storage?ws=fprocess&file=banapresso/menu/new_img_hot_2063_1764206336285.jpg", ["상품"]],
-  ["바나프레소 민트 텀블러 900ml", "banapresso Mint Tumbler 900ml", "상품", null, null, 14800, 14800, 14800, 14800, null, false, null, null, null, null, "https://cdn.banapresso.com/from_open_storage?ws=fprocess&file=banapresso/menu/new_img_hot_2063_1764206588832.jpg", ["상품"]],
-  ["에티키링 15cm", null, "상품", null, null, 11900, 11900, 11900, 11900, null, false, null, null, null, null, "https://cdn.banapresso.com/from_open_storage?ws=fprocess&file=banapresso/menu/new_img_hot_20260608_1780908571685.jpg", ["상품"]],
-  ["애착인형 에티 35cm", "Etti Plush Toy 35cm", "상품", null, null, 28000, 28000, 28000, 28000, null, false, null, null, null, null, "https://cdn.banapresso.com/from_open_storage?ws=fprocess&file=banapresso/menu/new_img_hot_20260303_1772507321105.jpg", ["상품"]],
-  ["바나프레소 빅머그컵 570ml", "banapresso big mug 570ml", "상품", null, null, 9000, 9000, 9000, 9000, null, false, null, null, null, null, "https://cdn.banapresso.com/from_open_storage?ws=fprocess&file=banapresso/menu/new_img_hot_20260112_1768184233537.jpg", ["상품"]],
-  ["리유저블텀블러(화이트)", null, "상품", null, null, 4500, 4500, 4500, 4500, null, false, null, null, null, null, "https://cdn.banapresso.com/from_open_storage?ws=fprocess&file=banapresso/menu/new_img_hot_20250818_1755496155567.jpg", ["상품"]],
-  /* v4.12.15 — 배달앱 대용량(1.1L) 보틀 음료 27종 (공지 1365 · 11/27 개시 · 배달 전용) */
-  ["바나리카노 (보틀포함)", null, "배달보틀", "ICE", "1.1L 보틀", 6000, 6000, 6000, 6000, "배달", true, null, null, null, "배달앱 전용 · 빅바나와 같은 레시피(940ml)를 1.1L 보틀에 담아 판매 · 매장 판매 불가(배민·쿠팡이츠 숨김 해제 시부터 주문)", "https://for1690-collab.github.io/KDH/images/notice/1365/cq/bottle_americano.jpg?v=2", ["신메뉴", "배달보틀"]],
-  ["디카페인 바나리카노 (보틀포함)", null, "배달보틀", "ICE", "1.1L 보틀", 7300, 7300, 7300, 7300, "배달", true, null, null, null, "배달앱 전용 · 빅바나와 같은 레시피(940ml)를 1.1L 보틀에 담아 판매 · 매장 판매 불가(배민·쿠팡이츠 숨김 해제 시부터 주문)", "https://for1690-collab.github.io/KDH/images/notice/1365/cq/bottle_americano.jpg?v=2", ["신메뉴", "배달보틀"]],
-  ["카페라떼 (보틀포함)", null, "배달보틀", "ICE", "1.1L 보틀", 7500, 7500, 7500, 7500, "배달", true, null, null, null, "배달앱 전용 · 빅바나와 같은 레시피(940ml)를 1.1L 보틀에 담아 판매 · 매장 판매 불가(배민·쿠팡이츠 숨김 해제 시부터 주문)", "https://for1690-collab.github.io/KDH/images/notice/1365/cq/bottle_latte.jpg?v=2", ["신메뉴", "배달보틀"]],
-  ["디카페인 카페라떼 (보틀포함)", null, "배달보틀", "ICE", "1.1L 보틀", 9200, 9200, 9200, 9200, "배달", true, null, null, null, "배달앱 전용 · 빅바나와 같은 레시피(940ml)를 1.1L 보틀에 담아 판매 · 매장 판매 불가(배민·쿠팡이츠 숨김 해제 시부터 주문)", "https://for1690-collab.github.io/KDH/images/notice/1365/cq/bottle_latte.jpg?v=2", ["신메뉴", "배달보틀"]],
-  ["바닐라빈라떼 (보틀포함)", null, "배달보틀", "ICE", "1.1L 보틀", 8200, 8200, 8200, 8200, "배달", true, null, null, null, "배달앱 전용 · 빅바나와 같은 레시피(940ml)를 1.1L 보틀에 담아 판매 · 매장 판매 불가(배민·쿠팡이츠 숨김 해제 시부터 주문)", "https://for1690-collab.github.io/KDH/images/notice/1365/cq/bottle_vanilla-bean-latte.jpg?v=2", ["신메뉴", "배달보틀"]],
-  ["디카페인 바닐라빈라떼 (보틀포함)", null, "배달보틀", "ICE", "1.1L 보틀", 9900, 9900, 9900, 9900, "배달", true, null, null, null, "배달앱 전용 · 빅바나와 같은 레시피(940ml)를 1.1L 보틀에 담아 판매 · 매장 판매 불가(배민·쿠팡이츠 숨김 해제 시부터 주문)", "https://for1690-collab.github.io/KDH/images/notice/1365/cq/bottle_vanilla-bean-latte.jpg?v=2", ["신메뉴", "배달보틀"]],
-  ["크리미라떼 (보틀포함)", null, "배달보틀", "ICE", "1.1L 보틀", 8200, 8200, 8200, 8200, "배달", true, null, null, null, "배달앱 전용 · 빅바나와 같은 레시피(940ml)를 1.1L 보틀에 담아 판매 · 매장 판매 불가(배민·쿠팡이츠 숨김 해제 시부터 주문)", "https://for1690-collab.github.io/KDH/images/notice/1365/cq/bottle_latte.jpg?v=2", ["신메뉴", "배달보틀"]],
-  ["디카페인 크리미라떼 (보틀포함)", null, "배달보틀", "ICE", "1.1L 보틀", 9900, 9900, 9900, 9900, "배달", true, null, null, null, "배달앱 전용 · 빅바나와 같은 레시피(940ml)를 1.1L 보틀에 담아 판매 · 매장 판매 불가(배민·쿠팡이츠 숨김 해제 시부터 주문)", "https://for1690-collab.github.io/KDH/images/notice/1365/cq/bottle_latte.jpg?v=2", ["신메뉴", "배달보틀"]],
-  ["진라떼 (보틀포함)", null, "배달보틀", "ICE", "1.1L 보틀", 7500, 7500, 7500, 7500, "배달", true, null, null, null, "배달앱 전용 · 빅바나와 같은 레시피(940ml)를 1.1L 보틀에 담아 판매 · 매장 판매 불가(배민·쿠팡이츠 숨김 해제 시부터 주문)", "https://for1690-collab.github.io/KDH/images/notice/1365/cq/bottle_latte.jpg?v=2", ["신메뉴", "배달보틀"]],
-  ["디카페인 진라떼 (보틀포함)", null, "배달보틀", "ICE", "1.1L 보틀", 9200, 9200, 9200, 9200, "배달", true, null, null, null, "배달앱 전용 · 빅바나와 같은 레시피(940ml)를 1.1L 보틀에 담아 판매 · 매장 판매 불가(배민·쿠팡이츠 숨김 해제 시부터 주문)", "https://for1690-collab.github.io/KDH/images/notice/1365/cq/bottle_latte.jpg?v=2", ["신메뉴", "배달보틀"]],
-  ["강남라떼 (보틀포함)", null, "배달보틀", "ICE", "1.1L 보틀", 7500, 7500, 7500, 7500, "배달", true, null, null, null, "배달앱 전용 · 빅바나와 같은 레시피(940ml)를 1.1L 보틀에 담아 판매 · 매장 판매 불가(배민·쿠팡이츠 숨김 해제 시부터 주문)", "https://for1690-collab.github.io/KDH/images/notice/1365/cq/bottle_gangnam-latte.jpg?v=2", ["신메뉴", "배달보틀"]],
-  ["디카페인 강남라떼 (보틀포함)", null, "배달보틀", "ICE", "1.1L 보틀", 9200, 9200, 9200, 9200, "배달", true, null, null, null, "배달앱 전용 · 빅바나와 같은 레시피(940ml)를 1.1L 보틀에 담아 판매 · 매장 판매 불가(배민·쿠팡이츠 숨김 해제 시부터 주문)", "https://for1690-collab.github.io/KDH/images/notice/1365/cq/bottle_gangnam-latte.jpg?v=2", ["신메뉴", "배달보틀"]],
-  ["콜드브루 (보틀포함)", null, "배달보틀", "ICE", "1.1L 보틀", 8000, 8000, 8000, 8000, "배달", true, null, null, null, "배달앱 전용 · 빅바나와 같은 레시피(940ml)를 1.1L 보틀에 담아 판매 · 매장 판매 불가(배민·쿠팡이츠 숨김 해제 시부터 주문)", "https://for1690-collab.github.io/KDH/images/notice/1365/cq/bottle_cold-brew.jpg?v=2", ["신메뉴", "배달보틀"]],
-  ["헛개리카노 (보틀포함)", null, "배달보틀", "ICE", "1.1L 보틀", 7700, 7700, 7700, 7700, "배달", true, null, null, null, "배달앱 전용 · 빅바나와 같은 레시피(940ml)를 1.1L 보틀에 담아 판매 · 매장 판매 불가(배민·쿠팡이츠 숨김 해제 시부터 주문)", "https://for1690-collab.github.io/KDH/images/notice/1365/cq/bottle_americano.jpg?v=2", ["신메뉴", "배달보틀"]],
-  ["디카페인 헛개리카노 (보틀포함)", null, "배달보틀", "ICE", "1.1L 보틀", 9300, 9300, 9300, 9300, "배달", true, null, null, null, "배달앱 전용 · 빅바나와 같은 레시피(940ml)를 1.1L 보틀에 담아 판매 · 매장 판매 불가(배민·쿠팡이츠 숨김 해제 시부터 주문)", "https://for1690-collab.github.io/KDH/images/notice/1365/cq/bottle_americano.jpg?v=2", ["신메뉴", "배달보틀"]],
-  ["강남다방커피 (보틀포함)", null, "배달보틀", "ICE", "1.1L 보틀", 6700, 6700, 6700, 6700, "배달", true, null, null, null, "배달앱 전용 · 빅바나와 같은 레시피(940ml)를 1.1L 보틀에 담아 판매 · 매장 판매 불가(배민·쿠팡이츠 숨김 해제 시부터 주문)", "https://for1690-collab.github.io/KDH/images/notice/1365/cq/bottle_gangnam-dabang-coffee.jpg?v=2", ["신메뉴", "배달보틀"]],
-  ["아샷추 (보틀포함)", null, "배달보틀", "ICE", "1.1L 보틀", 8400, 8400, 8400, 8400, "배달", true, null, null, null, "배달앱 전용 · 빅바나와 같은 레시피(940ml)를 1.1L 보틀에 담아 판매 · 매장 판매 불가(배민·쿠팡이츠 숨김 해제 시부터 주문)", "https://for1690-collab.github.io/KDH/images/notice/1365/cq/bottle_ashotsu.jpg?v=2", ["신메뉴", "배달보틀"]],
-  ["디카페인 아샷추 (보틀포함)", null, "배달보틀", "ICE", "1.1L 보틀", 9400, 9400, 9400, 9400, "배달", true, null, null, null, "배달앱 전용 · 빅바나와 같은 레시피(940ml)를 1.1L 보틀에 담아 판매 · 매장 판매 불가(배민·쿠팡이츠 숨김 해제 시부터 주문)", "https://for1690-collab.github.io/KDH/images/notice/1365/cq/bottle_ashotsu.jpg?v=2", ["신메뉴", "배달보틀"]],
-  ["제로슈가 아샷추 (보틀포함)", null, "배달보틀", "ICE", "1.1L 보틀", 8400, 8400, 8400, 8400, "배달", true, null, null, null, "배달앱 전용 · 빅바나와 같은 레시피(940ml)를 1.1L 보틀에 담아 판매 · 매장 판매 불가(배민·쿠팡이츠 숨김 해제 시부터 주문)", "https://for1690-collab.github.io/KDH/images/notice/1365/cq/bottle_ashotsu.jpg?v=2", ["신메뉴", "배달보틀"]],
-  ["디카페인 제로슈가 아샷추 (보틀포함)", null, "배달보틀", "ICE", "1.1L 보틀", 9400, 9400, 9400, 9400, "배달", true, null, null, null, "배달앱 전용 · 빅바나와 같은 레시피(940ml)를 1.1L 보틀에 담아 판매 · 매장 판매 불가(배민·쿠팡이츠 숨김 해제 시부터 주문)", "https://for1690-collab.github.io/KDH/images/notice/1365/cq/bottle_ashotsu.jpg?v=2", ["신메뉴", "배달보틀"]],
-  ["리얼초코 (보틀포함)", null, "배달보틀", "ICE", "1.1L 보틀", 8000, 8000, 8000, 8000, "배달", true, null, null, null, "배달앱 전용 · 빅바나와 같은 레시피(940ml)를 1.1L 보틀에 담아 판매 · 매장 판매 불가(배민·쿠팡이츠 숨김 해제 시부터 주문)", "https://for1690-collab.github.io/KDH/images/notice/1365/cq/bottle_real-choco.jpg?v=2", ["신메뉴", "배달보틀"]],
-  ["오곡미숫가루라떼 (보틀포함)", null, "배달보틀", "ICE", "1.1L 보틀", 7700, 7700, 7700, 7700, "배달", true, null, null, null, "배달앱 전용 · 빅바나와 같은 레시피(940ml)를 1.1L 보틀에 담아 판매 · 매장 판매 불가(배민·쿠팡이츠 숨김 해제 시부터 주문)", "https://for1690-collab.github.io/KDH/images/notice/1365/cq/bottle_ogok-misugaru-latte.jpg?v=2", ["신메뉴", "배달보틀"]],
-  ["복숭아아이스티 (보틀포함)", null, "배달보틀", "ICE", "1.1L 보틀", 7000, 7000, 7000, 7000, "배달", true, null, null, null, "배달앱 전용 · 빅바나와 같은 레시피(940ml)를 1.1L 보틀에 담아 판매 · 매장 판매 불가(배민·쿠팡이츠 숨김 해제 시부터 주문)", "https://for1690-collab.github.io/KDH/images/notice/1365/cq/bottle_peach-iced-tea.jpg?v=2", ["신메뉴", "배달보틀"]],
-  ["제로슈가 복숭아아이스티 (보틀포함)", null, "배달보틀", "ICE", "1.1L 보틀", 7000, 7000, 7000, 7000, "배달", true, null, null, null, "배달앱 전용 · 빅바나와 같은 레시피(940ml)를 1.1L 보틀에 담아 판매 · 매장 판매 불가(배민·쿠팡이츠 숨김 해제 시부터 주문)", "https://for1690-collab.github.io/KDH/images/notice/1365/cq/bottle_peach-iced-tea.jpg?v=2", ["신메뉴", "배달보틀"]],
-  ["얼음동동식혜 (보틀포함)", null, "배달보틀", "ICE", "1.1L 보틀", 7000, 7000, 7000, 7000, "배달", true, null, null, null, "배달앱 전용 · 빅바나와 같은 레시피(940ml)를 1.1L 보틀에 담아 판매 · 매장 판매 불가(배민·쿠팡이츠 숨김 해제 시부터 주문)", "https://for1690-collab.github.io/KDH/images/notice/1365/cq/bottle_sikhye.jpg?v=2", ["신메뉴", "배달보틀"]],
-  ["헛개차 (보틀포함)", null, "배달보틀", "ICE", "1.1L 보틀", 6500, 6500, 6500, 6500, "배달", true, null, null, null, "배달앱 전용 · 빅바나와 같은 레시피(940ml)를 1.1L 보틀에 담아 판매 · 매장 판매 불가(배민·쿠팡이츠 숨김 해제 시부터 주문)", "https://for1690-collab.github.io/KDH/images/notice/1365/cq/bottle_heotgae-tea.jpg?v=2", ["신메뉴", "배달보틀"]],
-  ["생케일망고주스 (보틀포함)", null, "배달보틀", "ICE", "1.1L 보틀", 8400, 8400, 8400, 8400, "배달", true, null, null, null, "배달앱 전용 · 빅바나와 같은 레시피(940ml)를 1.1L 보틀에 담아 판매 · 매장 판매 불가(배민·쿠팡이츠 숨김 해제 시부터 주문)", "https://for1690-collab.github.io/KDH/images/notice/1365/cq/bottle_kale-mango-juice.jpg?v=2", ["신메뉴", "배달보틀"]]
-];
-
-var MENU_LIST = {
-"아메리카노":2500,
-"아이스 아메리카노":2500,
-"바나리카노":4000,
-"에스프레소":2500,
-"디카페인 아메리카노":3500,
-"디카페인 바나리카노":5300,
-"디카페인 에스프레소":3500
-};
-var MENU = MENU_RAW.map(function(m){
+/* v4.13.0 — 판매메뉴 표(MENU_RAW)는 서버(권한 menu)에서만 받는다 — 공개 HTML 에 두지 않는다.
+   로그인해 getCatalog 로 받아 buildCatalog_ 가 아래 MENU 를 만든다. */
+var MENU_RAW = [];
+var MENU_LIST = {};   /* v4.13.0 — 서버(getCatalog)에서 받는다 */
+/* v4.13.0 — 표를 받은 뒤에 만든다(처음에는 비어 있다). */
+var MENU = [];
+function buildMenu_(){
+  MENU = MENU_RAW.map(function(m){
   /* v4.9.4 — m[16] 은 키오스크·주문 화면에서 이 메뉴가 실제로 놓이는 카테고리 전부(중복 허용).
      행은 대표 카테고리(m.cat) 하나로 정렬하지만, 칩 필터는 m.g 를 본다.
      예) 생골드키위주스 → ['신메뉴','생과일','주스&드링크'] */
@@ -3239,6 +3403,8 @@ var MENU = MENU_RAW.map(function(m){
            g: (m[16] && m[16].length ? m[16] : [m[2]]),
            lp: MENU_LIST[m[0]] || null };
 });
+}
+buildMenu_();
 /* v4.9.4 — 칩은 키오스크 사이드바와 같은 순서 고정 목록 */
 var MENU_CATS = ['전체', '신메뉴', '커피', '세트', '다이어트', '생과일', '저당&제로슈가', '빅바나',
                  '디카페인커피', '논커피라떼', '주스&드링크', '바나치노&스무디', '티&에이드', '디저트', '상품', '배달보틀'];
@@ -3325,249 +3491,15 @@ function isPriceTbd(n){ return PRICE_TBD.indexOf(String(n == null ? '' : n)) >= 
 var NEW_ORD = ['치즈마스카포네파우더(800g)', '고구마맛탕(1kg/pk)', '종이호일', '바나프레소보틀병(1.1L)'];
 function isNewOrd(n){ return NEW_ORD.indexOf(String(n == null ? '' : n)) >= 0; }
 
-var PRICE_RAW = [
-["15ml펌프(포모나신형대체품)",8470],
-["2023딸기베이스",10285],
-["2024동계유니폼(1호/M)",16093],
-["2024동계유니폼(2호/L)",16093],
-["2024동계유니폼(3호/XL)",16093],
-["2024동계유니폼(4호/3XL)",16093],
-["2026동계유니폼(브라운/3XL)",22000],
-["2026동계유니폼(브라운/L)",22000],
-["2026동계유니폼(브라운/M)",22000],
-["2026동계유니폼(브라운/XL)",22000],
-["32OZ아이스컵(25EA/PK)",3586],
-["32OZ컵홀더(대)/800ea",35816],
-["35cm애착에티(ea)",18007],
-["[발주불가]리얼제주당근베이스(1KG)",9350],
-["[발주불가]불고기파니니(12ea/box)",35112],
-["[발주불가]흑임자파우더(1kg)",12100],
-["가루세제[800G]",1518],
-["건조오렌지(100g/pk)",7100],
-["계란듬뿍샐러드",11000],
-["고구마맛탕(1kg/pk)",11880],   /* v4.12.12 — 1358 출고가 10,800(VAT별도) */
-["고소미꿀떡(kg)",5544],
-["골드키위(kg)",11300],
-["공주밤베이스(kg)",12210],
-["구운란2구(12pk/box)",17952],
-["귤베이스(KG)",8800],
-["그래놀라(KG/EA)",7370],
-["글레드매직랩[대]",12826],
-["꿀영암고구마페이스트(KG)",7381],
-["꿀유자차1KG",5940],
-["냅킨(칵테일/로고)400ea/pk",1548],
-["냉동건조레드커런트(50G)",6050],
-["냉동딸기(KG)",5065],
-["냉동레몬슬라이스",4500],
-["냉동망고(KG)",4900],
-["냉동블루베리(kg)",9400],
-["냉동아보카도(500g)",4440],
-["냉동크러쉬복숭아(700g)",9108],
-["냉동홍시(KG)",6600],
-["냉장고탈취제(EA)",1210],
-["노랑수세미(망사)",1210],
-["눈꽃치즈핫도그(10ea/box)",24420],
-["다목적세정제(740ml)",2662],
-["다용도캔오프너(11cm)",5610],
-["다크초코렛칩(KG)",7986],
-["다회용아이스컵(20oz)",4015],
-["다회용아이스컵(24oz)",3751],
-["다회용아이스컵(32oz)",4400],
-["달럽휘핑크림(1L)",4259],
-["대추슬라이스칩(130G)",10010],
-["대추쌍화차베이스(KG)",10340],
-["더블초코쿠키S(6ea/Box)",7326],
-["데메라라사탕수수(500g)",4356],
-["돔리드(10oz*78파이)100ea/pk",1870],
-["돔리드(98파이)/1000ea",42108],
-["돔리드디스펜서",5445],
-["두루마리휴지(뽀삐)/10ea/bx",9570],
-["두유(12EA/BOX)",23496],
-["디카페인샷잔(블렌더용)/8oz",9900],
-["디카페인원두(500G)",18700],
-["딸기시럽(1L)",10769],
-["떡볶이(320g/PK)",2530],
-["라벨건용지",1210],
-["라벨건잉크",880],
-["라벨지(제품표기/로고)/1000EA",9680],
-["락스(1KG)",847],
-["레몬베이스(1.8kg)",18513],
-["렐리쉬핫도그(10ea/box)",21120],
-["로이첸텀블러(민트)",9900],
-["로이첸텀블러(핑크)",9900],
-["루어팍가염버터(18ea/pk)",7326],
-["루이보스오렌지티[30EA/PK]",5544],
-["리유저블텀블러(핑크)",3168],
-["마카롱트레이",3740],
-["맘모스샌드(12ea/box)",30360],
-["망고스무디(2KG)",8591],
-["매일연유500ML",4000],
-["머신세정제(62EA/PACK)",49643],
-["머핀샌드위치(12ea/BX)",19459],
-["모닝롤(20EA/PACK)",6380],
-["모닝샌드위치뚜껑(100매)",7700],
-["모닝샌드위치용기(100매)",13200],
-["모데나발사믹식초(250ml)",6875],
-["무가당휘핑리치쿠킹(1L)",4070],
-["물피처(2L)",9680],
-["미니소시지츄러스(550g)",9207],
-["밀크쉐이크파우더(KG)",11495],
-["바나나향베이스(1.2KG)",7920],
-["바나더치(1L)",11550],
-["바나바나떡(10ea/pk)",5170],
-["바나발매트(900*600)",42900],
-["바나시그니처원두(KG)",29150],
-["바나프레소미숫가루파우더(KG)",10065],
-["바나프레소보틀병(1.1L)",1034],   /* v4.12.12 — 1358 출고가 940(VAT별도) · 배달 보틀용 */
-["바나프레소복숭아향아이스티(KG)",6600],
-["바나프레소시나몬시럽",6534],
-["바나프레소우유1L(16ea/BX)",31520],
-["바나프레소포장박스(20ea/pk)",8910],
-["바닐라아이스크림(2L/ea)",11946],
-["바닐라파우더(KG)",9922],
-["바스푼(24CM)",2420],
-["바이오크린콜(1L)",5500],
-["버블스트로우(12*25/로고)/200ea/pk",5797],
-["베이스물통(2L)",6655],
-["블렌드원두(KG)",21450],
-["블루베리베이스(kg)",9240],
-["비닐봉투(투명/로고)100ea/pk",21120],
-["빅머그컵600ml(R1)",4400],
-["빅머핀봉투(500ea/pk)",16940],
-["뽀로로딸기(235ml)",792],
-["뽀로로밀크(235ml)",792],
-["뽀로로보리차(220ml)",792],
-["사양벌꿀(KG)",7480],
-["삼각거품기(24CM)",8107],
-["샷잔(블렌더용)_8oz",6050],
-["소금빵(10EA/box)",13310],
-["손세정제(500ml)",5445],
-["손소독제",3630],
-["수박(7KG/EA)",21000],
-["쉐이크보틀",2937],
-["슈가시럽(1.5L)",2970],
-["스팀행주[화이트]",759],
-["시나몬스틱(30ea/pk)",4719],
-["시나몬파우더(180G)",5621],
-["시럽펌프(공용)",3025],
-["시럽펌프(마리브리자드)",3993],
-["식혜베이스(790ML)",3751],
-["실론블랙퍼스트[20ea/pk]",5082],
-["쌈케일(150g/pk)",900],
-["쓰레기봉투(50매/76*94/80L대)",9350],
-["아메리칸쿠키S(6ea/Box)",7656],
-["아몬드브리틀(500G)",9075],
-["아쌈티백[25ea/pk]",39600],
-["아이스컵(10oz*78파이)50ea/pk",2365],
-["아이스컵(24oz*98파이/로고)/1000ea",95150],
-["아이스크림스쿱(노랑)",9922],
-["알밤술빵(8ea/box)",15840],
-["양각아이스컵(20oz*98파이)50ea/pk",4730],
-["어니언베이글(6ea/pk)",5005],
-["얼그레이티[30EA/PK]",6600],
-["에그타르트(18ea/pk)",29700],
-["에너지베이스(1.8kg)",11880],
-["에스프레소잔(3OZ) (80ml)",4125],
-["에티의자[DP용](ea)",2805],
-["에티키링15cm",8294],
-["오렌지베이스(1.8KG)",13970],
-["오미자베이스(1.5L) (1.5L)",17726],
-["오트바리스타(10EA/BOX)",23056],
-["옥수수수염차(KG)",22000],
-["와이프올행주노랑[50ea/pk]",10285],
-["와이프올행주핑크[50ea/pk]",10285],
-["요거트파우더(KG)",6110],
-["원형로고스티커(250EA/PACK)",24200],
-["유니폼(모자)",12705],
-["유니폼앞치마(신형)",18480],
-["유리세정제(EA)",1210],
-["유자과즙베이스(1.2KG)",11605],
-["이천쌀막걸리향베이스(kg)",8250],
-["인쇄다회용아이스컵(10oz)",2904],
-["일자스트로우(7*25/로고)/500ea",4400],
-["일회용나이프[100ea/pk]",3025],
-["일회용장갑(50매)",3025],
-["일회용포크[100ea/pk]",3025],
-["자몽베이스(1.8KG)",16720],
-["저당피치애사비(520g)",8052],
-["제로당복숭아향아이스티(KG)",8349],
-["제로슈가바닐라파우더(KG)",11660],
-["제로슈가얼그레이파우더(KG)",15730],
-["제로시럽(1.45L)",3520],
-["제빙기세척제(200ml)",19800],
-["제주말차파우더N(KG)",19591],
-["종이컵(20oz/로고)/1000ea",79860],
-["종이컵[5oz/바나로고]50ea/pk",1034],
-["종이컵[8oz/무지]50ea/pk",1694],
-["종이호일",null],   /* v4.12.9 신규 · 단가 미확인 */
-["청포도톡톡베이스(1.2KG)",11858],
-["초당옥수수볼",11286],
-["초코파우더(800G)",6050],
-["초코프레첼(45g*24ea/box)",22176],
-["초콜릿소스(1.25kg)",7920],
-["치즈마스카포네파우더(800g)",12100],   /* v4.12.12 — 1358 출고가 11,000(VAT별도) */
-["치즈케익(5ea/pk)",11000],
-["치킨브레스트(12ea/box)",32076],
-["카라멜소스(1.2kg)",10296],
-["카스테라(18ea/BX)",15400],
-["캐모마일[30EA/PK]",6600],
-["커피믹스파우더(KG)",9559],
-["컵캐리어(2구/비닐)200EA/PK",12980],
-["컵캐리어(종이)/200ea",33275],
-["컵홀더(기본형/로고)/1000ea",31581],
-["코코넛칩(500g)",13860],
-["코코넛크림파우더(800g)",11484],
-["콜라겐워터젤리(kg)",5940],
-["쿨라임민트베이스(1.2kg/ea)",8030],
-["크로크무슈(12ea/box)",22572],
-["크린백대 (100EA/PK)",2904],
-["크린백소(17*25*100EA/크린랩)",1452],
-["크림샌드분태(KG)",13552],
-["타피오카펄(60g)10ea/pk",5830],
-["탄산수(20EA/BOX)",13310],
-["토피넛파우더(KG)",9680],
-["토핑인절미(1.5KG)",12980],
-["통통단팥(3KG)",10340],
-["통후추(50G)",6600],
-["티라미수케익(5ea/pk)",11000],
-["파파야시럽(kg)",3256],
-["페스츄리호두과자(50ea/pk)",27500],
-["페이퍼타올(핸드/100밴드/팜파스)",726],
-["페퍼민트티[30EA/PK]",6600],
-["포모나펌프(구형/톡톡/시럽용)",7260],
-["포장박스_소(50ea/pk)",9075],
-["폴리크림치즈(20ea/pk)",11660],
-["프렌치토스트(10ea/pk)",8360],
-["프로틴미숫가루파우더(KG)",10769],
-["플레인베이글(6ea/pk)",4840],
-["피자브레드(10ea/box)",23100],
-["핑크라떼베이스(KG)",11330],
-["핑크솔트케인시럽(2KG)",16335],
-["핑크수세미(망사)",1210],
-["핑크평리드(32OZ)50ea/pk",2640],
-["핑크하계유니폼셔츠(100)",23100],
-["핑크하계유니폼셔츠(105)",23100],
-["핑크하계유니폼셔츠(110)",23100],
-["핑크하계유니폼셔츠(90)",23100],
-["핑크하계유니폼셔츠(95)",23100],
-["핫도그포장재(50ea/pk)",7480],
-["핫리드(92파이/화이트)1000ea",33000],
-["핫치킨브리또(12EA/box)",34188],
-["허니배베이스(KG)",7700],
-["허니자몽",9075],
-["헛개베이스(850g)",27500],
-["헤이즐넛시럽(750ML)",8228],
-["호퍼청소기",33330],
-["홍차라떼얼그레이(500G)",5348],
-["화이트니트릴장갑M[100EA/box]",6325],
-["화이트니트릴장갑S[100EA/box]",6325],
-["휘핑스프레이(12EA/BOX)",45738],
-["흑당시럽(1L)",5808],
-["히비스커스티[30EA/PK]",5500]
-];
+/* v4.13.0 — 매입 단가표(PRICE_RAW)도 서버에서만 받는다(공개 HTML 에 두지 않는다). */
+var PRICE_RAW = [];
 var PRICE = {};
-for (var _pi = 0; _pi < PRICE_RAW.length; _pi++) { PRICE[PRICE_RAW[_pi][0]] = PRICE_RAW[_pi][1]; }
-var APP_VER = 'v4.12.49 속도 — 첫 화면 이후 최적화(발주 탭 같은 화면 세 번 그리던 것 제거·화면 밖 목록 줄은 배치 미루기·수량 입력 DOM 조회 축소·탭 재조회 45초) 2026-11-30';var S = {
+function buildPrice_(){
+  PRICE = {};
+  for (var _pi = 0; _pi < PRICE_RAW.length; _pi++) { PRICE[PRICE_RAW[_pi][0]] = PRICE_RAW[_pi][1]; }
+}
+buildPrice_();
+var APP_VER = 'v4.13.0 로그인 잠금·계정·권한(관리자 설정·직원 셀프가입·승인) 2026-11-30';var S = {
   tab:'stock',
   xApplyNeeds: [],   /* v4.12.27 — 재고 이름이 맞지 않아 수량을 넣지 못한 품목(서버 needs) */
   notices:[],
@@ -4302,6 +4234,9 @@ function toast(msg, kind){
 
 function call(fn){
   var args = Array.prototype.slice.call(arguments, 1);
+  /* v4.13.0 — 서버가 세션 토큰을 확인한다. 토큰은 늘 마지막 인자로 붙인다.
+     (로그인·가입 함수는 토큰을 받지 않으므로 붙이지 않는다.) */
+  if(__okgilAuth && __okgilAuth.tok && !(typeof AUTH_NOARG !== 'undefined' && AUTH_NOARG[fn])) args.push(__okgilAuth.tok);
   /* v4.12.42 — 앱스크립트가 직접 서빙하는 중이면(롤백 경로 /exec) 예전 그대로,
      정적 호스팅에서 열렸으면 다리 iframe RPC 로 보낸다. 부르는 쪽은 달라지는 것이 없다. */
   if(typeof google === 'undefined' || !google.script || !google.script.run){
@@ -4485,6 +4420,11 @@ function loadBootstrap(quiet){
      값은 도착하는 대로 같은 자리에 채운다(다시 덮으면 오히려 더 느리게 느껴진다).
      v4.12.35 — 덮는 것은 런처의 핑크 로딩화면 한 겹이고, 값이 그려진 뒤 xPaintOnce 로 걷는다. */
   S.loadErr = null;
+  /* v4.13.0 — 로그인 전에는 첫 데이터를 요청하지 않는다. */
+  if(!(__okgilAuth && __okgilAuth.tok) && !(window.__okgilEarly && window.__okgilEarly.boot)){
+    S.needAuth = true;
+    return Promise.resolve();
+  }
   /* v4.12.33 — 스크립트 맨 앞에서 보낸 요청이 있으면 그 응답을 쓴다(두 번 보내지 않는다). */
   var early = null;
   try{
@@ -4495,10 +4435,23 @@ function loadBootstrap(quiet){
   var p = early
     ? early.then(function(r){
         if(r && r.ok) return r.v;
+        if(r && r.v && r.v.auth) return r.v;      /* v4.13.0 — 서버가 로그인을 요구했다 */
         return call('getBootstrap');        /* 선행 요청 실패 → 정상 경로로 한 번 더 */
       })
     : call('getBootstrap');
   return p.then(function(res){
+    /* v4.13.0 — 토큰이 없거나 만료면 서버가 값을 주지 않는다. 화면은 잠근 채로 둔다. */
+    if(res && res.ok === false && res.auth){
+      S.needAuth = true;
+      try{
+        if(res.auth === 'change' && window.__okgilGate) window.__okgilGate.needChange();
+        else if(window.__okgilGate) window.__okgilGate.lock(res.auth === 'perm' ? '이 계정에는 앱을 열 권한이 없습니다.' : '');
+      }catch(e){}
+      return;
+    }
+    if(res && res.me){ __okgilAuth.user = res.me; }
+    /* v4.13.0 — 서버가 알려 준 권한으로 판매메뉴 표를 받는다(첫 로그인 뒤 여기서 처음 받는다). */
+    try{ loadCatalog(); }catch(eC){}
     applyBootstrap(res, false);
     S.bootCached = false;
     snapSave(LS_BOOT_SNAP, { at: Date.now(), ver: APP_VER, res: res });
@@ -4511,8 +4464,13 @@ function loadBootstrap(quiet){
     /* 공지 원본은 이제(첫 화면이 뜬 뒤) 받는다 — 매출·재고 요청과 겹치지 않게. */
     try{ ensureDocs(); }catch(e0){}
     try { liveAfterBoot(); } catch(e){}
+    /* v4.13.0 — 값이 그려졌으니 잠금 화면을 걷는다. */
+    try{ if(document.body.classList.contains('gated') && window.__okgilGate) window.__okgilGate.done(res && res.me ? res.me : null); }catch(eG){}
   }).catch(function(e){
     S.loadErr = errMsg(e);
+    /* v4.13.0 — 로그인 전 실패면 잠금 화면을 그대로 둔다. */
+    if(S.needAuth){ return; }
+    try{ if(document.body.classList.contains('gated') && window.__okgilGate) window.__okgilGate.done(null); }catch(eG){}
     hideSplash();
     render();
     /* 실패해도 화면(오류 안내·다시 시도)이 그려졌으니 핑크 화면을 걷는다 — 계속 덮고 있지 않는다. */
@@ -5133,7 +5091,7 @@ function submitOrderItems(){
   var t = orderTotals();
   var author = String(S.author || '').trim();
   if(!author){
-    author = prompt('작성자 이름을 입력해 주세요 (예: 매장관리자, 김동환)', S.author || '매장관리자');
+    author = prompt('작성자 이름을 입력해 주세요 (예: 매장관리자)', S.author || '매장관리자');
     if(!author || !author.trim()){
       toast('작성자 이름이 필요합니다', 'err');
       return;
@@ -5503,6 +5461,8 @@ function fmtStamp(v){
   return (d.getMonth() + 1) + '/' + d.getDate() + ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
 }
 function renderSettings(){
+  /* v4.13.0 — 설정 권한이 없으면 계정 카드(과 관리자면 직원 관리)만 보여 준다. */
+  if(!can('settings')) return xAccountCard() + xAdminCard();
   var st = S.settings || {};
   var every = st.auditEvery === '매주' ? '매주' : '매일';
   var size = num(st.auditSize) || 46;
@@ -5550,6 +5510,8 @@ function renderSettings(){
     + '실사 목록은 최근 소진량 기준으로 자동 갱신됩니다.<br>'
     + '<a href="' + SHEET_URL + '" target="_blank" rel="noopener" style="color:var(--brown);font-weight:700">시트 열기 ↗</a></div>'
     + '<div class="verline">' + APP_VER + '</div></div>';
+  /* v4.13.0 — 관리자면 직원 관리, 모두에게 내 계정 */
+  html = xAccountCard() + xAdminCard() + html;
   return html;
 }
 
@@ -6768,6 +6730,16 @@ function renderLive(){
    '오늘'로 읽지 않도록 머리에서 분명히 밝힌다. */
   if(liveStale()){
     html += '<div class="lv-post">' + esc(liveDateLabel()) + ' 마감 자료입니다 — 오늘 자료는 영업이 시작되고 매출이 생기면 수집됩니다.</div>';
+  }
+  if(!can('sales')){
+    /* v4.13.0 — 직원(매출 권한 없음)에게는 제조·주문만 보여 준다. 서버도 금액을 보내지 않는다. */
+    html += '<div class="lv-cols">'
+      + '<div class="lv-col lv-left">' + liveMakeCard() + liveOrdersCard() + '</div>'
+      + '<div class="lv-col lv-right"><div class="card"><div class="empty">'
+      + '<b>' + ic('lock') + ' 매출은 관리자만</b><br><span class="small">시간대·메뉴별 매출과 객단가는 관리자 계정에서만 보입니다.</span>'
+      + '</div></div></div>'
+      + '</div>';
+    return html;
   }
   html += '<div class="lv-cols">'
     + '<div class="lv-col lv-left">' + liveMakeCard() + liveOrdersCard() + '</div>'
@@ -9551,9 +9523,11 @@ function renderResources(){
   h += '<button class="x-li" data-act="xSheet" data-v="notice">' + ic('bell')
     + '<div class="x-li-t"><b>공지사항</b><span>본사 공문 · 매장 공지 ' + (docs.length - dev) + '건</span></div>'
     + (nNew ? '<i class="x-bg new">NEW ' + nNew + '</i>' : '') + ic('chev', 'x-go') + '</button>';
-  h += '<button class="x-li" data-act="xSheet" data-v="menu">' + ic('cup')
-    + '<div class="x-li-t"><b>판매메뉴</b><span>' + MENU.length + '개 · 가격 · 레시피</span></div>'
-    + ic('chev', 'x-go') + '</button>';
+  if(can('menu')){          /* v4.13.0 — 메뉴·가격 권한이 있을 때만 */
+    h += '<button class="x-li" data-act="xSheet" data-v="menu">' + ic('cup')
+      + '<div class="x-li-t"><b>판매메뉴</b><span>' + MENU.length + '개 · 가격 · 레시피</span></div>'
+      + ic('chev', 'x-go') + '</button>';
+  }
   h += '<button class="x-li" data-act="openLib">' + ic('book')
     + '<div class="x-li-t"><b>레시피 자료</b><span>' + (LIBG || []).length + '그룹 · ' + xLibPages() + '쪽 원본</span></div>'
     + ic('chev', 'x-go') + '</button>';
@@ -10326,6 +10300,8 @@ function xDocRow(n){
 
 /* ---------------------------------------------------------- 판매메뉴 시트 */
 function xMenuSheet(){
+  /* v4.13.0 — 메뉴·가격 권한이 없으면 열지 않는다(서버도 표를 주지 않는다). */
+  if(!can('menu')) return '<div class="x-card"><div class="x-empty"><b>권한이 없습니다</b><br><span class="small">판매메뉴·가격은 관리자가 허용한 계정에서만 볼 수 있습니다.</span></div></div>';
   var h = '<div class="x-search">' + ic('search')
     + '<input type="text" id="menuSearch" placeholder="메뉴 검색" value="' + esc(S.menuQ || '') + '" autocomplete="off"></div>';
   var cats = MENU_CATS.filter(function(c){
@@ -10661,7 +10637,7 @@ function xSaveAudit(){
   if(S.saving) return;
   var a = String(S.author || '').trim();
   if(!a){
-    a = xAsk('이름을 입력해 주세요 (예: 김동환)', '');
+    a = xAsk('이름을 입력해 주세요 (예: 매장관리자)', '');
     if(!a || !a.trim()){ toast('저장하려면 이름이 필요합니다', 'err'); return; }
     a = a.trim();
     S.author = a;
@@ -10832,9 +10808,9 @@ function xInput(ev){
   var id = ev.target.id;
   /* v4.12.16 — 매출 잠금 4자리: 숫자만 남기고, 4자리가 차면 바로 확인 */
   if(id === 'lockPin'){
-    var lv = String(ev.target.value || '').replace(/[^0-9]/g, '').slice(0, 4);
+    var lv = String(ev.target.value || '').replace(/[^0-9]/g, '').slice(0, lockPinLen());
     if(lv !== ev.target.value) ev.target.value = lv;
-    if(lv.length === 4) setTimeout(function(){ lockSubmit(); }, 40);
+    if(lv.length === lockPinLen()) setTimeout(function(){ lockSubmit(); }, 40);
     return true;
   }
   /* v4.9.9 — 실사 두 칸([박스/팩]·[낱개])은 합쳐서 저장값을 만든다 */
@@ -10935,13 +10911,9 @@ function xInput(ev){
         });
       }catch(e6){ try{ hideSplash(); }catch(e7){} }
     }
-    loadBootstrap(false);
-    /* v4.12.25 — 매출(getLive)은 부트스트랩이 끝나기를 기다리지 않고 같이 시작한다(1초쯤 빨라진다).
-       저장값으로 이미 그린 화면에도 새 매출이 더 일찍 닿는다. */
-    try{ loadLive(true); }catch(e2){}
-    /* v4.12.32 — 공지 원본(약 100KB)은 첫 화면·매출 뒤로 미룬다(부트스트랩 응답 후 즉시 받는다).
-       응답이 늦어지면 2.5초 뒤에 받는다. */
-    setTimeout(function(){ try{ ensureDocs(); }catch(e3){} }, 2500);
+    /* v4.13.0 — 로그인한 기기에서만 데이터를 받는다. 로그인 화면이면 로그인 뒤에 __okgilStart 가 시작한다. */
+    if(__okgilAuth && __okgilAuth.tok){ __okgilStart(); }
+    else { S.needAuth = true; }
   }catch(err){
     S.loadErr = errMsg(err);
     try{ render(); }catch(e2){}
@@ -11187,7 +11159,27 @@ function bAuditList(){
  * 한계: 브라우저에서 도는 클라이언트 잠금이라 소스를 뜯어보는 사람에게는 완전한 보안이
  *       아니다(서버 인증이 아님). 직원 화면에서 매출을 가리는 용도다.
  * ====================================================================== */
-var LOCK_HASH = 'ba2df873d639fafda15658ee97be655dd20767f9d203a1ae393395fbb947bc19';
+var LOCK_HASH_BUILTIN = 'ba2df873d639fafda15658ee97be655dd20767f9d203a1ae393395fbb947bc19';
+/* v4.13.0 — 암호를 4~6자리로. 기기에서 직접 바꾼 암호(6자리 권장)가 있으면 그것을 쓴다.
+   ※ 진짜 차단은 서버 권한(매출은 관리자에게만 전송)이고, 이 암호는 화면을 가리는 덮개다. */
+var LOCK_PIN_LS = 'okgil.salesPin.v1';
+function lockPinCfg(){
+  try{
+    var o = JSON.parse(hostGet(LOCK_PIN_LS) || '{}');
+    if(o && o.h && Number(o.n) >= 4 && Number(o.n) <= 6) return { h: String(o.h), n: Number(o.n) };
+  }catch(e){}
+  return { h: LOCK_HASH_BUILTIN, n: 4 };
+}
+function lockHashNow(){ return lockPinCfg().h; }
+function lockPinLen(){ return lockPinCfg().n; }
+function lockSetPin(pin){
+  var v = String(pin || '').replace(/[^0-9]/g, '');
+  if(v.length < 4 || v.length > 6) return Promise.resolve(false);
+  return Promise.resolve(lockDigest('okgil' + v)).then(function(hex){
+    try{ hostSet(LOCK_PIN_LS, JSON.stringify({ h: String(hex), n: v.length })); return true; }
+    catch(e){ return false; }
+  });
+}
 var LOCK_LS = 'okgil.salesLock.v1';
 var LOCK_MIN = 30;              /* 해제 유지(분) */
 var LOCK_FAIL_MAX = 5;          /* 연속 실패 허용 */
@@ -11325,7 +11317,7 @@ function lockMsgPaint(msg){
   var o = lockLoad();
   if(o.f > 0){ el.className = 'x-lock-s bad'; el.textContent = '암호가 맞지 않습니다 · ' + o.f + '/' + LOCK_FAIL_MAX + '회'; return; }
   el.className = 'x-lock-s';
-  el.textContent = '4자리 숫자를 입력하세요';
+  el.textContent = lockPinLen() + '자리 숫자를 입력하세요';
 }
 function lockOpen(){
   var m = $('#lockModal');
@@ -11370,14 +11362,14 @@ function lockSubmit(){
   if(lockBlockLeft() > 0){ lockMsgPaint(); return; }
   var inp = $('#lockPin');
   var v = inp ? String(inp.value || '').replace(/[^0-9]/g, '') : '';
-  if(v.length !== 4){ lockMsgPaint('4자리 숫자를 입력하세요'); return; }
+  if(v.length !== lockPinLen()){ lockMsgPaint(lockPinLen() + '자리 숫자를 입력하세요'); return; }
   lockBusy = true;
   var okBtn = $('#lockOk');
   if(okBtn) okBtn.disabled = true;
   var done = function(hex){
     lockBusy = false;
     var o = lockLoad();
-    if(String(hex) === LOCK_HASH){
+    if(String(hex) === lockHashNow()){
       o.u = Date.now() + LOCK_MIN * 60000; o.f = 0; o.b = 0;
       lockSave(o);
       if(inp) inp.value = '';
@@ -11438,7 +11430,7 @@ function xLockCard(title, desc, cls){
     + '<div class="lv-lockb">'
     + '<div class="lk">' + ic('lock') + '</div>'
     + '<b class="dk">' + LOCK_PLACE + '</b>'
-    + '<span>' + esc(desc) + ' — 4자리 암호로 엽니다</span>'
+    + '<span>' + esc(desc) + ' — 암호로 엽니다</span>'
     + '<button class="lv-chip lv-unlock" data-act="xLockOpen">암호 입력</button>'
     + '</div></div>';
 }
@@ -11462,6 +11454,12 @@ function xLockRow(){
 document.addEventListener('keydown', function(ev){
   if(ev.key === 'Enter' && ev.target && ev.target.id === 'lockPin'){ ev.preventDefault(); lockSubmit(); }
 });
+/* v4.13.0 — 매출 권한이 없는 계정의 홈 히어로 */
+function xHomeNoPerm(){
+  return '<div class="b-hero"><div class="l">오늘 매출</div>'
+    + '<div class="b-bigv" style="font-size:30px;letter-spacing:-1.2px">' + ic('lock') + ' 관리자만</div>'
+    + '<div class="b-herometa">매출·정산 숫자는 관리자 계정에서만 보입니다</div></div>';
+}
 /* ===== v4.12.16 — 매출 잠금 끝 ========================================= */
 
 /* ===== v4.12.17 — 홈 화면 아이콘 알림 숫자(배지) ==========================
@@ -11776,6 +11774,7 @@ function renderHome(){
   /* v4.12.3 — 부족 품목을 새 소식 위로 올려 첫 화면에서 매출·실사·부족이 같이 보이게.
      •.b-sec 묶음은 900px 이상에서 좌우 2단으로 놓인다(v4123.css). */
   return '<div class="b-home">'
+    + xSecBanner()
     + xHomeSales()
     + '<div class="b-sec b-sec-a">' + xBadgeCard() + xHomeTodo() + '</div>'
     + '<div class="b-sec b-sec-b">' + xHomeSumMenu() + xHomeSumRes() + '</div>'
@@ -11785,6 +11784,8 @@ function renderHome(){
 
 /* 오늘 매출 — 52pt 히어로. 값은 S.live(today·hourly·biz)만 쓴다(지어내지 않음). */
 function xHomeSales(){
+  /* v4.13.0 — 매출 권한이 없는 계정(직원)에게는 금액 자체를 서버도 보내지 않는다. */
+  if(!can('sales')) return xHomeNoPerm();
   if(lockOn()) return xHomeLocked();          /* v4.12.16 — 잠금이면 금액 대신 자물쇠 */
   if(!S.live){
     if(S.liveErr){
@@ -11871,11 +11872,13 @@ function xSumNewMenu(){
 function xHomeSumMenu(){
   var nm = xSumNewMenu();
   var h = '<div class="b-h"><b>판매·레시피</b><span>자료 탭</span></div><div class="b-sum">';
+  if(can('menu')){          /* v4.13.0 — 메뉴·가격 권한이 있을 때만 */
   h += '<button class="r" data-act="xbRes" data-v="menu">'
     + '<div class="ic" style="background:#FFF3E2;color:#B0771F">' + ic('cup') + '</div>'
     + '<div class="tx"><b>' + (nm ? '신메뉴 ' + esc(nm.t.replace(/\s*출시\s*안내$/, '')) : '판매메뉴 ' + MENU.length + '종') + '</b>'
     + '<span>' + (nm && nm.s ? esc(nm.s) + ' · 레시피 보기' : '가격 · 레시피 보기') + '</span></div>'
     + ic('chev', 'x-go') + '</button>';
+  }
   h += '<button class="r" data-act="xbRes" data-v="recipe">'
     + '<div class="ic" style="background:#EAF4FF;color:#2F6FB5">' + ic('book') + '</div>'
     + '<div class="tx"><b>판매메뉴 ' + MENU.length + '종 · 레시피</b>'
@@ -12749,5 +12752,345 @@ function docTitleClean(n){
 })();
 
 </script>
+<script>
+/* ====================================================================================
+ * v4.13.0 — 내 계정 · 직원 관리(관리자) · 보안 경고
+ * ------------------------------------------------------------------------------------
+ *  · 직원 관리 화면은 관리자(권한 staff)에게만 그려진다. 서버도 adminUsers 등에서
+ *    같은 권한을 다시 확인한다(화면 숨김은 보조 수단일 뿐).
+ *  · 임시 비밀번호는 발급 직후 이 화면에 한 번만 보인다(서버는 해시만 저장).
+ * ==================================================================================== */
+(function(){
+  var A = function(){ return window.__okgilAuth || { tok:'', user:null }; };
+
+  function esc2(s){
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){
+      return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c];
+    });
+  }
+  function roleTxt(u){ return (u && u.role === 'admin') ? '관리자' : '직원'; }
+  function statusTxt(st){
+    if(st === 'pending') return '승인 대기';
+    if(st === 'active') return '사용 중';
+    if(st === 'blocked') return '중지';
+    return st || '';
+  }
+
+  /* ---------------- 내 계정 ---------------- */
+  window.xAccountCard = function(){
+    var u = A().user;
+    if(!u) return '';
+    var h = '<div class="card"><div class="sec-title">내 계정</div>'
+      + '<div class="setrow"><div><b>' + esc2(u.name) + '</b>'
+      + '<div class="small muted">' + esc2(u.id) + ' · ' + roleTxt(u) + '</div></div>'
+      + '<span class="chip on" style="pointer-events:none">' + (u.role === 'admin' ? '관리자' : '직원') + '</span></div>';
+    var ks = ['stock','order','live','docs','sales','menu','settings','staff'];
+    var nm = { stock:'재고', order:'발주', live:'현황', docs:'자료', sales:'매출', menu:'메뉴·가격', settings:'설정', staff:'직원관리' };
+    var on = [];
+    for(var i = 0; i < ks.length; i++) if(u.perms && u.perms[ks[i]]) on.push(nm[ks[i]]);
+    h += '<div class="small muted" style="margin-top:6px;line-height:1.7">쓸 수 있는 기능 — ' + esc2(on.join(' · ') || '없음') + '</div>';
+    h += '<div class="row" style="margin-top:12px;gap:8px">'
+      + '<button class="btn-line" style="flex:1" data-adm="pwform">비밀번호 변경</button>'
+      + '<button class="btn-line" style="flex:1" data-adm="logout">로그아웃</button>'
+      + '</div>';
+    if(window.can && can('sales')){
+      h += '<div style="margin-top:12px;padding-top:12px;border-top:1px dashed #EDE3DE">'
+        + '<div style="font-size:12.5px;font-weight:800;color:#8A7770;margin-bottom:6px">매출 화면 암호 (지금 '
+        + (typeof lockPinLen === 'function' ? lockPinLen() : 4) + '자리)</div>'
+        + '<div class="row" style="gap:8px">'
+        + '<input id="pinNew" type="tel" inputmode="numeric" maxlength="6" placeholder="새 암호 4~6자리" '
+        + 'style="flex:1;height:40px;border:1.5px solid #EDE3DE;border-radius:12px;padding:0 12px;font-size:15px">'
+        + '<button class="btn-line" style="height:40px;padding:0 12px;font-size:13px" data-adm="pinsave">바꾸기</button>'
+        + '</div>'
+        + '<div class="small muted" style="margin-top:6px;line-height:1.6">이 기기에서만 쓰는 화면 암호입니다. 6자리를 권합니다(4자리는 경우의 수가 적습니다).</div>'
+        + '</div>';
+    }
+    if(window.__pwFormOpen){
+      h += '<div style="margin-top:12px;padding-top:12px;border-top:1px dashed #EDE3DE">'
+        + '<label class="gate-f" style="display:block"><span style="display:block;font-size:12px;font-weight:800;color:#8A7770;margin-bottom:6px">지금 비밀번호</span>'
+        + '<input id="pwOld" type="password" autocomplete="current-password" style="width:100%;height:44px;border:1.5px solid #EDE3DE;border-radius:12px;padding:0 12px;font-size:15px"></label>'
+        + '<label style="display:block;margin-top:10px"><span style="display:block;font-size:12px;font-weight:800;color:#8A7770;margin-bottom:6px">새 비밀번호 (8자 이상)</span>'
+        + '<input id="pwNew" type="password" autocomplete="new-password" style="width:100%;height:44px;border:1.5px solid #EDE3DE;border-radius:12px;padding:0 12px;font-size:15px"></label>'
+        + '<div class="small" id="pwMsg" style="color:#C4475C;margin-top:8px;min-height:16px"></div>'
+        + '<button class="btn-primary" style="margin-top:8px;width:100%" data-adm="pwsave">바꾸기</button>'
+        + '</div>';
+    }
+    return h + '</div>';
+  };
+
+  /* ---------------- 보안 경고 ---------------- */
+  window.xSecBanner = function(){
+    if(!window.can || !can('staff')) return '';
+    var s = S._sec;
+    if(!s || !s.alert) return '';
+    return '<div class="card" style="border:1.5px solid #E8A9B6;background:#FFF5F7">'
+      + '<div class="sec-title" style="color:#B03A50">보안 경고</div>'
+      + '<div class="small" style="line-height:1.7;color:#7A3B48">'
+      + esc2(s.alert.at) + ' 기준 한 시간에 <b>' + esc2(s.alert.n) + '건</b>의 의심스러운 시도가 있었습니다.<br>'
+      + '종류: ' + esc2(s.alert.kind) + ' · 경로: ' + esc2(s.alert.task) + '</div>'
+      + '<button class="btn-line" style="margin-top:10px" data-adm="secopen">기록 보기</button></div>';
+  };
+
+  /* ---------------- 직원 관리(관리자) ---------------- */
+  window.xAdminCard = function(){
+    if(!window.can || !can('staff')) return '';
+    var d = S._adm;
+    var h = '<div class="card"><div class="sec-title">직원 관리</div>';
+    if(!d){
+      if(window.admLoad) admLoad(false);
+      return h + '<div class="small muted">불러오는 중…</div></div>';
+    }
+    /* 가입 승인 대기 */
+    var pend = d.pending || [];
+    h += '<div style="font-size:13px;font-weight:900;color:#2B211D;margin:2px 0 8px">가입 승인 대기 ' + pend.length + '명</div>';
+    if(!pend.length) h += '<div class="small muted" style="padding:2px 0 6px">대기 중인 신청이 없습니다.</div>';
+    pend.forEach(function(u){
+      h += '<div class="loss-row" style="align-items:flex-start;padding:10px 0;border-bottom:1px solid #F3EDEA">'
+        + '<div style="flex:1;min-width:0">'
+        + '<b style="font-size:14px">' + esc2(u.name) + '</b> <span class="small muted">' + esc2(u.id) + '</span>'
+        + '<div class="small muted">' + esc2(u.mask || '휴대폰 미기재') + ' · ' + esc2(String(u.gb || '').slice(0,10)) + '</div>'
+        + '</div>'
+        + '<div style="display:flex;gap:6px;flex-shrink:0">'
+        + '<button class="btn-line" style="height:34px;padding:0 10px;font-size:12.5px" data-adm="approve" data-id="' + esc2(u.id) + '">승인</button>'
+        + '<button class="btn-line" style="height:34px;padding:0 10px;font-size:12.5px;color:#B03A50" data-adm="reject" data-id="' + esc2(u.id) + '">거절</button>'
+        + '</div></div>';
+    });
+
+    /* 직원 목록 */
+    var us = d.users || [];
+    h += '<div style="font-size:13px;font-weight:900;color:#2B211D;margin:16px 0 8px">직원 ' + us.length + '명</div>';
+    if(!us.length) h += '<div class="small muted">아직 승인된 직원이 없습니다.</div>';
+    us.forEach(function(u){
+      h += '<div style="padding:12px 0;border-bottom:1px solid #F3EDEA">'
+        + '<div style="display:flex;align-items:center;gap:8px">'
+        + '<div style="flex:1;min-width:0"><b style="font-size:14px">' + esc2(u.name) + '</b>'
+        + ' <span class="small muted">' + esc2(u.id) + '</span>'
+        + (u.status !== 'active' ? ' <span class="x-bg" style="background:#F6E4E8;color:#B03A50">' + statusTxt(u.status) + '</span>' : '')
+        + '<div class="small muted">' + esc2(u.mask || '') + ' · 최근 로그인 ' + esc2(String(u.last || '').slice(0,16) || '없음') + '</div>'
+        + '</div>'
+        + '<button class="btn-line" style="height:32px;padding:0 9px;font-size:12px" data-adm="reset" data-id="' + esc2(u.id) + '">비밀번호 초기화</button>'
+        + '</div>'
+        + '<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px">';
+      (d.permKeys || []).forEach(function(k){
+        if(k === 'staff') return;
+        var onp = !!(u.perms && u.perms[k]);
+        h += '<button class="chip' + (onp ? ' on' : '') + '" style="font-size:11.5px;height:28px;padding:0 9px"'
+          + ' data-adm="perm" data-id="' + esc2(u.id) + '" data-k="' + esc2(k) + '" data-v="' + (onp ? '0' : '1') + '">'
+          + esc2((d.permName || {})[k] || k) + '</button>';
+      });
+      h += '</div>'
+        + '<div style="display:flex;gap:6px;margin-top:8px">'
+        + '<button class="btn-line" style="height:30px;padding:0 9px;font-size:11.5px" data-adm="status" data-id="' + esc2(u.id) + '" data-v="' + (u.status === 'active' ? 'blocked' : 'active') + '">'
+        + (u.status === 'active' ? '사용 중지' : '사용 재개') + '</button>'
+        + '<button class="btn-line" style="height:30px;padding:0 9px;font-size:11.5px;color:#B03A50" data-adm="del" data-id="' + esc2(u.id) + '">삭제</button>'
+        + '</div></div>';
+    });
+
+    /* 임시 비밀번호 표시 */
+    if(window.__tempPass){
+      var tp = window.__tempPass;
+      h += '<div style="margin-top:14px;padding:12px 13px;border-radius:13px;background:#FFF3F5;border:1px dashed #E8A9B6">'
+        + '<div class="small" style="color:#7A3B48;line-height:1.6"><b>' + esc2(tp.name) + '(' + esc2(tp.id) + ')</b> 임시 비밀번호입니다.<br>'
+        + '이 화면을 닫으면 다시 볼 수 없습니다. 본인에게 직접 전해 주세요.</div>'
+        + '<div style="display:flex;align-items:center;gap:10px;margin-top:8px">'
+        + '<code style="flex:1;font-family:ui-monospace,Menlo,monospace;font-size:19px;letter-spacing:2px;font-weight:900;color:#B03A50">' + esc2(tp.pw) + '</code>'
+        + '<button class="btn-line" style="height:34px;padding:0 12px;font-size:12.5px" data-adm="copy" data-pw="' + esc2(tp.pw) + '">복사</button>'
+        + '</div>'
+        + '<div class="small muted" style="margin-top:6px">그 직원이 이 번호로 로그인하면 바로 본인 비밀번호로 바꾸는 화면이 뜹니다.</div>'
+        + '</div>';
+    }
+
+    /* 보안 기록 */
+    var sec = S._sec;
+    h += '<div style="display:flex;gap:8px;margin-top:16px">'
+      + '<button class="btn-line" style="flex:1;height:38px;font-size:13px" data-adm="reload">새로고침</button>'
+      + '<button class="btn-line" style="flex:1;height:38px;font-size:13px" data-adm="secopen">보안 기록</button>'
+      + '</div>';
+    if(window.__secOpen){
+      var evs = (sec && sec.events) || [];
+      h += '<div style="margin-top:12px"><div style="font-size:13px;font-weight:900;margin-bottom:6px">최근 보안 기록 ' + evs.length + '건</div>';
+      if(!evs.length) h += '<div class="small muted">기록이 없습니다.</div>';
+      evs.slice(0, 20).forEach(function(e){
+        h += '<div class="loss-row" style="padding:7px 0;border-bottom:1px solid #F6F1EE;align-items:flex-start">'
+          + '<span class="small muted" style="width:118px;flex:0 0 118px">' + esc2(String(e.at || '').slice(5,16)) + '</span>'
+          + '<span style="flex:1;min-width:0"><b style="font-size:12.5px">' + esc2(e.kind) + '</b>'
+          + '<span class="small muted"> ' + esc2(e.id || '') + ' · ' + esc2(e.task || '') + '</span>'
+          + '<div class="small muted" style="line-height:1.5">' + esc2(e.note || '') + '</div></span></div>';
+      });
+      h += '</div>';
+    }
+    /* 접속 기록 */
+    if(window.__logOpen && sec && sec.logins){
+      h += '<div style="margin-top:12px"><div style="font-size:13px;font-weight:900;margin-bottom:6px">접속 기록</div>';
+      sec.logins.slice(0, 20).forEach(function(e){
+        h += '<div class="loss-row" style="padding:6px 0;border-bottom:1px solid #F6F1EE">'
+          + '<span class="small muted" style="width:118px;flex:0 0 118px">' + esc2(String(e.at || '').slice(5,16)) + '</span>'
+          + '<span style="flex:1">' + esc2(e.name || e.id || '') + ' <span class="small muted">' + esc2(e.result || '') + '</span></span></div>';
+      });
+      h += '</div>';
+    }
+    return h + '</div>';
+  };
+
+  /* ---------------- 서버 호출 ---------------- */
+  function rpc(fn){
+    var args = Array.prototype.slice.call(arguments, 1);
+    /* v4.13.0 — adminXxx(tok, ...) 는 토큰이 첫 인자다. call 은 토큰을 끝에 붙이므로
+       여기서 한 번 더 앞에 넣는다(서버는 뒤에 붙은 것을 무시한다). */
+    if(String(fn).indexOf('admin') === 0) args.unshift((window.__okgilAuth || {}).tok || '');
+    return window.call.apply(null, [fn].concat(args));
+  }
+  function after(){ try{ render(); }catch(e){ try{ renderSoon(); }catch(e2){} } }
+
+  window.admLoad = function(force){
+    if(!window.can || !can('staff')) return;
+    if(S._adm && !force) return;
+    if(S._admLoading) return;
+    S._admLoading = true;
+    rpc('adminUsers').then(function(r){
+      S._admLoading = false;
+      if(r && r.ok){ S._adm = r; after(); }
+    }).catch(function(){ S._admLoading = false; });
+  };
+  window.secLoad = function(force){
+    if(!window.can || !can('staff')) return;
+    if(S._sec && !force) return;
+    if(S._secLoading) return;
+    S._secLoading = true;
+    rpc('adminSecurity').then(function(r){
+      S._secLoading = false;
+      if(r && r.ok){ S._sec = r; after(); }
+    }).catch(function(){ S._secLoading = false; });
+  };
+
+  function act(name, id, extra, el){
+    if(name === 'approve'){
+      if(!confirm('이 직원의 가입을 승인할까요?\n승인하면 발주·재고·현황·자료를 쓸 수 있습니다(매출·메뉴 가격 제외).')) return;
+      rpc('adminApprove', id).then(function(r){
+        if(!r || !r.ok){ toast((r && r.error) || '승인하지 못했습니다.', 'err'); return; }
+        toast('승인했습니다.'); S._adm = null; admLoad(true);
+      }).catch(function(e){ toast(errMsg(e), 'err'); });
+      return;
+    }
+    if(name === 'reject'){
+      if(!confirm('이 가입 신청을 거절하고 지울까요?')) return;
+      rpc('adminReject', id).then(function(r){
+        if(!r || !r.ok){ toast((r && r.error) || '거절하지 못했습니다.', 'err'); return; }
+        toast('거절했습니다.'); S._adm = null; admLoad(true);
+      }).catch(function(e){ toast(errMsg(e), 'err'); });
+      return;
+    }
+    if(name === 'perm'){
+      var u = null;
+      ((S._adm && S._adm.users) || []).forEach(function(x){ if(x.id === id) u = x; });
+      if(!u) return;
+      var p = {};
+      for(var k in u.perms) if(u.perms.hasOwnProperty(k)) p[k] = u.perms[k];
+      p[extra.k] = extra.v === '1';
+      rpc('adminSetPerms', id, p).then(function(r){
+        if(!r || !r.ok){ toast((r && r.error) || '권한을 바꾸지 못했습니다.', 'err'); return; }
+        u.perms = r.perms; S._adm = null; admLoad(true);
+      }).catch(function(e){ toast(errMsg(e), 'err'); });
+      return;
+    }
+    if(name === 'reset'){
+      if(!confirm('이 직원의 비밀번호를 새 임시 비밀번호로 바꿀까요?\n(원래 비밀번호는 관리자도 볼 수 없습니다.)')) return;
+      rpc('adminResetPass', id).then(function(r){
+        if(!r || !r.ok){ toast((r && r.error) || '초기화하지 못했습니다.', 'err'); return; }
+        window.__tempPass = { id: r.id, name: r.name, pw: r.tempPass };
+        S._adm = null; admLoad(true);
+      }).catch(function(e){ toast(errMsg(e), 'err'); });
+      return;
+    }
+    if(name === 'status'){
+      var to = extra.v;
+      if(!confirm(to === 'blocked' ? '이 직원의 사용을 중지할까요? 지금 로그인한 기기도 바로 끊깁니다.' : '사용을 다시 열까요?')) return;
+      rpc('adminSetStatus', id, to).then(function(r){
+        if(!r || !r.ok){ toast((r && r.error) || '바꾸지 못했습니다.', 'err'); return; }
+        toast(to === 'blocked' ? '사용을 중지했습니다.' : '사용을 다시 열었습니다.');
+        S._adm = null; admLoad(true);
+      }).catch(function(e){ toast(errMsg(e), 'err'); });
+      return;
+    }
+    if(name === 'del'){
+      if(!confirm('이 계정을 완전히 지울까요? 되돌릴 수 없습니다.')) return;
+      rpc('adminDelete', id).then(function(r){
+        if(!r || !r.ok){ toast((r && r.error) || '지우지 못했습니다.', 'err'); return; }
+        toast('지웠습니다.'); S._adm = null; admLoad(true);
+      }).catch(function(e){ toast(errMsg(e), 'err'); });
+      return;
+    }
+    if(name === 'reload'){ S._adm = null; admLoad(true); secLoad(true); return; }
+    if(name === 'secopen'){ window.__secOpen = !window.__secOpen; secLoad(!S._sec); after(); return; }
+    if(name === 'copy'){
+      var pw = el ? el.getAttribute('data-pw') : '';
+      try{
+        if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(pw);
+        else{
+          var t = document.createElement('textarea');
+          t.value = pw; document.body.appendChild(t); t.select();
+          document.execCommand('copy'); document.body.removeChild(t);
+        }
+        toast('복사했습니다.');
+      }catch(e){ toast('복사하지 못했습니다. 손으로 적어 주세요.', 'err'); }
+      return;
+    }
+    if(name === 'pinsave'){
+      var elp = document.getElementById('pinNew');
+      var v = elp ? elp.value : '';
+      if(typeof lockSetPin !== 'function'){ toast('앱을 새로 고친 뒤 다시 시도해 주세요.', 'err'); return; }
+      lockSetPin(v).then(function(good){
+        if(!good){ toast('4~6자리 숫자로 정해 주세요.', 'err'); return; }
+        window.__pinSet = false;
+        toast('매출 암호를 바꿨습니다. 다음에 열 때 새 암호를 씁니다.');
+        after();
+      });
+      return;
+    }
+    if(name === 'pwform'){ window.__pwFormOpen = !window.__pwFormOpen; after(); return; }
+    if(name === 'pwsave'){
+      var oldPw = (document.getElementById('pwOld') || {}).value || '';
+      var newPw = (document.getElementById('pwNew') || {}).value || '';
+      var mm = document.getElementById('pwMsg');
+      if(newPw.length < 8){ if(mm) mm.textContent = '새 비밀번호는 8자 이상으로 정해 주세요.'; return; }
+      rpc('authChangePass', A().tok, oldPw, newPw).then(function(r){
+        if(!r || !r.ok){ if(mm) mm.textContent = (r && r.error) || '바꾸지 못했습니다.'; return; }
+        if(r.token){ A().tok = r.token; try{ (A().remember ? localStorage : sessionStorage).setItem('okgil.auth.v2', r.token); }catch(e){} }
+        window.__pwFormOpen = false;
+        toast('비밀번호를 바꿨습니다.');
+        after();
+      }).catch(function(e){ if(mm) mm.textContent = errMsg(e); });
+      return;
+    }
+    if(name === 'logout'){
+      if(!confirm('로그아웃할까요? 이 기기에서는 다시 비밀번호를 넣어야 합니다.')) return;
+      rpc('authLogout', A().tok).catch(function(){}).then(function(){
+        try{ window.__okgilGate.lock(); }catch(e){ location.reload(); }
+      });
+      return;
+    }
+  }
+
+  document.addEventListener('click', function(ev){
+    var el = ev.target;
+    while(el && el !== document.body && !(el.getAttribute && el.getAttribute('data-adm'))) el = el.parentNode;
+    if(!el || el === document.body || !el.getAttribute) return;
+    var name = el.getAttribute('data-adm');
+    if(!name) return;
+    ev.preventDefault();
+    act(name, el.getAttribute('data-id') || '',
+        { k: el.getAttribute('data-k') || '', v: el.getAttribute('data-v') || '' }, el);
+  });
+
+  /* 홈을 그릴 때 관리자면 관리 자료를 뒤에서 받아 둔다(화면은 바로 뜬다). */
+  var _oldRenderHome = null;
+  window.addEventListener('load', function(){
+    try{
+      if(window.can && can('staff')){ secLoad(false); admLoad(false); }
+    }catch(e){}
+  });
+})();
+</script>
+
 </body>
 </html>
