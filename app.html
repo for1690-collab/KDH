@@ -6739,7 +6739,7 @@ function renderLive(){
   var html = liveStripHtml();
   /* v4.12.16 — 매출 잠금 상태 줄(잠겨 있으면 안내+열기, 열려 있으면 남은 시간+잠그기) */
   if(lockOn()){
-    html += '<div class="lv-lockbar off"><span>' + ic('lock')
+    if(!isAdmin()) html += '<div class="lv-lockbar off"><span>' + ic('lock')
       + '매출 화면은 잠겨 있습니다 — 직원 화면에 금액이 보이지 않습니다</span>'
       + '<button class="lv-locknow" data-act="xLockOpen">암호 입력</button></div>';
   } else {
@@ -11225,7 +11225,12 @@ function lockLoad(){
 function lockSave(o){
   try{ hostSet(LOCK_LS, JSON.stringify({ u: o.u || 0, f: o.f || 0, b: o.b || 0 })); }catch(e){}
 }
-function lockOn(){ return lockLoad().u <= Date.now(); }
+function lockOn(){
+  /* v4.13.0 — 관리자(서버가 role='admin' 이라고 확인해 준 세션)는 잠금 없이 바로 본다.
+     직원·비로그인은 그대로 잠긴다(서버도 매출을 보내지 않는다). */
+  try{ if(typeof isAdmin === 'function' && isAdmin()) return false; }catch(e){}
+  return lockLoad().u <= Date.now();
+}
 function lockLeftMs(){ return Math.max(0, lockLoad().u - Date.now()); }
 function lockBlockLeft(){ return Math.max(0, lockLoad().b - Date.now()); }
 var lockSig = lockOn();
