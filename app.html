@@ -2892,15 +2892,16 @@ body.gated #gate{display:block}
 
   function renderSetup(){
     body('<div class="gate-h"><b>관리자 암호 만들기</b><span>처음 한 번만 하는 설정입니다(동환 님)</span></div>'
-      + (SETUP_CODE ? '<div class="gate-note" style="margin-top:8px;background:#FFF3F5;border:1px dashed #E8A9B6">설정 링크로 열렸습니다. 코드가 이미 채워져 있습니다 <b>' + esc(SETUP_CODE) + '</b><br>아래 아이디·이름·새 암호만 정해 주세요.</div>' : '')
-      + '<label class="gate-f"><span>설정 코드</span><input id="sCode" type="text" class="gate-code" autocapitalize="characters" autocorrect="off" spellcheck="false" placeholder="XXXXX-XXXXX" value="' + esc(SETUP_CODE) + '"></label>'
+      + (SETUP_CODE
+          ? '<div class="gate-note" style="margin-top:6px;background:#FFF3F5;border:1px dashed #E8A9B6;padding:7px 10px">설정 코드 <b>' + esc(SETUP_CODE) + '</b> · 아래 네 칸만 정해 주세요</div>'
+          : '<label class="gate-f"><span>설정 코드</span><input id="sCode" type="text" class="gate-code" autocapitalize="characters" autocorrect="off" spellcheck="false" placeholder="XXXXX-XXXXX"></label>')
       + '<label class="gate-f"><span>아이디</span><input id="sId" type="text" value="admin" autocapitalize="off" autocorrect="off" spellcheck="false"></label>'
       + '<label class="gate-f"><span>이름</span><input id="sName" type="text" value="동환" placeholder="동환"></label>'
       + '<label class="gate-f"><span>비밀번호 (8자 이상)</span><input id="sPw" type="password" autocomplete="new-password"></label>'
       + '<label class="gate-f"><span>비밀번호 확인</span><input id="sPw2" type="password" autocomplete="new-password"></label>'
       + '<div class="gate-msg" id="gMsg"></div>'
       + '<button class="gate-btn" id="gLogin" type="button">관리자로 시작하기</button>'
-      + '<div class="gate-note">설정 코드는 24시간만 쓰는 일회성 값입니다. 시간이 지나면 만료되어 새 링크가 필요합니다. '
+      + '<div class="gate-note" style="margin-top:6px">이 링크는 24시간만 쓸 수 있습니다. 지나면 새 링크가 필요합니다. '
       + '이 암호를 아는 사람만 관리자로 들어옵니다.</div>');
     if(SETUP_CODE){ var _i = $('sId'); if(_i){ try{ _i.focus(); }catch(e){} } }
   }
@@ -2984,7 +2985,7 @@ body.gated #gate{display:block}
   }
 
   function doSetup(){
-    var code = ($('sCode') || {}).value || '';
+    var code = (($('sCode') && $('sCode').value) || SETUP_CODE || '');
     var id = ($('sId') || {}).value || '';
     var name = ($('sName') || {}).value || '';
     var pw = ($('sPw') || {}).value || '';
