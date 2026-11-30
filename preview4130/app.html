@@ -3269,6 +3269,7 @@ function loadCatalog(){
   if(_catalogReady || _catalogLoading) return Promise.resolve(_catalogReady);
   if(!can('menu')) return Promise.resolve(false);
   _catalogLoading = true;
+  window.__catTry = (window.__catTry || 0) + 1;
   var p;
   if(typeof google !== 'undefined' && google.script && google.script.run) p = call('getCatalog');
   else if(window.__okgilJsonp) p = window.__okgilJsonp('catalogjs').then(function(r){ return (r && r.ok) ? r.v : r; });
@@ -3276,9 +3277,10 @@ function loadCatalog(){
   return p.then(function(r){
     _catalogLoading = false;
     var good = buildCatalog_(r);
-    if(good){ try{ if(S.tab === 'resources') renderSoon(); }catch(e){} }
+    window.__catOk = good;
+    if(good){ try{ renderSoon(); }catch(e){} }
     return good;
-  }).catch(function(){ _catalogLoading = false; return false; });
+  }).catch(function(e){ _catalogLoading = false; window.__catErr = String(e); return false; });
 }
 /** 로그인 직후 — 데이터를 처음 받아 온다. */
 function __okgilStart(){
@@ -3288,7 +3290,7 @@ function __okgilStart(){
   if(!S.ready){
     try{ if(bootFromSnap()) renderSoon(); }catch(e){}
   }
-  try{ loadCatalog(); }catch(e){}
+  setTimeout(function(){ try{ loadCatalog(); }catch(e){} }, 0);
   loadBootstrap(false);
   try{ loadLive(true); }catch(e){}
   setTimeout(function(){ try{ ensureDocs(); }catch(e){} }, 2500);
