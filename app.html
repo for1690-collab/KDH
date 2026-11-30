@@ -2830,7 +2830,7 @@ body[data-b-tab="home"] .b-hero{
       </div>
     </div>
 
-    <div class="gate-foot"><span id="gateVer">v4.13.9</span> · 옥길점 전용 · 승인된 직원만 사용할 수 있습니다</div>
+    <div class="gate-foot"><span id="gateVer">v4.13.10</span> · 옥길점 전용 · 승인된 직원만 사용할 수 있습니다</div>
   </div>
 </div>
 
@@ -3462,6 +3462,7 @@ function loadCatalog(){
   else p = call('getCatalog');
   return p.then(function(r){
     _catalogLoading = false;
+    if(xAuthFail(r)) return false;
     var good = buildCatalog_(r);
     window.__catOk = good;
     if(good){ try{ renderSoon(); }catch(e){} }
@@ -3669,7 +3670,7 @@ function buildPrice_(){
   for (var _pi = 0; _pi < PRICE_RAW.length; _pi++) { PRICE[PRICE_RAW[_pi][0]] = PRICE_RAW[_pi][1]; }
 }
 buildPrice_();
-var APP_VER = 'v4.13.9 묻기(데이터 도우미) — 재고·매출·발주·레시피·공지를 장부 값으로만 답한다 · 앞선 v4.13.8 발주 인기 순위 2026-12-01';var S = {
+var APP_VER = 'v4.13.10 만료 토큰 처리 — 거부되면 곧바로 로그인 화면·폴링 중지(2→5→10분 백오프), 관리자 자료는 토큰 확인 뒤 · 앞선 v4.13.9 묻기(데이터 도우미) 2026-12-01';var S = {
   tab:'stock',
   xApplyNeeds: [],   /* v4.12.27 — 재고 이름이 맞지 않아 수량을 넣지 못한 품목(서버 needs) */
   notices:[],
@@ -4412,7 +4413,7 @@ function call(fn){
   /* v4.12.42 — 앱스크립트가 직접 서빙하는 중이면(롤백 경로 /exec) 예전 그대로,
      정적 호스팅에서 열렸으면 다리 iframe RPC 로 보낸다. 부르는 쪽은 달라지는 것이 없다. */
   if(typeof google === 'undefined' || !google.script || !google.script.run){
-    if(window.__okgilRpc) return window.__okgilRpc.call(fn, args);
+    if(window.__okgilRpc) return window.__okgilRpc.call(fn, args).then(xAuthPass);
     return Promise.reject(new Error('저장 통로를 열지 못했습니다. 앱을 닫았다 다시 열어 주세요.'));
   }
   return new Promise(function(resolve, reject){
@@ -4425,7 +4426,35 @@ function call(fn){
       .withSuccessHandler(function(r){ if(done) return; done = true; clearTimeout(timer); resolve(r); })
       .withFailureHandler(function(e){ if(done) return; done = true; clearTimeout(timer); reject(e || new Error('서버 오류')); });
     runner[fn].apply(runner, args);
-  });
+  }).then(xAuthPass);
+}
+/* v4.13.10 — 응답을 그대로 돌려주되, 토큰 거부면 게이트를 잠근다. */
+function xAuthPass(res){
+  try{ xAuthFail(res); }catch(e){}
+  return res;
+}
+/* ===== v4.13.10 — 토큰이 죽었을 때의 공통 처리 ==============================
+ * 서버가 {ok:false, auth:'login'|'change'|'perm'} 로 답하면 세션이 더는 쓸 수 없다는 뜻이다.
+ * 예전에는 부트 응답(loadBootstrap)만 이걸 해석해서, 매출·발주·관리자 호출이 거부당해도
+ * 화면은 그대로 살아 있고 2분 폴링이 영원히 실패를 반복했다(서버 실행·보안기록 낭비).
+ * 지금은 어느 호출이든 이 응답을 만나면 게이트를 잠그고 폴링을 멈춘다.
+ * ==================================================================== */
+var LIVE_POLL_BACKOFF = [120000, 300000, 600000];   /* 2분 → 5분 → 10분 */
+var liveFailN = 0;                                  /* 연속 실패 횟수(성공하면 0) */
+function xAuthFail(res){
+  if(!res || res.ok !== false || !res.auth) return false;
+  var a = String(res.auth);
+  /* v4.13.10 — 'perm'(권한 없음)은 세션 문제가 아니다. 그 화면만 못 여는 것이므로
+     여기서 잠그면 권한 없는 직원이 앱에서 튕긴다(회귀). 세션이 죽은 경우만 잠근다. */
+  if(a !== 'login' && a !== 'change') return false;
+  liveFailN = 3;                     /* 폴링이 다시 돌지 않게 */
+  try{ liveStep = 3; }catch(e0b){}
+  try{ livePollStop(); }catch(e0){}
+  try{
+    if(a === 'change' && window.__okgilGate) window.__okgilGate.needChange();
+    else if(window.__okgilGate) window.__okgilGate.lock('다시 로그인해 주세요.');
+  }catch(e1){}
+  return true;
 }
 function errMsg(e){
   var m = (e && (e.message || e.details)) || String(e || '알 수 없는 오류');
@@ -4650,6 +4679,8 @@ function loadBootstrap(quiet){
     try { liveAfterBoot(); } catch(e){}
     /* v4.13.0 — 값이 그려졌으니 잠금 화면을 걷는다. */
     try{ if(document.body.classList.contains('gated') && window.__okgilGate) window.__okgilGate.done(res && res.me ? res.me : null); }catch(eG){}
+    /* v4.13.10 — 토큰이 확인된 뒤에만 관리자 자료를 미리 받는다. */
+    try{ if(window.xPrefetchAdmin) window.xPrefetchAdmin(); }catch(eAd){}
   }).catch(function(e){
     S.loadErr = errMsg(e);
     /* v4.13.0 — 로그인 전 실패면 잠금 화면을 그대로 둔다. */
@@ -6381,7 +6412,7 @@ function livePollStart(){
   }, LIVE_POLL_MS);
 }
 function livePollStop(){
-  if(liveTimer){ clearInterval(liveTimer); liveTimer = null; }
+  if(liveTimer){ clearTimeout(liveTimer); clearInterval(liveTimer); liveTimer = null; }
 }
 document.addEventListener('visibilitychange', function(){
   if(!document.hidden && S.tab === 'live') loadLive(true);
@@ -7406,6 +7437,7 @@ function loadOrderFlow(silent){
   S.flowLoading = true;
   return call('getOrderFlow').then(function(res){
     S.flowLoading = false;
+    if(xAuthFail(res)){ S.flowErr = ''; return false; }
     if(!res || res.ok === false) throw new Error((res && res.error) || '발주 자료를 받지 못했습니다');
     S.flow = res; S.flowAt = Date.now();
     S.flowErr = '';
@@ -10779,6 +10811,7 @@ function loadOrderFlow(silent){
   S.flowLoading = true;
   return call('getOrderFlow').then(function(res){
     S.flowLoading = false;
+    if(xAuthFail(res)){ S.flowErr = ''; return false; }
     if(!res || res.ok === false) throw new Error((res && res.error) || '발주 자료를 받지 못했습니다');
     S.flow = res; S.flowAt = Date.now();
     S.flowErr = '';
@@ -10794,12 +10827,31 @@ function loadOrderFlow(silent){
     return false;
   });
 }
+/* v4.13.10 — 폴링이 실패하면 간격을 2분 → 5분 → 10분으로 늘리고, 3회 연속 실패면 멈춘다.
+ * 성공하면 2분으로 되돌아온다. 화면이 가려져 있으면 세지 않고 2분 간격만 유지한다.
+ * 단계(liveStep)는 '폴링 시도'의 연속 실패만 센다 — 부트 직후 한 번 부르는 loadLive 는 세지 않는다. */
+var liveStep = 0;
 function livePollStart(){
   livePollStop();
-  liveTimer = setInterval(function(){
-    if(document.hidden) return;
-    if(S.tab === 'home' || S.xSheet === 'today') loadLive(true);
-  }, LIVE_POLL_MS);
+  liveStep = 0;
+  livePollArm(LIVE_POLL_BACKOFF[0]);
+}
+function livePollArm(ms){
+  livePollStop();
+  liveTimer = setTimeout(function(){
+    liveTimer = null;
+    if(liveStep >= 3) return;                        /* 3회 연속 실패 — 다시 걸지 않는다 */
+    if(document.hidden || !(S.tab === 'home' || S.xSheet === 'today')){ livePollArm(LIVE_POLL_BACKOFF[0]); return; }
+    var p = null;
+    try{ p = loadLive(true); }catch(e){}
+    if(p && p.then) p.then(function(ok){
+      if(ok){ liveStep = 0; livePollArm(LIVE_POLL_BACKOFF[0]); return; }
+      liveStep = Math.min(liveStep + 1, 3);
+      if(liveStep >= 3) return;                      /* 3회째 실패 — 멈춘다 */
+      livePollArm(LIVE_POLL_BACKOFF[liveStep]);
+    });
+    else livePollArm(LIVE_POLL_BACKOFF[0]);
+  }, ms);
 }
 function loadLive(silent){
   if(S.liveLoading) return;
@@ -11911,7 +11963,7 @@ function render(){
 /* 홈은 S.live를 그리므로, 매출이 늦게 도착하면 홈도 다시 그려야 한다
  * (v4.11.2는 'live' 탭에서만 다시 그렸다 — 홈 첫 화면이 '불러오는 중'으로 남던 원인). */
 function loadLive(silent){
-  if(S.liveLoading) return;
+  if(S.liveLoading) return Promise.resolve(false);
   S.liveLoading = true;
   S.liveErr = null;
   /* v4.12.33 — 스크립트 맨 앞에서 보낸 매출 요청이 있으면 그 응답을 쓴다(두 번 보내지 않는다). */
@@ -11924,8 +11976,10 @@ function loadLive(silent){
     }catch(e0){}
     return call('getLive');
   })();
-  lp.then(function(res){
+  return lp.then(function(res){
+    if(xAuthFail(res)){ S.liveLoading = false; S.liveErr = ''; return false; }
     if(!res || res.ok === false) throw new Error((res && (res.error || res.reason)) || '자료를 받지 못했습니다');
+    liveFailN = 0;
     var prev = {};
     var had = !!(S.live && S.live.orders && S.live.orders.length);
     if(had){ (S.live.orders || []).forEach(function(o){ prev[o.id] = 1; }); }
@@ -11950,11 +12004,14 @@ function loadLive(silent){
     } else if(S.tab === 'live'){
       if(before && before === S.liveSig) liveTouchStrip(); else renderSoon();
     } else syncChrome();
+    return true;
   }).catch(function(e){
     S.liveLoading = false;
     S.liveErr = errMsg(e);
+    liveFailN = Math.min(liveFailN + 1, 3);      /* v4.13.10 — 폴링 백오프용 */
     if(S.tab === 'live' || S.tab === 'home') renderSoon(); else syncChrome();
     if(!silent) toast('매장현황 갱신 실패 — ' + S.liveErr, 'err');
+    return false;
   });
 }
 /* v4.12.32 — 데이터 도착 전 첫 화면. 홈이면 홈 모양(매출·할 일 자리)을 그대로 잡는다. */
@@ -13283,6 +13340,7 @@ function docTitleClean(n){
     S._admLoading = true;
     rpc('adminUsers').then(function(r){
       S._admLoading = false;
+      if(xAuthFail(r)) return;
       if(r && r.ok){ S._adm = r; after(); }
     }).catch(function(){ S._admLoading = false; });
   };
@@ -13293,6 +13351,7 @@ function docTitleClean(n){
     S._secLoading = true;
     rpc('adminSecurity').then(function(r){
       S._secLoading = false;
+      if(xAuthFail(r)) return;
       if(r && r.ok){ S._sec = r; after(); }
     }).catch(function(){ S._secLoading = false; });
   };
@@ -13416,13 +13475,13 @@ function docTitleClean(n){
         { k: el.getAttribute('data-k') || '', v: el.getAttribute('data-v') || '' }, el);
   });
 
-  /* 홈을 그릴 때 관리자면 관리 자료를 뒤에서 받아 둔다(화면은 바로 뜬다). */
-  var _oldRenderHome = null;
-  window.addEventListener('load', function(){
-    try{
-      if(window.can && can('staff')){ secLoad(false); admLoad(false); }
-    }catch(e){}
-  });
+  /* v4.13.10 — 관리자 자료 선행 호출은 부트(토큰 확인) 성공 뒤로 옮겼다.
+     예전에는 window.load 때 바로 쐈는데, 저장된 스냅숏으로 화면을 먼저 그리기 때문에
+     토큰이 무효여도 adminUsers·adminSecurity 2회가 그대로 나갔다(거부 + 보안기록).
+     지금은 loadBootstrap 성공 지점에서 한 번 부른다(아래 xPrefetchAdmin). */
+  window.xPrefetchAdmin = function(){
+    try{ if(window.can && can('staff')){ secLoad(false); admLoad(false); } }catch(e){}
+  };
 })();
 </script>
 
