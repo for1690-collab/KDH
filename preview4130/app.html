@@ -3072,24 +3072,17 @@ body.gated #gate{display:block}
   /* 첫 진입: 토큰이 있으면 바로 열어 보고(부트 요청이 판정), 없으면 로그인/설정 화면. */
   function boot(){
     if(A.tok){ G.loading(); return; }
-    if(!window.__okgilAuthState){
-      // 앱 본체가 아직 안 떴을 때를 대비해 여기서 직접 물어본다(작은 JSONP).
-      var cb = '__ga' + Math.floor(Math.random() * 1e8);
-      window[cb] = function(v){
-        try{ delete window[cb]; }catch(e){}
-        if(v && v.setupOpen) G.setup(); else G.login();
-      };
-      var s = document.createElement('script');
-      s.async = true;
-      s.src = (window.__okgilExec || '') + '?task=authstate&cb=' + cb + '&_=' + (+new Date());
-      s.onerror = function(){ G.login(); };
-      (document.head || document.documentElement).appendChild(s);
-      setTimeout(function(){ if(document.body.getAttribute('data-gate-mode') === 'loading') G.login(); }, 6000);
-      document.body.setAttribute('data-gate-mode', 'loading');
-      view('loading');
-      return;
-    }
-    if(window.__okgilAuthState.setupOpen) G.setup(); else G.login();
+    /* 관리자가 아직 없으면 '관리자 암호 만들기', 있으면 로그인 화면. */
+    document.body.setAttribute('data-gate-mode', 'loading');
+    view('loading');
+    setBusy(true);
+    rpc('authState').then(function(v){
+      if(v && v.setupOpen){ G.setup(); return; }
+      G.login();
+    }).catch(function(){ G.login(); });
+    setTimeout(function(){
+      if(document.body.getAttribute('data-gate-mode') === 'loading') G.login();
+    }, 9000);
   }
   if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
