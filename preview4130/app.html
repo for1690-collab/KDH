@@ -4426,6 +4426,8 @@ function loadBootstrap(quiet){
       return;
     }
     if(res && res.me){ __okgilAuth.user = res.me; }
+    /* v4.13.0 — 서버가 알려 준 권한으로 판매메뉴 표를 받는다(첫 로그인 뒤 여기서 처음 받는다). */
+    try{ loadCatalog(); }catch(eC){}
     applyBootstrap(res, false);
     S.bootCached = false;
     snapSave(LS_BOOT_SNAP, { at: Date.now(), ver: APP_VER, res: res });
