@@ -3627,7 +3627,7 @@ function buildPrice_(){
   for (var _pi = 0; _pi < PRICE_RAW.length; _pi++) { PRICE[PRICE_RAW[_pi][0]] = PRICE_RAW[_pi][1]; }
 }
 buildPrice_();
-var APP_VER = 'v4.13.4 로그인 첫 화면 단축 + 매뉴얼 영상 4개 재생용 압축(87.6MB→13.2MB)·포스터 즉시 표시 2026-11-30';var S = {
+var APP_VER = 'v4.13.5 로그인 첫 화면 단축 + 매뉴얼 영상 재생용 압축(87.6MB→13.2MB)·길이 표시 2026-11-30';var S = {
   tab:'stock',
   xApplyNeeds: [],   /* v4.12.27 — 재고 이름이 맞지 않아 수량을 넣지 못한 품목(서버 needs) */
   notices:[],
@@ -4397,7 +4397,7 @@ function errMsg(e){
  * ========================================================================= */
 var DATA_BASE = 'https://for1690-collab.github.io/KDH/data/';
 var RECIPES_FILE = 'recipes.4a637e50.json';
-var DOCS_FILE = 'docs.97f9acc2.json';   /* v4.13.2 — 매뉴얼 영상 4개 재생용 압축본(assets/m) 반영(내용 해시 갱신) */
+var DOCS_FILE = 'docs.0baad3cd.json';   /* v4.13.2 — 매뉴얼 영상 4개 재생용 압축본(assets/m) 반영(내용 해시 갱신) */
 var LS_RECIPE_PACK = 'okgil.recipePack.v1';
 var LS_DOCS_PACK = 'okgil.docsPack.v1';
 var _packWait = {}, _recipeReady = false, _recipeLoading = false, _recipeErr = '', _docsTried = false;
@@ -10415,7 +10415,9 @@ function xDocRow(n){
       /* v4.13.2 — 포스터를 먼저 보여 주고(preload=none) 누르는 즉시 받아 재생한다.
          영상은 재생용 압축본(1~4MB, faststart)이라 탭 직후 바로 시작된다. */
       h += '<div>'
-        + '<div style="font-size:12px;font-weight:700;color:#5a4638;margin-bottom:4px">🎬 ' + esc(vf.name) + '</div>'
+        + '<div style="font-size:12px;font-weight:700;color:#5a4638;margin-bottom:4px">🎬 ' + esc(vf.name)
+        + (vf.dur ? ' <span style="font-weight:600;color:#8a7f76">' + esc(vf.dur) + '</span>' : '')
+        + (vf.poster ? ' <span style="font-weight:600;color:#b0a59b">· 탭하면 바로 재생</span>' : '') + '</div>'
         + '<video data-docid="' + esc(n.id) + '" src="' + esc(vf.url) + '"'
         + (vf.poster ? ' poster="' + esc(vf.poster) + '"' : '')
         + ' controls playsinline preload="none" webkit-playsinline'
