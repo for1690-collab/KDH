@@ -168,14 +168,14 @@
     + '#fit .ask-t i{width:5px;height:5px;border-radius:99px;background:#C49AA5;display:block;animation:askDot 1.1s infinite}'
     + '#fit .ask-t i:nth-child(2){animation-delay:.16s}#fit .ask-t i:nth-child(3){animation-delay:.32s}'
     + '@keyframes askDot{0%,60%,100%{opacity:.35;transform:translateY(0)}30%{opacity:1;transform:translateY(-2px)}}'
-    + '#fit .ask-m .retry{margin-top:7px;height:36px;min-width:44px;padding:0 13px;border:1px solid #E8C9D0;background:#FFF;color:#B23650;border-radius:10px;font-size:12.5px;font-weight:800}'
+    + '#fit .ask-m .retry{margin-top:7px;height:44px;min-width:44px;padding:0 13px;border:1px solid #E8C9D0;background:#FFF;color:#B23650;border-radius:10px;font-size:12.5px;font-weight:800}'
     /* 추천 질문 */
     + '#fit .ask-chips{flex:0 0 auto;display:flex;gap:6px;overflow-x:auto;padding:7px 12px 8px;-webkit-overflow-scrolling:touch;'
     +   'scrollbar-width:none;border-top:1px solid #F4F1F0}'
     + '#fit .ask-chips::-webkit-scrollbar{display:none}'
     + '#fit .ask-chips[hidden]{display:none}'
-    + '#fit .ask-chip{flex:0 0 auto;height:36px;padding:0 12px;border:1px solid #EDE7E4;border-radius:99px;background:#FFFFFF;'
-    +   'color:#4B4746;font-size:12.5px;font-weight:700;white-space:nowrap}'
+    + '#fit .ask-chip{flex:0 0 auto;height:44px;padding:0 14px;border:1px solid #EDE7E4;border-radius:99px;background:#FFFFFF;'
+    +   'color:#4B4746;font-size:13px;font-weight:700;white-space:nowrap}'
     + '#fit .ask-chip:active{background:#FBF6F4}'
     /* 입력 */
     + '#fit .ask-in{flex:0 0 auto;display:flex;align-items:center;gap:8px;padding:8px 12px calc(8px + env(safe-area-inset-bottom));'
