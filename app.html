@@ -2857,7 +2857,13 @@ body.gated #gate{display:block}
     b.textContent = on ? '확인 중…' : '로그인';
   }
   function body(html){ var b = $('gateBody'); if(b) b.innerHTML = html; }
+  /* v4.13.0 — 런처(index.html)의 핑크 시작화면을 걷는다. 앱이 잠금 화면을 그린 것도 '그린 것'이다.
+     (예전에는 앱 첫 화면 신호만 있어, 잠금 상태에서는 핑크 화면이 12초 넘게 남았다.) */
+  function signalPaint(){
+    try{ if(window.top && window.top !== window) window.top.postMessage({ type: 'okgil-paint' }, '*'); }catch(e){}
+  }
   function view(v){
+    signalPaint();
     if(v === 'loading'){
       body('<div class="gate-load"><div class="gate-spin"></div><b style="font-size:14px;color:#2B211D">앱을 여는 중…</b>'
         + '<span style="font-size:12px;color:#9A8A82">확인되면 바로 열립니다</span></div>');
@@ -3053,7 +3059,7 @@ body.gated #gate{display:block}
   });
 
   /* ---- 바깥에 보이는 동작 ---- */
-  G.loading = function(){ document.body.setAttribute('data-gate-mode', 'loading'); view('loading'); };
+  G.loading = function(){ document.body.setAttribute('data-gate-mode', 'loading'); view('loading'); signalPaint(); };
   G.login = function(){ document.body.setAttribute('data-gate-mode', 'login'); view('login'); };
   G.setup = function(){ document.body.setAttribute('data-gate-mode', 'setup'); view('setup'); };
   G.signup = function(){ document.body.setAttribute('data-gate-mode', 'signup'); view('signup'); };
@@ -3072,6 +3078,7 @@ body.gated #gate{display:block}
   };
   /** 열기 — 앱 화면을 보이고 데이터를 받는다. */
   G.done = function(user){
+    signalPaint();
     if(user){ A.user = user; }
     document.body.classList.remove('gated');
     try{ if(window.__okgilEnterApp) window.__okgilEnterApp(user); }catch(e){}
@@ -3125,8 +3132,8 @@ body.gated #gate{display:block}
       if(document.body.getAttribute('data-gate-mode') === 'loading') G.login();
     }, 9000);
   }
-  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
-  else boot();
+  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function(){ boot(); signalPaint(); });
+  else { boot(); signalPaint(); }
 
   /* 뒤로가기 캐시로 앱이 되살아나도 잠금을 다시 확인한다 */
   window.addEventListener('pageshow', function(e){
