@@ -12458,7 +12458,7 @@ function xPopAgg(){
 }
 /* 카드 배지 — 상위 10위까지만 붙인다(그 아래는 화면을 어지럽히지 않게 표시하지 않는다). */
 function xPopBadge(name){
-  var p = xPopAgg();
+  var p = S.xPop || xPopAgg();      /* renderOrder 가 먼저 한 번 계산해 둔다 — 줄마다 다시 세지 않는다 */
   if(!p.ym) return '';
   var rk = p.rank[name] || 0;
   if(!rk || rk > 10) return '';
@@ -12481,6 +12481,7 @@ function xPopBar(){
 function renderOrder(){
   bTabMark();
   xPrefillOrder();
+  xPopAgg();                         /* v4.13.8 — 순위 집계는 한 번(이미 있으면 그대로), 줄마다 다시 세지 않는다 */
   var rows = orderRows();            /* v4.12.49 — 한 번 만든 목록을 합계·그룹·본문이 함께 쓴다 */
   var t = orderTotals(rows);
   var need = 0;
