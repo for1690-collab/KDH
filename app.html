@@ -2820,7 +2820,7 @@ body[data-b-tab="home"] .b-hero{
       </div>
     </div>
 
-    <div class="gate-foot"><span id="gateVer">v4.13.5</span> · 옥길점 전용 · 승인된 직원만 사용할 수 있습니다</div>
+    <div class="gate-foot"><span id="gateVer">v4.13.6</span> · 옥길점 전용 · 승인된 직원만 사용할 수 있습니다</div>
   </div>
 </div>
 
@@ -3627,7 +3627,7 @@ function buildPrice_(){
   for (var _pi = 0; _pi < PRICE_RAW.length; _pi++) { PRICE[PRICE_RAW[_pi][0]] = PRICE_RAW[_pi][1]; }
 }
 buildPrice_();
-var APP_VER = 'v4.13.5 로그인 첫 화면 단축 + 매뉴얼 영상 재생용 압축(87.6MB→13.2MB)·길이 표시 2026-11-30';var S = {
+var APP_VER = 'v4.13.6 로그인 첫 화면 단축 + 매뉴얼 영상 재생용 압축(87.6MB→13.2MB)·길이 표시 2026-11-30';var S = {
   tab:'stock',
   xApplyNeeds: [],   /* v4.12.27 — 재고 이름이 맞지 않아 수량을 넣지 못한 품목(서버 needs) */
   notices:[],
@@ -4559,8 +4559,12 @@ function loadBootstrap(quiet){
   try{
     if(window.__okgilBootFromLogin){
       var _bl = window.__okgilBootFromLogin; window.__okgilBootFromLogin = null;
-      try{ if(__okgilEarly) __okgilEarly.usedBoot = true; }catch(eM){}
-      early = Promise.resolve({ ok: true, v: _bl });
+      /* v4.13.6 — 모양이 맞을 때만 쓴다(비었거나 깨졌으면 예전처럼 다시 받는다). */
+      var _blOk = !!(_bl && _bl.ok === true && _bl.items && _bl.items.length);
+      if(_blOk){
+        try{ if(__okgilEarly) __okgilEarly.usedBoot = true; }catch(eM){}
+        early = Promise.resolve({ ok: true, v: _bl });
+      }
     }
   }catch(eBL){}
   try{
