@@ -2167,7 +2167,7 @@ input.b-biginp{border:0;border-radius:0;height:auto;padding:0;font-size:50px;fon
    사진이 없는 품목은 같은 자리에 분류 아이콘(자리표시)이 들어가 '사진 없음'이 한눈에 보인다. */
 .b-oi .itth{flex:0 0 auto;align-self:center;width:46px;height:46px;border-radius:12px;overflow:hidden;
   background:#FFF;border:1px solid #F0E6E1;padding:0;display:flex;align-items:center;justify-content:center;box-sizing:border-box}
-.b-oi .itth img{width:100%;height:100%;object-fit:contain;display:block}
+.b-oi .itth img{width:100%;height:100%;object-fit:cover;object-position:center;image-rendering:auto;display:block}   /* v4.13.3 — 정사각으로 구운 사진이 칸을 꽉 채운다(여백 없음) */
 .b-oi .itth.none{background:#FBF6F4;border-color:#F3E9E4}
 .b-oi .itth.none .x-i{width:23px;height:23px;color:#CBB2A9;stroke-width:1.7}
 .b-oi .itth:active{opacity:.85}
@@ -3627,7 +3627,7 @@ function buildPrice_(){
   for (var _pi = 0; _pi < PRICE_RAW.length; _pi++) { PRICE[PRICE_RAW[_pi][0]] = PRICE_RAW[_pi][1]; }
 }
 buildPrice_();
-var APP_VER = 'v4.13.6 로그인 첫 화면 단축 + 매뉴얼 영상 재생용 압축(87.6MB→13.2MB)·길이 표시 2026-11-30';var S = {
+var APP_VER = 'v4.13.7 발주 품목 사진 선명도 — 원본에서 정사각 크롭·96/192/640 WebP·srcset(레티나)·확대 640 · 앞선 v4.13.6 2026-12-01';var S = {
   tab:'stock',
   xApplyNeeds: [],   /* v4.12.27 — 재고 이름이 맞지 않아 수량을 넣지 못한 품목(서버 needs) */
   notices:[],
@@ -8843,7 +8843,10 @@ var IC = {
  *   · 사진 출처: 본사 가맹점 발주 카탈로그의 품목 사진(sImageUrl) — 2026-11-15 수집분.
  *     본사 창고에서 찍은 실물 사진이라 품목명·규격이 같은 것만 골라 붙였다.
  *   · 사진이 없는 품목은 억지로 다른 제품 사진을 넣지 않고 분류 아이콘을 쓴다(자리표시).
- *   · 파일: images/item/<품목코드>.webp — 300px 정사각(흰 배경) WebP. 131개 합계 0.9MB.
+ *   · 파일: images/item/<품목코드>-96/-192/-640.webp (+ -192.jpg 폴백) — 원본에서 바로 잘라 굽는다.
+ *     v4.13.3 — 이전 300px 파일(<코드>.webp)은 200px 을 1.5배 늘린 것이라 흐렸다(내용 화소 ~145px).
+ *     지금 것은 96w/192w 목록용(아이폰 DPR3 138px 를 덮는다)과 640w 확대용으로 나눠 굽고,
+ *     압축은 WebP q86(96·192)·q78(640), 폴백 JPEG q84(192). 파일별 원본·크기는 data/item-images-v2.json.
  *     런처와 같은 깃허브 페이지라 추가 접속(DNS·TLS)이 없다. 목록에서는 loading="lazy" 로
  *     화면에 보이는 줄만 받는다. 앱스크립트(/exec)로 열어도 절대 주소라 그대로 뜬다.
  * ==================================================================== */
@@ -9006,7 +9009,15 @@ var ITEM_IMG = {
   "휘핑스프레이(12EA/BOX)":"615",
   "히비스커스티[30EA/PK]":"1259"
 };
-function itemImgUrl(n){ var c = ITEM_IMG[n]; return c ? ITEM_IMG_BASE + c + '.webp' : ''; }
+/* v4.13.3 — 사진 선명도. 이전 파일은 200px 을 1.5배 늘린 300px 이라 흐렸다(내용 화소 ~145px).
+   지금은 원본(본사 카탈로그 750~1080px)에서 바로 정사각 크롭해 96·192·640 세 벌로 굽는다.
+   목록은 srcset(96w/192w, sizes=46px) → 아이폰 DPR3(46CSS=138px)에서 192w 를 받는다.
+   누르면 640w 로 열린다(전에는 300px 을 1170px 로 늘려 3.9배 확대였다). */
+function itemImgUrl(n){ var c = ITEM_IMG[n]; return c ? ITEM_IMG_BASE + c + '-192.webp' : ''; }
+function itemImgSrc(n){
+  var c = ITEM_IMG[n]; if(!c) return null;
+  return { s: ITEM_IMG_BASE + c + '-96.webp', l: ITEM_IMG_BASE + c + '-192.webp', z: ITEM_IMG_BASE + c + '-640.webp' };
+}
 /* v4.11.0 — Lucide 24격자 · stroke 2 · round 한 세트로 통일(활성 탭은 채움 대신 브랜드 색) */
 function ic(n, extra){
   var s = IC[n];
@@ -12457,11 +12468,12 @@ function xOrderRow(r){
   if(lack > 0) ref += ' · <u>부족 ' + esc(xRefQ(lack, r)) + '</u>';
   else if(xRecGap(r) > 0) ref += ' · 목표까지 ' + esc(xRefQ(xRecGap(r), r));
   else if(r.cur !== null) ref += ' · 충분';
-  var iu = itemImgUrl(r.n);
+  var iu = itemImgSrc(r.n);
   var th = iu
-    ? '<button class="itth" data-act="zoomImg" data-u="' + esc(iu) + '" data-lab="' + esc(r.n) + ' 품목 사진"'
+    ? '<button class="itth" data-act="zoomImg" data-u="' + esc(iu.z) + '" data-lab="' + esc(r.n) + ' 품목 사진"'
       + ' aria-label="' + esc(r.n) + ' 사진 크게 보기">'
-      + '<img src="' + esc(iu) + '" alt="" loading="lazy" decoding="async" width="46" height="46"></button>'
+      + '<img src="' + esc(iu.l) + '" srcset="' + esc(iu.s) + ' 96w, ' + esc(iu.l) + ' 192w" sizes="46px"'
+      + ' alt="" loading="lazy" decoding="async" width="46" height="46"></button>'
     : '<div class="itth none" title="사진 없음" role="img" aria-label="사진 없음 — 분류 아이콘">' + icCat(r.c) + '</div>';
   return '<div class="b-oi' + (q > 0 ? ' on' : '') + '" data-name="' + esc(r.n) + '">'
     + th
