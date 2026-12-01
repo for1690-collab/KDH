@@ -3659,7 +3659,8 @@ var PRICE_TBD = ['종이호일'];
 function isPriceTbd(n){ return PRICE_TBD.indexOf(String(n == null ? '' : n)) >= 0; }
 /* v4.12.12 — 발주 이력이 없는 신규 품목(공지로 새로 생긴 품목). 단가가 확정돼도
    '재고 충분'으로 보이면 안 되므로 단가 유무와 상관없이 따로 묶는다. */
-var NEW_ORD = ['치즈마스카포네파우더(800g)', '고구마맛탕(1kg/pk)', '종이호일', '바나프레소보틀병(1.1L)'];
+var NEW_ORD = ['치즈마스카포네파우더(800g)', '고구마맛탕(1kg/pk)', '종이호일', '바나프레소보틀병(1.1L)',
+               '팥붕어빵(20ea/pk)', '슈크림붕어빵(20ea/pk)', '호떡볼(900g)', '십원빵(20ea/pk)', 'B어묵탕(10ea/pk)'];   /* v4.13.13 — 1375 12월 신메뉴 원재료 5종 */
 function isNewOrd(n){ return NEW_ORD.indexOf(String(n == null ? '' : n)) >= 0; }
 
 /* v4.13.0 — 매입 단가표(PRICE_RAW)도 서버에서만 받는다(공개 HTML 에 두지 않는다). */
@@ -3670,7 +3671,7 @@ function buildPrice_(){
   for (var _pi = 0; _pi < PRICE_RAW.length; _pi++) { PRICE[PRICE_RAW[_pi][0]] = PRICE_RAW[_pi][1]; }
 }
 buildPrice_();
-var APP_VER = 'v4.13.12 상품권 공지 2건 — 판매 프로세스 변경(12/1 14:00 POS·12/2 적용)·결제취소·등록오류·폐기 2026-12-01';var S = {
+var APP_VER = 'v4.13.13 겨울간식 5종 공지·판매·레시피 + 12월 원재료 단가(12/8 출시·발주 12/1~) 2026-12-01';var S = {
   tab:'stock',
   xApplyNeeds: [],   /* v4.12.27 — 재고 이름이 맞지 않아 수량을 넣지 못한 품목(서버 needs) */
   notices:[],
@@ -4469,8 +4470,8 @@ function errMsg(e){
  *  · 받지 못하면 자료 탭·레시피는 '자료를 불러오는 중/실패'만 보이고 나머지 화면은 그대로 돈다.
  * ========================================================================= */
 var DATA_BASE = 'https://for1690-collab.github.io/KDH/data/';
-var RECIPES_FILE = 'recipes.4a637e50.json';
-var DOCS_FILE = 'docs.e5b816e7.json';   /* v4.13.12 — 상품권 공지 1373·1374 반영(내용 해시 갱신) */
+var RECIPES_FILE = 'recipes.88012625.json';   /* v4.13.13 — 겨울간식 5종 레시피·IMG N1~N4 추가 */
+var DOCS_FILE = 'docs.bd1fa5b0.json';   /* v4.13.13 — 겨울간식 5종 1376·12월 원재료 1375 반영(내용 해시 갱신) */
 var LS_RECIPE_PACK = 'okgil.recipePack.v1';
 var LS_DOCS_PACK = 'okgil.docsPack.v1';
 var _packWait = {}, _recipeReady = false, _recipeLoading = false, _recipeErr = '', _docsTried = false;
