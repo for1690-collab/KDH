@@ -2830,7 +2830,7 @@ body[data-b-tab="home"] .b-hero{
       </div>
     </div>
 
-    <div class="gate-foot"><span id="gateVer">v4.13.10</span> · 옥길점 전용 · 승인된 직원만 사용할 수 있습니다</div>
+    <div class="gate-foot"><span id="gateVer">v4.13.11</span> · 옥길점 전용 · 승인된 직원만 사용할 수 있습니다</div>
   </div>
 </div>
 
@@ -3670,7 +3670,7 @@ function buildPrice_(){
   for (var _pi = 0; _pi < PRICE_RAW.length; _pi++) { PRICE[PRICE_RAW[_pi][0]] = PRICE_RAW[_pi][1]; }
 }
 buildPrice_();
-var APP_VER = 'v4.13.10 만료 토큰 처리 — 거부되면 곧바로 로그인 화면·폴링 중지(2→5→10분 백오프), 관리자 자료는 토큰 확인 뒤 · 앞선 v4.13.9 묻기(데이터 도우미) 2026-12-01';var S = {
+var APP_VER = 'v4.13.11 보안 경고 — [기록 보기] 가 설정 화면의 보안 기록을 펼친 자리로 이동, [확인] 으로 경고 닫기 · 2026-12-01 · 앞선 v4.13.10 만료 토큰 처리 — 거부되면 곧바로 로그인 화면·폴링 중지(2→5→10분 백오프), 관리자 자료는 토큰 확인 뒤 · 앞선 v4.13.9 묻기(데이터 도우미) 2026-12-01';var S = {
   tab:'stock',
   xApplyNeeds: [],   /* v4.12.27 — 재고 이름이 맞지 않아 수량을 넣지 못한 품목(서버 needs) */
   notices:[],
@@ -9800,6 +9800,24 @@ function xPaintSheet(){
   if(__quietRender && S._rSheet === _shtml){ return; }
   S._rSheet = _shtml;
   host.innerHTML = _shtml;
+  /* v4.13.11 — 홈 [기록 보기] 로 들어왔으면 보안 기록 자리로 내려간다.
+     보안 기록·직원 자료가 뒤늦게 도착해 다시 그려져도 4초 안에는 그 자리를 다시 잡는다. */
+  if(window.__secScrollTo){
+    if(Date.now() < window.__secScrollTo){
+      var rec = document.getElementById('xSecRec');
+      if(rec){
+        try{
+          var sb = host.querySelector('.x-sh-b');
+          if(sb){
+            var rb = sb.getBoundingClientRect(), rr = rec.getBoundingClientRect();
+            sb.scrollTop = Math.max(0, (sb.scrollTop || 0) + (rr.top - rb.top) - 8);
+          } else if(rec.scrollIntoView){ rec.scrollIntoView(); }
+        }catch(e){}
+      }
+    } else {
+      window.__secScrollTo = 0;
+    }
+  }
 }
 
 /* ---------------------------------------------------------- 로스 기록 시트 */
@@ -13210,16 +13228,32 @@ function docTitleClean(n){
   };
 
   /* ---------------- 보안 경고 ---------------- */
+  /* v4.13.11 — 홈 카드의 [기록 보기] 는 설정 화면을 열어 보안 기록을 펼친 자리로 내려간다.
+     (예전에는 window.__secOpen 만 뒤집어, 설정 화면 밖에서는 아무 일도 일어나지 않았다)
+     [확인] 은 그 경고(시각+건수)를 이 기기에 적어 두고 카드를 닫는다 — 새 경고가 오면 다시 뜬다. */
+  var SEC_ACK_KEY = 'okgil.secAck.v1';
+  function secAckId(a){ return a ? (String(a.at || '') + '|' + String(a.n || '')) : ''; }
+  function secAckRead(){
+    try{ return String((window.localStorage && localStorage.getItem(SEC_ACK_KEY)) || ''); }catch(e){ return ''; }
+  }
+  function secAckWrite(id){
+    try{ if(id) localStorage.setItem(SEC_ACK_KEY, id); }catch(e){}
+  }
   window.xSecBanner = function(){
     if(!window.can || !can('staff')) return '';
     var s = S._sec;
     if(!s || !s.alert) return '';
+    var ack = secAckId(s.alert);
+    if(ack && secAckRead() === ack) return '';
     return '<div class="card" style="border:1.5px solid #E8A9B6;background:#FFF5F7">'
       + '<div class="sec-title" style="color:#B03A50">보안 경고</div>'
       + '<div class="small" style="line-height:1.7;color:#7A3B48">'
       + esc2(s.alert.at) + ' 기준 한 시간에 <b>' + esc2(s.alert.n) + '건</b>의 의심스러운 시도가 있었습니다.<br>'
       + '종류: ' + esc2(s.alert.kind) + ' · 경로: ' + esc2(s.alert.task) + '</div>'
-      + '<button class="btn-line" style="margin-top:10px" data-adm="secopen">기록 보기</button></div>';
+      + '<div style="display:flex;gap:8px;margin-top:10px">'
+      + '<button class="btn-line" style="flex:1;height:44px;font-size:14px" data-adm="secgoto">기록 보기</button>'
+      + '<button class="btn-line" style="flex:1;height:44px;font-size:14px" data-adm="secack">확인</button>'
+      + '</div></div>';
   };
 
   /* ---------------- 직원 관리(관리자) ---------------- */
@@ -13299,7 +13333,7 @@ function docTitleClean(n){
       + '</div>';
     if(window.__secOpen){
       var evs = (sec && sec.events) || [];
-      h += '<div style="margin-top:12px"><div style="font-size:13px;font-weight:900;margin-bottom:6px">최근 보안 기록 ' + evs.length + '건</div>';
+      h += '<div style="margin-top:12px" id="xSecRec"><div style="font-size:13px;font-weight:900;margin-bottom:6px">최근 보안 기록 ' + evs.length + '건</div>';
       if(!evs.length) h += '<div class="small muted">기록이 없습니다.</div>';
       evs.slice(0, 20).forEach(function(e){
         h += '<div class="loss-row" style="padding:7px 0;border-bottom:1px solid #F6F1EE;align-items:flex-start">'
@@ -13415,6 +13449,23 @@ function docTitleClean(n){
     }
     if(name === 'reload'){ S._adm = null; admLoad(true); secLoad(true); return; }
     if(name === 'secopen'){ window.__secOpen = !window.__secOpen; secLoad(!S._sec); after(); return; }
+    if(name === 'secgoto'){
+      /* v4.13.11 — 설정 화면(시트)을 열고 보안 기록을 펼친 뒤, 기록 자리로 내려간다. */
+      window.__secOpen = true;
+      S.xSheet = 'settings';
+      S.xEditQty = false; S.xApplyErr = ''; S.xApplyOk = '';
+      window.__secScrollTo = Date.now() + 4000;   /* 뒤늦게 온 자료로 다시 그려도 그 자리를 지킨다 */
+      secLoad(true);
+      after();
+      return;
+    }
+    if(name === 'secack'){
+      /* v4.13.11 — 이 경고(시각+건수)를 이 기기에서 확인 처리. 서버는 건드리지 않는다. */
+      if(S._sec && S._sec.alert) secAckWrite(secAckId(S._sec.alert));
+      try{ toast('확인했습니다. 새 경고가 오면 다시 알려 드립니다.'); }catch(e){}
+      after();
+      return;
+    }
     if(name === 'copy'){
       var pw = el ? el.getAttribute('data-pw') : '';
       try{
