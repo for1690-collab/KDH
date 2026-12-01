@@ -3662,6 +3662,26 @@ function isPriceTbd(n){ return PRICE_TBD.indexOf(String(n == null ? '' : n)) >= 
 var NEW_ORD = ['치즈마스카포네파우더(800g)', '고구마맛탕(1kg/pk)', '종이호일', '바나프레소보틀병(1.1L)',
                '팥붕어빵(20ea/pk)', '슈크림붕어빵(20ea/pk)', '호떡볼(900g)', '십원빵(20ea/pk)', 'B어묵탕(10ea/pk)'];   /* v4.13.13 — 1375 12월 신메뉴 원재료 5종 */
 function isNewOrd(n){ return NEW_ORD.indexOf(String(n == null ? '' : n)) >= 0; }
+/* v4.13.14 — 출시 예정 메뉴 표기. 판매 카드에 '12/8 출시'를 붙이고, 출시일이 지나면 저절로 사라진다
+   (그 뒤에는 기존 NEW 배지가 그대로 남는다). 날짜는 기기 시간대와 무관하게 한국 날짜로 본다. */
+var REL_PLAN = { '붕어빵(팥)':'2026-12-08', '붕어빵(슈크림)':'2026-12-08', '호떡볼':'2026-12-08',
+                 '미니 십원빵':'2026-12-08', '어묵탕':'2026-12-08' };
+function relSoonYmd(){
+  var d = new Date(Date.now() + 9 * 3600000);
+  var m = d.getUTCMonth() + 1, dd = d.getUTCDate();
+  return d.getUTCFullYear() + '-' + (m < 10 ? '0' : '') + m + '-' + (dd < 10 ? '0' : '') + dd;
+}
+function relSoonTxt(name){
+  var rel = REL_PLAN[String(name == null ? '' : name)];
+  if(!rel || relSoonYmd() >= rel) return '';
+  return Number(rel.slice(5,7)) + '/' + Number(rel.slice(8,10)) + ' 출시';
+}
+function relSoonBadge(name){
+  var t = relSoonTxt(name);
+  if(!t) return '';
+  return '<span class="relsoon" style="align-self:flex-start;display:inline-block;background:#FFF3E0;color:#B23A00;font-size:10.5px;'
+    + 'font-weight:800;letter-spacing:-.1px;padding:2px 7px;border-radius:99px;white-space:nowrap">' + t + '</span>';
+}
 
 /* v4.13.0 — 매입 단가표(PRICE_RAW)도 서버에서만 받는다(공개 HTML 에 두지 않는다). */
 var PRICE_RAW = [];
@@ -3671,7 +3691,7 @@ function buildPrice_(){
   for (var _pi = 0; _pi < PRICE_RAW.length; _pi++) { PRICE[PRICE_RAW[_pi][0]] = PRICE_RAW[_pi][1]; }
 }
 buildPrice_();
-var APP_VER = 'v4.13.13 겨울간식 5종 공지·판매·레시피 + 12월 원재료 단가(12/8 출시·발주 12/1~) 2026-12-01';var S = {
+var APP_VER = 'v4.13.14 보안 — 공지 팩·공지 첨부를 로그인 뒤에만(공개 저장소에서 내림) · 발주 5종 시트 반영 · 판매 카드 12/8 출시 표기 2026-12-01';var S = {
   tab:'stock',
   xApplyNeeds: [],   /* v4.12.27 — 재고 이름이 맞지 않아 수량을 넣지 못한 품목(서버 needs) */
   notices:[],
@@ -3727,7 +3747,7 @@ var LS_AUTHOR = 'okgil.author';
 
 var LS_DOCS = 'okgil.documents.v43';
 
-/* v4.12.25 — 공지 원본(76KB)도 첫 HTML에서 뺐다. 시작할 때 data/docs.7e1ee03f.json 에서 받는다. */
+/* v4.12.25 — 공지 원본(76KB)은 첫 HTML 에 두지 않는다. */
 var DEFAULT_STORE_DOCS = [];
 
 function nowTimeStr(){
@@ -4471,10 +4491,13 @@ function errMsg(e){
  * ========================================================================= */
 var DATA_BASE = 'https://for1690-collab.github.io/KDH/data/';
 var RECIPES_FILE = 'recipes.88012625.json';   /* v4.13.13 — 겨울간식 5종 레시피·IMG N1~N4 추가 */
-var DOCS_FILE = 'docs.bd1fa5b0.json';   /* v4.13.13 — 겨울간식 5종 1376·12월 원재료 1375 반영(내용 해시 갱신) */
+/* v4.13.14 — 공지 팩은 깃허브 공개 저장소(data/docs.*.json)에서 받지 않는다.
+   그 파일에 매장 판매가·발주 단가·본사 공문 원문이 들어 있어 로그인 없이도 열렸다.
+   지금은 로그인한 기기에서만 서버 call('getDocs') 로 받는다. DOCS_VER 이 바뀌면 기기 사본을 버리고 새로 받는다. */
+var DOCS_VER = 'bd1fa5b0';
 var LS_RECIPE_PACK = 'okgil.recipePack.v1';
 var LS_DOCS_PACK = 'okgil.docsPack.v1';
-var _packWait = {}, _recipeReady = false, _recipeLoading = false, _recipeErr = '', _docsTried = false;
+var _packWait = {}, _recipeReady = false, _recipeLoading = false, _recipeErr = '', _docsTried = false, _docsWait = null;
 
 function packLoad(lsKey, fileName){
   try{
@@ -4511,11 +4534,26 @@ function packFetch(lsKey, fileName){
   _packWait[fileName] = p;
   return p;
 }
-/* 공지 원본 — 시작할 때 바로 받는다. 공지 배지 계산(loadNotices) 전에 준비된다. */
+/* 공지 원본 — v4.13.14 부터는 서버에서만 받는다(로그인한 기기, 권한 docs).
+   기기에 사본이 있고 DOCS_VER 이 같으면 그것을 바로 쓰고(오프라인 포함), 아니면 call('getDocs') 로 받는다. */
+function docsPackFetch(){
+  var hit = packLoad(LS_DOCS_PACK, 'docs:' + DOCS_VER);
+  if(hit) return Promise.resolve(hit);
+  if(_docsWait) return _docsWait;
+  if(!(__okgilAuth && __okgilAuth.tok)) return Promise.reject(new Error('로그인 전에는 공지를 받지 않습니다.'));
+  _docsWait = call('getDocs').then(function(r){
+    _docsWait = null;
+    if(!r || r.ok === false || !Array.isArray(r.d) || !r.d.length) throw new Error((r && r.error) || '공지 팩이 비었습니다.');
+    packSave(LS_DOCS_PACK, 'docs:' + DOCS_VER, r.d);
+    return r.d;
+  }).catch(function(e){ _docsWait = null; throw e; });
+  return _docsWait;
+}
 function ensureDocs(){
   if(_docsTried) return;
+  if(!(__okgilAuth && __okgilAuth.tok)) return;   /* 로그인 뒤 __okgilStart 가 다시 부른다 */
   _docsTried = true;
-  packFetch(LS_DOCS_PACK, DOCS_FILE).then(function(d){
+  docsPackFetch().then(function(d){
     if(!Array.isArray(d) || !d.length) return;
     DEFAULT_STORE_DOCS = d;
     try{ loadNotices(); }catch(e){}
@@ -12841,7 +12879,7 @@ function bMenuCard(m){
     : '<div class="phx">사진 없음</div>';
   return '<button class="b-mcard"' + (canR ? ' data-act="recipe" data-name="' + esc(m.n) + '"' : '') + '>'
     + '<div class="ph">' + img + (m.isNew ? '<span class="tg">NEW</span>' : '') + '</div>'
-    + '<div class="cp"><b>' + esc(m.n) + '</b>'
+    + '<div class="cp"><b>' + esc(m.n) + '</b>' + relSoonBadge(m.n)
     + '<div class="r"><span>' + esc(meta.join(' · ')) + '</span><em>' + fmtWon(m.p) + '</em></div>'
     + dcMenuTag(m.n)
     + '</div></button>';
