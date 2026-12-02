@@ -3691,7 +3691,7 @@ function buildPrice_(){
   for (var _pi = 0; _pi < PRICE_RAW.length; _pi++) { PRICE[PRICE_RAW[_pi][0]] = PRICE_RAW[_pi][1]; }
 }
 buildPrice_();
-var APP_VER = 'v4.13.14 보안 — 공지 팩·공지 첨부를 로그인 뒤에만(공개 저장소에서 내림) · 발주 5종 시트 반영 · 판매 카드 12/8 출시 표기 2026-12-01';var S = {
+var APP_VER = 'v4.13.16 겨울간식 5종 레시피 이미지 잘림 수정 — IMG N1~N4 가 이미 잘린 사진인데 cr 을 PDF 전체 기준으로 잡아 위아래로 얇게 잘리던 것 2026-12-02';var S = {
   tab:'stock',
   xApplyNeeds: [],   /* v4.12.27 — 재고 이름이 맞지 않아 수량을 넣지 못한 품목(서버 needs) */
   notices:[],
@@ -4490,7 +4490,7 @@ function errMsg(e){
  *  · 받지 못하면 자료 탭·레시피는 '자료를 불러오는 중/실패'만 보이고 나머지 화면은 그대로 돈다.
  * ========================================================================= */
 var DATA_BASE = 'https://for1690-collab.github.io/KDH/data/';
-var RECIPES_FILE = 'recipes.88012625.json';   /* v4.13.13 — 겨울간식 5종 레시피·IMG N1~N4 추가 */
+var RECIPES_FILE = 'recipes.95e3b39e.json';   /* v4.13.16 — 겨울간식 5종 cr [0,0,1,1](이미 잘린 사진에 이중 크롭) */
 /* v4.13.14 — 공지 팩은 깃허브 공개 저장소(data/docs.*.json)에서 받지 않는다.
    그 파일에 매장 판매가·발주 단가·본사 공문 원문이 들어 있어 로그인 없이도 열렸다.
    지금은 로그인한 기기에서만 서버 call('getDocs') 로 받는다. DOCS_VER 이 바뀌면 기기 사본을 버리고 새로 받는다. */
