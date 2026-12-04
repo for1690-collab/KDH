@@ -2830,7 +2830,7 @@ body[data-b-tab="home"] .b-hero{
       </div>
     </div>
 
-    <div class="gate-foot"><span id="gateVer">v4.13.17</span> · 옥길점 전용 · 승인된 직원만 사용할 수 있습니다</div>
+    <div class="gate-foot"><span id="gateVer">v4.13.18</span> · 옥길점 전용 · 승인된 직원만 사용할 수 있습니다</div>
   </div>
 </div>
 
@@ -3691,7 +3691,7 @@ function buildPrice_(){
   for (var _pi = 0; _pi < PRICE_RAW.length; _pi++) { PRICE[PRICE_RAW[_pi][0]] = PRICE_RAW[_pi][1]; }
 }
 buildPrice_();
-var APP_VER = 'v4.13.17 공지 1377(물류요청·발주공지 방법 변경) · 베이커리 매뉴얼 2026.12.01판(그릴·에어프라이어·전자레인지 재렌더) · 겨울간식 5종 조리정보 갱신 2026-12-03';var S = {
+var APP_VER = 'v4.13.18 공지 1377(물류요청·발주공지 방법 변경) · 베이커리 매뉴얼 2026.12.01판(그릴·에어프라이어·전자레인지 재렌더) · 겨울간식 5종 조리정보 갱신 2026-12-03';var S = {
   tab:'stock',
   xApplyNeeds: [],   /* v4.12.27 — 재고 이름이 맞지 않아 수량을 넣지 못한 품목(서버 needs) */
   notices:[],
@@ -4490,11 +4490,11 @@ function errMsg(e){
  *  · 받지 못하면 자료 탭·레시피는 '자료를 불러오는 중/실패'만 보이고 나머지 화면은 그대로 돈다.
  * ========================================================================= */
 var DATA_BASE = 'https://for1690-collab.github.io/KDH/data/';
-var RECIPES_FILE = 'recipes.534740da.json';   /* v4.13.17 — 베이커리 매뉴얼 2026.12.01판 페이지 교체 · 겨울간식 5종 조리정보 갱신 */
+var RECIPES_FILE = 'recipes.534740da.json';   /* v4.13.18 — 베이커리 매뉴얼 2026.12.01판 페이지 교체 · 겨울간식 5종 조리정보 갱신 */
 /* v4.13.14 — 공지 팩은 깃허브 공개 저장소(data/docs.*.json)에서 받지 않는다.
    그 파일에 매장 판매가·발주 단가·본사 공문 원문이 들어 있어 로그인 없이도 열렸다.
    지금은 로그인한 기기에서만 서버 call('getDocs') 로 받는다. DOCS_VER 이 바뀌면 기기 사본을 버리고 새로 받는다. */
-var DOCS_VER = 'd3fcc390';
+var DOCS_VER = 'bd4841bd';
 var LS_RECIPE_PACK = 'okgil.recipePack.v1';
 var LS_DOCS_PACK = 'okgil.docsPack.v1';
 var _packWait = {}, _recipeReady = false, _recipeLoading = false, _recipeErr = '', _docsTried = false, _docsWait = null;
