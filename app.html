@@ -3515,7 +3515,7 @@ body.gated #fit .ask-fab{display:none}
   .lgrid{grid-template-columns:repeat(6,1fr);gap:10px}
 
   /* 묻기 단추는 본문을 덮지 않게 하단 탭 띠 오른쪽 끝으로 옮긴다(가운데 도크 옆 빈자리) */
-  #fit .ask-fab{right:24px;bottom:calc(13px + env(safe-area-inset-bottom))}
+  #fit .ask-fab{right:calc((100vw - min(94vw,1280px))/2 + 16px);bottom:calc(13px + env(safe-area-inset-bottom))}
   body.xact #fit .ask-fab{bottom:calc(13px + env(safe-area-inset-bottom))}
   body.b-addbar #fit .ask-fab{bottom:calc(13px + env(safe-area-inset-bottom))}
 }
