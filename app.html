@@ -3514,9 +3514,10 @@ body.gated #fit .ask-fab{display:none}
   .x-sb{max-width:920px}
   .lgrid{grid-template-columns:repeat(6,1fr);gap:10px}
 
-  #fit .ask-fab{right:calc((100vw - min(94vw,1280px))/2 + 22px);bottom:calc(88px + env(safe-area-inset-bottom))}
-  body.xact #fit .ask-fab{bottom:calc(148px + env(safe-area-inset-bottom))}
-  body.b-addbar #fit .ask-fab{bottom:calc(144px + env(safe-area-inset-bottom))}
+  /* 묻기 단추는 본문을 덮지 않게 하단 탭 띠 오른쪽 끝으로 옮긴다(가운데 도크 옆 빈자리) */
+  #fit .ask-fab{right:24px;bottom:calc(13px + env(safe-area-inset-bottom))}
+  body.xact #fit .ask-fab{bottom:calc(13px + env(safe-area-inset-bottom))}
+  body.b-addbar #fit .ask-fab{bottom:calc(13px + env(safe-area-inset-bottom))}
 }
 @media (min-width:1180px){
   .b-home{display:grid;grid-template-columns:minmax(0,1.02fr) minmax(0,.98fr) minmax(0,1fr);gap:14px 16px;align-items:start}
