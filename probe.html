@@ -113,6 +113,49 @@
     el.hidden = false;
   }
 
+
+  function measureAll(){
+    var d = f.contentDocument, steps = [], i = 0, res = [];
+    function snap(){
+      var w = f.contentWindow, main = d.getElementById('main');
+      var wrap = d.querySelector('.wrap');
+      var o = {
+        tab: d.body.getAttribute('data-b-tab') + '|' + (d.body.getAttribute('data-b-flow') || ''),
+        vp: [w.innerWidth, w.innerHeight],
+        wrapW: wrap ? Math.round(wrap.getBoundingClientRect().width) : 0,
+        docW: d.documentElement.scrollWidth,
+        mainW: main ? main.clientWidth : 0,
+        mainSW: main ? main.scrollWidth : 0
+      };
+      var g = d.querySelector('.b-mgrid');
+      if (g && g.children[0]) o.menuCard = Math.round(g.children[0].getBoundingClientRect().width);
+      var oi = d.querySelector('.b-oi');
+      if (oi) o.oiW = Math.round(oi.getBoundingClientRect().width);
+      var uc = d.querySelector('#main .x-card');
+      if (uc) o.cardW = Math.round(uc.getBoundingClientRect().width);
+      var np = d.querySelector('#noticePop:not([hidden]) .npop-card');
+      if (np) o.popW = Math.round(np.getBoundingClientRect().width);
+      var rs = d.querySelector('#rmodal:not([hidden]) .rsheet');
+      if (rs) o.rsW = Math.round(rs.getBoundingClientRect().width);
+      res.push(o);
+    }
+    steps = [
+      function(){ clickTab(d, 'home'); },
+      function(){ clickTab(d, 'stock'); },
+      function(){ var b = d.querySelector('[data-act="xbList"]'); if (b && (b.textContent||'').indexOf('한 품목씩') >= 0) b.click(); },
+      function(){ clickTab(d, 'order'); },
+      function(){ clickTab(d, 'resources'); },
+      function(){ var b = d.querySelector('[data-act="xbRes"][data-v="notice"]'); if (b) b.click(); },
+      function(){ var b = d.querySelector('[data-act="xbRes"][data-v="recipe"]'); if (b) b.click(); }
+    ];
+    function next(){
+      if (i >= steps.length) { log({all: res}); return; }
+      steps[i++]();
+      setTimeout(function(){ snap(); next(); }, 900);
+    }
+    setTimeout(next, 1200);
+  }
+
   function clickTab(d, tab){
     var b = d.querySelector('.x-tab[data-tab="' + tab + '"]');
     if (b) b.click();
@@ -141,6 +184,7 @@
       } else step2();
     }
     function step2(){
+      if (q.get('all') === '1') { measureAll(); return; }
       if (q.get('pop') === '1') showPop(d);
       clickTab(d, TAB);
       setTimeout(function(){
