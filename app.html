@@ -12955,7 +12955,7 @@ function bMenuCard(m){
  *   원본 1.88MB(사진 18장) → 썸네일 117KB. 썸네일이 없는 사진은 onerror 가 원본 주소로 되돌린다. */
 function menuThumb(u){
   var s = String(u || '');
-  var m = s.match(/^https:\/\/for1690-collab\.github\.io\/KDH\/images\/(.+?)\/([^\/?#]+)\.(?:png|jpe?g)(?:\?[^#]*)?$/i);
+  var m = s.match(/^https:\/\/for1690-collab\.github\.io\/KDH\/images\/(?:(.+?)\/)?([^\/?#]+)\.(?:png|jpe?g)(?:\?[^#]*)?$/i);
   if(!m) return s;
   return 'https://for1690-collab.github.io/KDH/images/menu/thumb/' + m[2] + '.webp';
 }
