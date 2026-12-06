@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>옥길점 앱 화면 검증</title>
+<style>
+  html,body{margin:0;padding:0;background:#1b1b1f;color:#e8e8ea;font:12px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+  #stage{position:relative;overflow:hidden;background:#000}
+  iframe{display:block;border:0;background:#fff;transform-origin:0 0}
+  #out{position:fixed;right:0;top:0;width:340px;bottom:0;overflow:auto;margin:0;padding:10px 12px;
+       background:#111;color:#9f9;font:11px/1.45 ui-monospace,Menlo,monospace;white-space:pre-wrap;word-break:break-all;z-index:9}
+</style>
+</head>
+<body>
+<div id="stage"><iframe id="f" allow="clipboard-read; clipboard-write; camera"></iframe></div>
+<pre id="out">loading…</pre>
+<script>
+(function(){
+  var q = new URLSearchParams(location.search);
+  var W = Number(q.get('w') || 1280), H = Number(q.get('h') || 800);
+  var SC = Number(q.get('scale') || 1);
+  var TAB = q.get('tab') || 'home';
+  var MODE = q.get('mode') || '';
+  var U = q.get('u') || 'app.html';
+  var CSS = q.get('css') || '';
+  var stage = document.getElementById('stage'), f = document.getElementById('f'), out = document.getElementById('out');
+
+  f.style.width = W + 'px'; f.style.height = H + 'px';
+  stage.style.width = Math.round(W * SC) + 'px'; stage.style.height = Math.round(H * SC) + 'px';
+  if (SC !== 1) f.style.transform = 'scale(' + SC + ')';
+  if (SC * W > 1500) out.style.display = 'none';
+
+  function log(o){ out.textContent = JSON.stringify(o, null, 1); window.__PROBE = o; }
+
+  function measure(tag){
+    var d, w;
+    try { d = f.contentDocument; w = f.contentWindow; } catch(e){ log({err:'cross-origin', tag:tag}); return; }
+    var wrap = d.querySelector('.wrap'), main = d.getElementById('main');
+    var res = {
+      tag: tag,
+      viewport: [w.innerWidth, w.innerHeight],
+      gatedBody: /gated/.test(d.body.className || ''),
+      loggedIn: !!/logged/.test(d.body.className || ''),
+      tab: d.body.getAttribute('data-b-tab'),
+      flow: d.body.getAttribute('data-b-flow'),
+      wrap: wrap ? (function(){var r = wrap.getBoundingClientRect(); return {w:Math.round(r.width), x:Math.round(r.left)};})() : null,
+      main: main ? {clientW: main.clientWidth, scrollW: main.scrollWidth} : null,
+      docScrollW: d.documentElement.scrollWidth,
+      overflowX: d.documentElement.scrollWidth - w.innerWidth,
+      mainOverflowX: main ? main.scrollWidth - main.clientWidth : null,
+      blocks: {}
+    };
+    ['.b-hero','.b-home','.b-sec-a','.b-sec-b','.b-sec-c','.b-task','.b-grp','.b-oi','.b-stk','.b-card','.b-mgrid','.b-mcard','.x-card','.x-tabs','.x-tab','.b-ordhead'].forEach(function(s){
+      var el = d.querySelector(s);
+      if(!el) return;
+      var r = el.getBoundingClientRect();
+      res.blocks[s] = [Math.round(r.width), Math.round(r.height)];
+    });
+    var over = [];
+    if (main) {
+      var all = main.querySelectorAll('*');
+      for (var i = 0; i < all.length && over.length < 8; i++) {
+        var e = all[i];
+        if (e.scrollWidth > e.clientWidth + 1 && e.clientWidth > 0) {
+          var cls = (e.className && e.className.toString ? e.className.toString() : '').slice(0, 46);
+          over.push((e.tagName.toLowerCase()) + '.' + cls + ' [' + e.clientWidth + '→' + e.scrollWidth + ']');
+        }
+      }
+    }
+    res.mainOverflowEls = over;
+    var cols = d.querySelectorAll('.b-mgrid');
+    if (cols.length) {
+      var g = cols[0];
+      var n = g.children.length;
+      var firstW = n ? Math.round(g.children[0].getBoundingClientRect().width) : 0;
+      res.menuGrid = {cards: n, cardW: firstW};
+    }
+    log(res);
+  }
+
+  function addPreviewClasses(d){
+    var rows = d.querySelectorAll('.u-row');
+    for (var i = 0; i < rows.length; i++) {
+      var p = rows[i].parentNode;
+      if (p && p.className && p.className.indexOf('x-card') >= 0) p.className += ' u-grid';
+    }
+    var dl = d.getElementById('docListBody');
+    if (dl) dl.className += ' doc-grid';
+    var lib = d.querySelectorAll('#main > .x-li');
+    if (lib.length && !d.querySelector('#main > .lib-grid')) {
+      var wrapEl = d.createElement('div');
+      wrapEl.className = 'lib-grid';
+      lib[0].parentNode.insertBefore(wrapEl, lib[0]);
+      for (var j = 0; j < lib.length; j++) wrapEl.appendChild(lib[j]);
+    }
+  }
+
+  function clickTab(d, tab){
+    var b = d.querySelector('.x-tab[data-tab="' + tab + '"]');
+    if (b) b.click();
+  }
+  function setMode(d, mode){
+    if (!mode) return;
+    var b = d.querySelector('[data-act="xbList"]');
+    if (!b) return;
+    var t = b.textContent || '';
+    if (mode === 'flow' && t.indexOf('한 품목씩') >= 0) b.click();
+    if (mode === 'list' && t.indexOf('목록') >= 0 && t.indexOf('한 품목씩') < 0) b.click();
+  }
+
+  f.onload = function(){
+    var d = f.contentDocument;
+    if (!d) { log({err:'no doc'}); return; }
+    var done = false;
+    function go(){
+      if (done) return; done = true;
+      if (CSS) {
+        fetch(CSS).then(function(r){ return r.text(); }).then(function(txt){
+          var st = d.createElement('style'); st.textContent = txt; d.head.appendChild(st);
+          if (q.get('preview') === '1') addPreviewClasses(d);
+          step2();
+        }).catch(function(e){ log({err:'css', m:String(e)}); });
+      } else step2();
+    }
+    function step2(){
+      clickTab(d, TAB);
+      setTimeout(function(){
+        setMode(d, MODE);
+        setTimeout(function(){ measure(TAB + (MODE ? '/' + MODE : '')); }, 1400);
+      }, 1300);
+    }
+    setTimeout(go, 2600);
+  };
+  f.src = U;
+})();
+</script>
+</body>
+</html>
