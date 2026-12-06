@@ -110,7 +110,8 @@
   body.b-addbar #fit .ask-fab{bottom:calc(144px + env(safe-area-inset-bottom))}
 }
 @media (min-width:1180px){
-  .b-home{display:grid;grid-template-columns:1.02fr .98fr 1fr;gap:14px 16px;align-items:start}
+  .b-home{display:grid;grid-template-columns:minmax(0,1.02fr) minmax(0,.98fr) minmax(0,1fr);gap:14px 16px;align-items:start}
   .b-home>.b-hero{grid-column:1 / -1}
   .b-home>.b-sec-c{grid-column:auto}
+  .b-home>.b-sec{min-width:0}
 }
