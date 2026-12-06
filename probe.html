@@ -126,8 +126,17 @@
     function step2(){
       clickTab(d, TAB);
       setTimeout(function(){
-        setMode(d, MODE);
-        setTimeout(function(){ measure(TAB + (MODE ? '/' + MODE : '')); }, 1400);
+        var seg = q.get('seg');
+        if (seg) {
+          var sb = d.querySelector('[data-act="xbRes"][data-v="' + seg + '"]');
+          if (sb) sb.click();
+        }
+        setTimeout(function(){
+          setMode(d, MODE);
+          var clk = q.get('click');
+          if (clk) { var ce = d.querySelector(clk); if (ce) ce.click(); }
+          setTimeout(function(){ measure(TAB + (seg ? '/' + seg : '') + (MODE ? '/' + MODE : '') + (clk ? '/*' : '')); }, 1600);
+        }, 900);
       }, 1300);
     }
     setTimeout(go, 2600);
