@@ -13,7 +13,7 @@
 </style>
 </head>
 <body>
-<div id="stage"><iframe id="f" allow="clipboard-read; clipboard-write; camera"></iframe></div>
+<div id="stage"><iframe id="f" aria-hidden="true" tabindex="-1" allow="clipboard-read; clipboard-write; camera"></iframe></div>
 <pre id="out">loading…</pre>
 <script>
 (function(){
@@ -24,6 +24,7 @@
   var MODE = q.get('mode') || '';
   var U = q.get('u') || 'app.html';
   var CSS = q.get('css') || '';
+  var FAST = q.get('fast') === '1';
   var stage = document.getElementById('stage'), f = document.getElementById('f'), out = document.getElementById('out');
 
   f.style.width = W + 'px'; f.style.height = H + 'px';
@@ -51,7 +52,7 @@
       mainOverflowX: main ? main.scrollWidth - main.clientWidth : null,
       blocks: {}
     };
-    ['.b-hero','.b-home','.b-sec-a','.b-sec-b','.b-sec-c','.b-task','.b-grp','.b-oi','.b-stk','.b-card','.b-mgrid','.b-mcard','.x-card','.x-tabs','.x-tab','.b-ordhead'].forEach(function(s){
+    ['.b-hero','.b-home','.b-sec-a','.b-sec-b','.b-sec-c','.b-task','.b-grp','.b-oi','.b-stk','.b-card','.b-mgrid','.b-mcard','#main .x-card','.x-tabs','.x-tab','.b-ordhead','.npop-card','.npop-body','.rsheet','.rzoom'].forEach(function(s){
       var el = d.querySelector(s);
       if(!el) return;
       var r = el.getBoundingClientRect();
@@ -96,6 +97,22 @@
     }
   }
 
+  function showPop(d){
+    var el = d.getElementById('noticePop');
+    if (!el) return;
+    el.innerHTML = '<div class="npop-bd"></div>'
+      + '<div class="npop-card">'
+      + '<div class="npop-top"><span class="npop-badge doc">본사공문</span>'
+      + '<span class="npop-date">2026-12-03 09:12 · 바나프레소 본사 구매물류팀</span>'
+      + '<button class="npop-x" aria-label="닫기">✕</button></div>'
+      + '<div class="npop-title">🥤 32oz 핑크 리드 변경 안내 (12월부터 평리드 → 돔리드 변경 · 차주 발주 코드 오픈 예정)</div>'
+      + '<div class="npop-body">12월부터 32oz 핑크 평리드가 돔리드로 변경되어 안내드립니다.\n\n1. 변경 내용\n- 변경 전: 32oz 핑크 평리드\n- 변경 후: 32oz 핑크 돔리드\n\n2. 상품 정보\n- 품명: 핑크돔리드(32OZ)50ea/pk\n- 신규 핑크 돔리드 단가: 51원\n\n3. 발주 안내\n- 차주 평리드 재고 소진 후 발주 코드 오픈 예정\n\n감사합니다.</div>'
+      + '<div class="npop-more">함께 확인할 공지 2건 — 겨울간식 5종 출시 안내 / 12월 신메뉴 원재료 안내사항</div>'
+      + '<div class="npop-acts"><button>공지에서 보기</button><button class="primary">확인했습니다</button></div>'
+      + '</div>';
+    el.hidden = false;
+  }
+
   function clickTab(d, tab){
     var b = d.querySelector('.x-tab[data-tab="' + tab + '"]');
     if (b) b.click();
@@ -124,6 +141,7 @@
       } else step2();
     }
     function step2(){
+      if (q.get('pop') === '1') showPop(d);
       clickTab(d, TAB);
       setTimeout(function(){
         var seg = q.get('seg');
@@ -138,11 +156,11 @@
           setTimeout(function(){
             if (q.get('preview') === '1') addPreviewClasses(d);
             measure(TAB + (seg ? '/' + seg : '') + (MODE ? '/' + MODE : '') + (clk ? '/*' : ''));
-          }, 1600);
-        }, 900);
-      }, 1300);
+          }, FAST ? 900 : 1600);
+        }, FAST ? 600 : 900);
+      }, FAST ? 800 : 1300);
     }
-    setTimeout(go, 2600);
+    setTimeout(go, FAST ? 1600 : 2600);
   };
   f.src = U;
 })();
