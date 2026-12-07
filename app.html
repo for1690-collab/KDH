@@ -2830,7 +2830,7 @@ body[data-b-tab="home"] .b-hero{
       </div>
     </div>
 
-    <div class="gate-foot"><span id="gateVer">v4.13.21</span> · 옥길점 전용 · 승인된 직원만 사용할 수 있습니다</div>
+    <div class="gate-foot"><span id="gateVer">v4.13.22</span> · 옥길점 전용 · 승인된 직원만 사용할 수 있습니다</div>
   </div>
 </div>
 
@@ -3846,17 +3846,19 @@ function dcItemTag(n){
    1358(11/23) 신규 원재료·부자재: 고구마맛탕(kg) 10,800 → 11,880 / 치즈마스카포네(800g) 11,000 → 12,100
    / 바나프레소보틀병(1.1L) 940 → 1,034. 종이호일은 어느 공지에도 단가가 없어 계속 미확인(null)이다.
    화면에는 '단가 미확인'으로 표시하고, 추천·예상금액 합계에는 0원으로 섞지 않고 따로 센다. */
-var PRICE_TBD = ['종이호일'];
+var PRICE_TBD = ['종이호일', '꿀생강차(1kg)'];   /* v4.13.22 — 1380 신규 원재료(단가 미확인) */
 function isPriceTbd(n){ return PRICE_TBD.indexOf(String(n == null ? '' : n)) >= 0; }
 /* v4.12.12 — 발주 이력이 없는 신규 품목(공지로 새로 생긴 품목). 단가가 확정돼도
    '재고 충분'으로 보이면 안 되므로 단가 유무와 상관없이 따로 묶는다. */
 var NEW_ORD = ['치즈마스카포네파우더(800g)', '고구마맛탕(1kg/pk)', '종이호일', '바나프레소보틀병(1.1L)',
-               '팥붕어빵(20ea/pk)', '슈크림붕어빵(20ea/pk)', '호떡볼(900g)', '십원빵(20ea/pk)', 'B어묵탕(10ea/pk)'];   /* v4.13.13 — 1375 12월 신메뉴 원재료 5종 */
+               '팥붕어빵(20ea/pk)', '슈크림붕어빵(20ea/pk)', '호떡볼(900g)', '십원빵(20ea/pk)', 'B어묵탕(10ea/pk)',
+               '꿀생강차(1kg)'];   /* v4.13.22 — 1380 신규 원재료 1종(발주 12/9~) */
 function isNewOrd(n){ return NEW_ORD.indexOf(String(n == null ? '' : n)) >= 0; }
 /* v4.13.14 — 출시 예정 메뉴 표기. 판매 카드에 '12/8 출시'를 붙이고, 출시일이 지나면 저절로 사라진다
    (그 뒤에는 기존 NEW 배지가 그대로 남는다). 날짜는 기기 시간대와 무관하게 한국 날짜로 본다. */
 var REL_PLAN = { '붕어빵(팥)':'2026-12-08', '붕어빵(슈크림)':'2026-12-08', '호떡볼':'2026-12-08',
-                 '미니 십원빵':'2026-12-08', '어묵탕':'2026-12-08' };
+                 '미니 십원빵':'2026-12-08', '어묵탕':'2026-12-08',
+                 '꿀생강차':'2026-12-14', '진저브레드라떼':'2026-12-14', '더블초코라떼':'2026-12-14' };   /* v4.13.22 — 1380 */
 function relSoonYmd(){
   var d = new Date(Date.now() + 9 * 3600000);
   var m = d.getUTCMonth() + 1, dd = d.getUTCDate();
@@ -3882,7 +3884,7 @@ function buildPrice_(){
   for (var _pi = 0; _pi < PRICE_RAW.length; _pi++) { PRICE[PRICE_RAW[_pi][0]] = PRICE_RAW[_pi][1]; }
 }
 buildPrice_();
-var APP_VER = 'v4.13.21 태블릿 가로 최적화(폭 1203·홈 3단·발주 3단·메뉴 5열·공지 2단) · 판매메뉴 즉시 표시 · 레시피 미리 받기 · 홍보물 1379(12/8 겨울간식 4종 포스터)';var S = {
+var APP_VER = 'v4.13.22 태블릿 가로 최적화(폭 1203·홈 3단·발주 3단·메뉴 5열·공지 2단) · 판매메뉴 즉시 표시 · 레시피 미리 받기 · 공지 1380(홀리데이 시즌1 음료 3종 12/14 출시)';var S = {
   tab:'stock',
   xApplyNeeds: [],   /* v4.12.27 — 재고 이름이 맞지 않아 수량을 넣지 못한 품목(서버 needs) */
   notices:[],
@@ -4681,11 +4683,11 @@ function errMsg(e){
  *  · 받지 못하면 자료 탭·레시피는 '자료를 불러오는 중/실패'만 보이고 나머지 화면은 그대로 돈다.
  * ========================================================================= */
 var DATA_BASE = 'https://for1690-collab.github.io/KDH/data/';
-var RECIPES_FILE = 'recipes.534740da.json';   /* v4.13.19 기준 — 베이커리 매뉴얼 2026.12.01판 · 겨울간식 5종 조리정보 갱신 */
+var RECIPES_FILE = 'recipes.6beac960.json';   /* v4.13.19 기준 — 베이커리 매뉴얼 2026.12.01판 · 겨울간식 5종 조리정보 갱신 */
 /* v4.13.14 — 공지 팩은 깃허브 공개 저장소(data/docs.*.json)에서 받지 않는다.
    그 파일에 매장 판매가·발주 단가·본사 공문 원문이 들어 있어 로그인 없이도 열렸다.
    지금은 로그인한 기기에서만 서버 call('getDocs') 로 받는다. DOCS_VER 이 바뀌면 기기 사본을 버리고 새로 받는다. */
-var DOCS_VER = '95a1497f';
+var DOCS_VER = '9096937f';
 var LS_RECIPE_PACK = 'okgil.recipePack.v1';
 var LS_DOCS_PACK = 'okgil.docsPack.v1';
 var _packWait = {}, _recipeReady = false, _recipeLoading = false, _recipeErr = '', _docsTried = false, _docsWait = null;
