@@ -3631,15 +3631,16 @@ function menuCachePurge(){
   }catch(e){}
 }
 function menuCacheApply(){
+  function no(why){ try{ window.__catWhy = why; }catch(e){} return false; }
   try{
-    if(_catalogReady && !_catalogFromCache) return false;   /* 서버에서 받은 최신 표를 저장값으로 덮지 않는다 */
-    if(!can('menu')) return false;                           /* 권한 menu 가 없는 계정에는 가격표를 보여 주지 않는다 */
+    if(_catalogReady && !_catalogFromCache) return no('ready');   /* 서버에서 받은 최신 표를 저장값으로 덮지 않는다 */
+    if(!can('menu')) return no('perm');                           /* 권한 menu 가 없는 계정에는 가격표를 보여 주지 않는다 */
     var id = menuCacheId();
-    if(!id) return false;
+    if(!id) return no('noid');
     var o = JSON.parse(localStorage.getItem(LS_MENU_CACHE) || 'null');
-    if(!o || !o.m || !o.m.length || o.id !== id) return false;   /* 계정 불일치는 그대로 막는다 */
-    if(!menuCacheVerOk(o.ver)) return false;                     /* 계열이 다른 표만 버린다(v4.13.25) */
-    if(o.at && (Date.now() - Number(o.at)) > MENU_CACHE_MAX_AGE_MS) return false;
+    if(!o || !o.m || !o.m.length || o.id !== id) return no('id');   /* 계정 불일치는 그대로 막는다 */
+    if(!menuCacheVerOk(o.ver)) return no('ver');                     /* 계열이 다른 표만 버린다(v4.13.25) */
+    if(o.at && (Date.now() - Number(o.at)) > MENU_CACHE_MAX_AGE_MS) return no('age');
     MENU_RAW = o.m;
     MENU_LIST = o.l || {};
     if(o.p && o.p.length) PRICE_RAW = o.p;
@@ -3647,6 +3648,7 @@ function menuCacheApply(){
     try{ if(o.p && o.p.length) buildPrice_(); }catch(eP){}
     _catalogReady = true;
     _catalogFromCache = true;
+    try{ window.__catWhy = 'ok'; }catch(eW){}
     try{ if(window.__okgilPerf) window.__okgilPerf.marks.catCache = performance.now(); }catch(eM){}   /* v4.13.25 — 계측 */
     return true;
   }catch(e){ return false; }
@@ -4878,8 +4880,11 @@ function bootFromSnap(){
   try{
     if(b.res && b.res.me && b.res.me.id && __okgilAuth && __okgilAuth.tok && !__okgilAuth.user){
       __okgilAuth.user = b.res.me;
+      window.__snapUser = 'set';
+    }else{
+      window.__snapUser = (b.res && b.res.me ? 'had-user-or-nok' : 'no-me');
     }
-  }catch(eU){}
+  }catch(eU){ window.__snapUser = 'err'; }
   S.bootCached = true;
   S.cachedAt = Number(b.at) || 0;
   var lv = snapLoad(LS_LIVE_SNAP);
