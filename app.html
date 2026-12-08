@@ -3612,6 +3612,33 @@ function menuCacheId(){
     return String(u.id || u.name || '');
   }catch(e){ return ''; }
 }
+/* ===== v4.13.25 — 서버가 확인한 '내 계정·권한'을 기기에 저장해 둔다 ========================
+ * 왜: 판매메뉴 저장본을 그리려면 계정과 menu 권한을 알아야 하는데, 새로 연 화면에서는
+ *   부트(getBootstrap) 응답이 올 때까지 그 값을 모른다(로그인 응답에는 me 가 없을 때도 있다).
+ *   그래서 부트 저장값의 모양에 기대지 않고, 서버가 준 me( id·name·role·perms )를 따로 적어 두고
+ *   다음 실행에서 즉시 되살린다. 되살린 권한은 잠금·로그아웃(__okgilLockApp) 때 지우고,
+ *   서버가 '권한 없음'이라고 하면 menuCachePurge() 가 판매메뉴 표까지 함께 지운다.
+ * ====================================================================================== */
+var LS_ME_SNAP = 'okgil.me.v1';
+function meSnapSave(me){
+  try{
+    if(!me || !me.id) return;
+    localStorage.setItem(LS_ME_SNAP, JSON.stringify({ id: me.id, name: me.name, role: me.role,
+                                                      perms: me.perms || {}, at: Date.now() }));
+  }catch(e){}
+}
+function meSnapRestore(){
+  try{
+    if(!(__okgilAuth && __okgilAuth.tok)) return false;
+    if(__okgilAuth.user) return false;
+    var o = JSON.parse(localStorage.getItem(LS_ME_SNAP) || 'null');
+    if(!o || !o.id || !o.at) return false;
+    if((Date.now() - Number(o.at)) > MENU_CACHE_MAX_AGE_MS) return false;
+    __okgilAuth.user = { id: o.id, name: o.name, role: o.role, perms: o.perms || {} };
+    window.__meSnap = 'set';
+    return true;
+  }catch(e){ window.__meSnap = 'err'; return false; }
+}
 function menuCacheSave(){
   try{
     var id = menuCacheId();
@@ -3719,6 +3746,8 @@ function __okgilStart(){
   if(S._started) return;
   S._started = true;
   S.needAuth = false;
+  /* v4.13.25 — 저장해 둔 계정·권한을 먼저 되살린다(서버 응답 전에 판매메뉴 저장본을 그릴 수 있게). */
+  try{ meSnapRestore(); }catch(eMR){}
   if(!S.ready){
     /* v4.13.1 — 저장해 둔 값이 있으면 그 값으로 첫 화면을 먼저 그리고(핑크 로딩을 바로 걷는다),
        새 값은 뒤이어 받아 같은 자리에 채운다. */
@@ -3742,7 +3771,8 @@ window.__okgilPeekApp = function(){
   try{ renderSoon(); }catch(e){}
 };
 window.__okgilEnterApp = function(user){
-  if(user){ __okgilAuth.user = user; }
+  if(user){ __okgilAuth.user = user; try{ meSnapSave(user); }catch(eMS){}
+            try{ if(__okgilAuth && __okgilAuth.user) window.__meSnap = 'login'; }catch(eMS2){} }
   try{ __okgilAuth.tok = (window.__okgilGate && window.__okgilGate.token) ? window.__okgilGate.token() : __okgilAuth.tok; }catch(e){}
   try{ S.loadErr = null; }catch(e){}
   try{ if(user && !S.author){ S.author = user.name; } }catch(e){}
@@ -3758,6 +3788,7 @@ window.__okgilLockApp = function(){
   }catch(e){}
   try{ localStorage.removeItem('okgil.bootSnap.v1'); localStorage.removeItem('okgil.liveSnap.v1'); }catch(e){}
   try{ localStorage.removeItem('okgil.catalog.v1'); }catch(e){}   /* v4.13.19 — 판매가 저장분도 함께 지운다 */
+  try{ localStorage.removeItem('okgil.me.v1'); }catch(e){}        /* v4.13.25 — 계정·권한 저장분도 함께 지운다 */
   try{ render(); }catch(e){}
 };
 
@@ -4970,6 +5001,7 @@ function loadBootstrap(quiet){
       return;
     }
     if(res && res.me){ __okgilAuth.user = res.me; }
+    try{ if(res && res.me) meSnapSave(res.me); }catch(eMS2){}
     /* v4.13.25 — 서버가 '이 계정은 판매메뉴 권한 없음'이라고 하면, 저장본으로 먼저 그렸던 표를 즉시 지운다. */
     try{ if(res && res.me && !can('menu')) menuCachePurge(); }catch(ePG){}
     /* v4.13.19 — 권한을 알게 된 이 순간, 기기에 저장된 판매메뉴를 먼저 꽂는다
