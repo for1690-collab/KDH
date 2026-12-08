@@ -25,8 +25,9 @@
   var P;
   try{ P = window.__okgilPerf = window.__okgilPerf || { t: performance.now(), marks: {} }; }
   catch(e){ P = { t: 0, marks: {} }; }
-  var out = window.__okgilEarly = { boot: null, live: null, usedBoot: false, usedLive: false,
-                                    sentAt: null, avail: null, waited: 0, noAuth: false };
+  var out = window.__okgilEarly = { boot: null, live: null, catalog: null,
+                                    usedBoot: false, usedLive: false, usedCatalog: false,
+                                    sentAt: null, avail: null, waited: 0, noAuth: false };   /* v4.13.25 — 판매메뉴(catalogjs)도 함께 선행 요청 */
   var GAS = /(^|\.)googleusercontent\.com$/i.test(location.hostname) || location.hostname === 'script.google.com';
   function fire(fn, arg){
     return new Promise(function(resolve){
@@ -34,7 +35,8 @@
         google.script.run
           .withSuccessHandler(function(v){
             try{ if(fn === 'getBootstrap') P.marks.bootResp = performance.now();
-                 else if(fn === 'getLive') P.marks.liveResp = performance.now(); }catch(e2){}
+                 else if(fn === 'getLive') P.marks.liveResp = performance.now();
+                 else if(fn === 'getCatalog') P.marks.catResp = performance.now(); }catch(e2){}
             resolve({ ok: true, v: v });
           })
           .withFailureHandler(function(e){ resolve({ ok: false, e: e }); })
@@ -49,6 +51,9 @@
     try{ P.marks.earlySent = performance.now(); }catch(e){}
     out.boot = fire('getBootstrap', A.tok);
     out.live = fire('getLive', A.tok);
+    /* v4.13.25 — 판매메뉴도 부트와 동시에 나간다(부트 응답을 기다렸다 6초 비던 것을 줄인다).
+       서버 getCatalog 가 토큰과 권한(menu)을 확인한 뒤에만 값을 주므로 먼저 물어도 열리는 정보는 없다. */
+    out.catalog = fire('getCatalog', A.tok);
   }
   function takeFromHost(which){
     try{
@@ -66,10 +71,11 @@
         if(done) return; done = true;
         try{ if(tag && tag.parentNode) tag.parentNode.removeChild(tag); }catch(e){}
         try{ if(task === 'bootjs') P.marks.bootResp = performance.now();
+             else if(task === 'catalogjs') P.marks.catResp = performance.now();
              else P.marks.liveResp = performance.now(); }catch(e2){}
         resolve(isErr ? { ok: false, e: v } : { ok: true, v: v });
       }
-      var cb = '__okgilJs' + (task === 'bootjs' ? 'B' : 'L') + Math.floor(Math.random() * 1e8);
+      var cb = '__okgilJs' + (task === 'bootjs' ? 'B' : (task === 'catalogjs' ? 'C' : 'L')) + Math.floor(Math.random() * 1e8);
       window[cb] = function(v){
         fin(v);
         try{ setTimeout(function(){ try{ delete window[cb]; }catch(e){} }, 0); }catch(e){}
@@ -94,13 +100,14 @@
     var tries = 0;
     (function wait(){
       if(window.google && google.script && google.script.run){ start(); return; }
-      if(++tries > 100){ out.boot = jsonp('bootjs'); out.live = jsonp('livejs'); return; }
+      if(++tries > 100){ out.boot = jsonp('bootjs'); out.live = jsonp('livejs'); out.catalog = jsonp('catalogjs'); return; }
       out.waited = tries * 10;
       setTimeout(wait, 10);
     })();
   }else{
     out.boot = takeFromHost('boot') || jsonp('bootjs');
     out.live = takeFromHost('live') || jsonp('livejs');
+    out.catalog = takeFromHost('catalog') || jsonp('catalogjs');   /* v4.13.25 — 런처가 먼저 쏜 판매메뉴를 그대로 쓴다 */
   }
 })();
 
@@ -2830,7 +2837,7 @@ body[data-b-tab="home"] .b-hero{
       </div>
     </div>
 
-    <div class="gate-foot"><span id="gateVer">v4.13.24</span> · 옥길점 전용 · 승인된 직원만 사용할 수 있습니다</div>
+    <div class="gate-foot"><span id="gateVer">v4.13.25</span> · 옥길점 전용 · 승인된 직원만 사용할 수 있습니다</div>
   </div>
 </div>
 
@@ -3587,6 +3594,17 @@ function meName(){ try{ return (__okgilAuth.user && __okgilAuth.user.name) || ''
  * ======================================================================================== */
 var LS_MENU_CACHE = 'okgil.catalog.v1';
 var _catalogFromCache = false;
+var MENU_CACHE_MAX_AGE_MS = 30 * 24 * 60 * 60 * 1000;   /* v4.13.25 — 한 달 지난 저장값은 쓰지 않는다 */
+/* v4.13.25 — 패치 버전이 올라가도 같은 배포 계열(v4.13.x)이면 표 구조가 같다.
+ *  v4.13.19~24 는 저장값의 ver 이 APP_VER 과 다르면 무조건 버려서, 앱을 새로 올릴 때마다
+ *  첫 진입이 서버 응답(약 6초)을 기다렸다. 계열이 바뀌면(v4.14) 예전처럼 버린다. */
+function menuCacheVerOk(v){
+  var now = String(APP_VER).split(' ')[0];
+  v = String(v || '');
+  if(v === now) return true;
+  function fam(s){ var a = s.split('.'); return a.length >= 2 ? a[0] + '.' + a[1] : s; }
+  return !!v && fam(v) === fam(now);
+}
 function menuCacheId(){
   try{
     var u = __okgilAuth && __okgilAuth.user;
@@ -3604,6 +3622,14 @@ function menuCacheSave(){
     localStorage.setItem(LS_MENU_CACHE, s);
   }catch(e){}
 }
+/** v4.13.25 — 서버가 '판매메뉴 권한 없음'이라고 하면 저장본으로 그린 표를 즉시 지운다(권한 회수 대응). */
+function menuCachePurge(){
+  try{
+    MENU_RAW = []; MENU = []; MENU_LIST = {}; PRICE_RAW = []; PRICE = {};
+    _catalogReady = false; _catalogFromCache = false;
+    localStorage.removeItem(LS_MENU_CACHE);
+  }catch(e){}
+}
 function menuCacheApply(){
   try{
     if(_catalogReady && !_catalogFromCache) return false;   /* 서버에서 받은 최신 표를 저장값으로 덮지 않는다 */
@@ -3611,8 +3637,9 @@ function menuCacheApply(){
     var id = menuCacheId();
     if(!id) return false;
     var o = JSON.parse(localStorage.getItem(LS_MENU_CACHE) || 'null');
-    if(!o || !o.m || !o.m.length || o.id !== id) return false;
-    if(o.ver !== String(APP_VER).split(' ')[0]) return false;   /* 앱 버전이 바뀌면 표 구조가 달라질 수 있다 */
+    if(!o || !o.m || !o.m.length || o.id !== id) return false;   /* 계정 불일치는 그대로 막는다 */
+    if(!menuCacheVerOk(o.ver)) return false;                     /* 계열이 다른 표만 버린다(v4.13.25) */
+    if(o.at && (Date.now() - Number(o.at)) > MENU_CACHE_MAX_AGE_MS) return false;
     MENU_RAW = o.m;
     MENU_LIST = o.l || {};
     if(o.p && o.p.length) PRICE_RAW = o.p;
@@ -3620,6 +3647,7 @@ function menuCacheApply(){
     try{ if(o.p && o.p.length) buildPrice_(); }catch(eP){}
     _catalogReady = true;
     _catalogFromCache = true;
+    try{ if(window.__okgilPerf) window.__okgilPerf.marks.catCache = performance.now(); }catch(eM){}   /* v4.13.25 — 계측 */
     return true;
   }catch(e){ return false; }
 }
@@ -3634,28 +3662,55 @@ function buildCatalog_(c){
   S._livePrice = null;
   _catalogReady = true;
   _catalogFromCache = false;
+  try{ if(window.__okgilPerf) window.__okgilPerf.marks.catPaint = performance.now(); }catch(eQ){}   /* v4.13.25 — 계측 */
   try{ menuCacheSave(); }catch(e){}   /* v4.13.19 — 다음 실행은 서버를 기다리지 않고 바로 그린다 */
   return true;
 }
-/** 판매메뉴·단가표 — 권한 menu 가 있을 때만 서버에서 받는다. */
-function loadCatalog(){
+/** v4.13.25 — 파일 맨 앞(__okgilEarly)에서 이미 나간 판매메뉴 요청을 한 번만 받아 쓴다. */
+function catalogEarly(){
+  try{
+    var E = window.__okgilEarly;
+    if(E && E.catalog && !E.usedCatalog){ E.usedCatalog = true; return E.catalog; }
+  }catch(e){}
+  return null;
+}
+/** 판매메뉴·단가표 — 권한 menu 가 있을 때만 서버에서 받는다.
+ *  v4.13.25 — ① 이미 나간 선행 요청을 쓰고 ② 부트와 동시에 나가고 ③ 실패하면 두 번 더 받는다. */
+function loadCatalog(tryN){
   /* v4.13.19 — 기기 저장값으로 먼저 그렸으면(_catalogFromCache) 서버 값으로 한 번 더 받아 맞춘다. */
   if((_catalogReady && !_catalogFromCache) || _catalogLoading) return Promise.resolve(_catalogReady);
-  if(!can('menu')) return Promise.resolve(false);
+  var early = catalogEarly();
+  /* 권한을 아직 모르는 첫 진입이라도, 토큰으로 이미 나간 선행 요청이 있으면 그 응답을 쓴다.
+     서버(getCatalog)가 토큰과 권한을 확인하고 내려 준 값이므로 그대로 그려도 된다. */
+  if(!can('menu') && !early) return Promise.resolve(false);
   _catalogLoading = true;
   window.__catTry = (window.__catTry || 0) + 1;
   var p;
-  if(typeof google !== 'undefined' && google.script && google.script.run) p = call('getCatalog');
+  if(early) p = early.then(function(r){ return (r && r.ok) ? r.v : r; });
+  else if(typeof google !== 'undefined' && google.script && google.script.run) p = call('getCatalog');
   else if(window.__okgilJsonp) p = window.__okgilJsonp('catalogjs').then(function(r){ return (r && r.ok) ? r.v : r; });
   else p = call('getCatalog');
+  function retry(why){
+    var n = tryN || 0;
+    if(n >= 2) return false;
+    return new Promise(function(resolve){
+      setTimeout(function(){ resolve(loadCatalog(n + 1)); }, 1200);
+    });
+  }
   return p.then(function(r){
     _catalogLoading = false;
     if(xAuthFail(r)) return false;
     var good = buildCatalog_(r);
     window.__catOk = good;
-    if(good){ try{ renderSoon(); }catch(e){} }
-    return good;
-  }).catch(function(e){ _catalogLoading = false; window.__catErr = String(e); return false; });
+    if(good){ try{ renderSoon(); }catch(e){} return true; }
+    /* v4.13.25 — 콜드 스타트·일시 실패로 '판매메뉴 0종'에 남지 않게 1.2초 뒤 다시 받는다(최대 2회).
+       권한 없음(perm)·로그인 만료는 다시 받아도 같은 답이라 재시도하지 않는다. */
+    if(r && r.ok === false && r.auth) return false;
+    return retry();
+  }).catch(function(e){
+    _catalogLoading = false; window.__catErr = String(e);
+    return retry();
+  });
 }
 /** 로그인 직후 — 데이터를 처음 받아 온다. */
 function __okgilStart(){
@@ -3667,6 +3722,10 @@ function __okgilStart(){
        새 값은 뒤이어 받아 같은 자리에 채운다. */
     try{ if(bootFromSnap()){ try{ hideSplash(); xPaintOnce(true); }catch(eH){} renderSoon(); } }catch(e){}
   }
+  /* v4.13.25 — 저장값으로 권한을 되살린 그 자리에서 기기 판매메뉴를 먼저 꽂는다(서버 응답 전 0초 표시).
+     서버 표가 도착하면 같은 자리를 최신값으로 덮는다. */
+  try{ if(menuCacheApply()){ S._rHTML = null; renderSoon(); } }catch(eMC){}
+  /* v4.13.25 — 판매메뉴 요청은 부트(getBootstrap) 응답을 기다리지 않고 동시에 나간다. */
   setTimeout(function(){ try{ loadCatalog(); }catch(e){} }, 0);
   /* v4.13.19 — [자료] 첫 진입에 레시피가 늦게 도착해 화면을 다시 그리던 것 방지 */
   setTimeout(function(){ try{ ensureRecipes(); }catch(e){} }, 900);
@@ -3884,7 +3943,7 @@ function buildPrice_(){
   for (var _pi = 0; _pi < PRICE_RAW.length; _pi++) { PRICE[PRICE_RAW[_pi][0]] = PRICE_RAW[_pi][1]; }
 }
 buildPrice_();
-var APP_VER = 'v4.13.24 겨울간식 붕어빵 POS 메뉴명 정합(팥듬뿍·슈듬뿍) · 태블릿 가로 최적화(폭 1203·홈 3단·발주 3단·메뉴 5열·공지 2단) · 판매메뉴 즉시 표시 · 레시피 미리 받기 · 신메뉴 레시피 제조 순서 복원(홀리데이 시즌1 3종)';var S = {
+var APP_VER = 'v4.13.25 판매메뉴 즉시 로딩(기기 저장분 버전 유지·부트와 병렬 요청·실패 시 2회 재시도) · 겨울간식 붕어빵 POS 메뉴명 정합(팥듬뿍·슈듬뿍) · 태블릿 가로 최적화 · 레시피 미리 받기 · 홀리데이 시즌1 3종 제조 순서';var S = {
   tab:'stock',
   xApplyNeeds: [],   /* v4.12.27 — 재고 이름이 맞지 않아 수량을 넣지 못한 품목(서버 needs) */
   notices:[],
@@ -4813,6 +4872,14 @@ function bootFromSnap(){
   if((Date.now() - Number(b.at)) > SNAP_MAX_AGE_MS) return false;
   if(!b.res.ok || !((b.res.items || []).length)) return false;
   try{ applyBootstrap(b.res, true); }catch(e){ return false; }
+  /* v4.13.25 — 저장값의 사용자(권한)를 되살린다. 그래야 서버 응답 전에도 기기 판매메뉴 저장본을
+     권한 확인(can('menu'))을 거쳐 바로 그릴 수 있다. 저장값은 서버가 토큰을 확인하고 내려 준
+     값 그대로이고, 잠금·로그아웃(__okgilLockApp) 때 함께 지운다. 토큰이 없으면 되살리지 않는다. */
+  try{
+    if(b.res && b.res.me && b.res.me.id && __okgilAuth && __okgilAuth.tok && !__okgilAuth.user){
+      __okgilAuth.user = b.res.me;
+    }
+  }catch(eU){}
   S.bootCached = true;
   S.cachedAt = Number(b.at) || 0;
   var lv = snapLoad(LS_LIVE_SNAP);
@@ -4898,9 +4965,13 @@ function loadBootstrap(quiet){
       return;
     }
     if(res && res.me){ __okgilAuth.user = res.me; }
+    /* v4.13.25 — 서버가 '이 계정은 판매메뉴 권한 없음'이라고 하면, 저장본으로 먼저 그렸던 표를 즉시 지운다. */
+    try{ if(res && res.me && !can('menu')) menuCachePurge(); }catch(ePG){}
     /* v4.13.19 — 권한을 알게 된 이 순간, 기기에 저장된 판매메뉴를 먼저 꽂는다
        (서버 표는 뒤이어 도착해 같은 자리를 맞춘다). */
     try{ if(menuCacheApply()) S._rHTML = null; }catch(eMC){}
+    /* v4.13.25 — 선행 요청으로 이미 표를 받아 두었으면, 이제 계정을 아니 저장해 둔다(다음 진입 0초). */
+    try{ if(_catalogReady && !_catalogFromCache) menuCacheSave(); }catch(eMS){}
     /* v4.13.0 — 서버가 알려 준 권한으로 판매메뉴 표를 받는다(첫 로그인 뒤 여기서 처음 받는다). */
     try{ loadCatalog(); }catch(eC){}
     applyBootstrap(res, false);

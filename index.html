@@ -90,6 +90,9 @@
     }
     make('bootjs', 'boot');
     make('livejs', 'live');
+    /* v4.13.25 — 판매메뉴(301종)도 부트와 동시에 먼저 받아 둔다. 앱이 자료 탭을 그릴 때
+       부트 응답을 기다렸다 6초 비던 시간을 줄인다. 토큰이 없으면 위에서 이미 막혔다. */
+    make('catalogjs', 'catalog');
     window.__okgilEarlyTake = function (which) { return box[which] || null; };
   })();
   </script>
@@ -198,7 +201,7 @@
        첫 데이터는 앱이 직접 JSONP 로 받고, 저장만 아래 다리(앱스크립트 ?task=bridge)로 간다. -->
   <iframe
     id="app-frame"
-    src="app.html?v=4211"
+    src="app.html?v=4212"
     allow="clipboard-read; clipboard-write; camera"
   ></iframe>
 
