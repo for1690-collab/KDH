@@ -2838,7 +2838,7 @@ body[data-b-tab="home"] .b-hero{
       </div>
     </div>
 
-    <div class="gate-foot"><span id="gateVer">v4.13.26</span> · 옥길점 전용 · 승인된 직원만 사용할 수 있습니다</div>
+    <div class="gate-foot"><span id="gateVer">v4.13.27</span> · 옥길점 전용 · 승인된 직원만 사용할 수 있습니다</div>
   </div>
 </div>
 
@@ -3948,7 +3948,7 @@ function isPriceTbd(n){ return PRICE_TBD.indexOf(String(n == null ? '' : n)) >= 
    '재고 충분'으로 보이면 안 되므로 단가 유무와 상관없이 따로 묶는다. */
 var NEW_ORD = ['치즈마스카포네파우더(800g)', '고구마맛탕(1kg/pk)', '종이호일', '바나프레소보틀병(1.1L)',
                '팥붕어빵(20ea/pk)', '슈크림붕어빵(20ea/pk)', '호떡볼(900g)', '십원빵(20ea/pk)', 'B어묵탕(10ea/pk)',
-               '꿀생강차(1kg)'];   /* v4.13.22 — 1380 신규 원재료 1종(발주 12/9~) */
+               '꿀생강차(1kg)', '시럽펌프(7ml)'];   /* v4.13.27 — 866 통합 시럽펌프(7ml) 1종(재고 소진 후 공급) */
 function isNewOrd(n){ return NEW_ORD.indexOf(String(n == null ? '' : n)) >= 0; }
 /* v4.13.14 — 출시 예정 메뉴 표기. 판매 카드에 '12/8 출시'를 붙이고, 출시일이 지나면 저절로 사라진다
    (그 뒤에는 기존 NEW 배지가 그대로 남는다). 날짜는 기기 시간대와 무관하게 한국 날짜로 본다. */
@@ -3980,7 +3980,7 @@ function buildPrice_(){
   for (var _pi = 0; _pi < PRICE_RAW.length; _pi++) { PRICE[PRICE_RAW[_pi][0]] = PRICE_RAW[_pi][1]; }
 }
 buildPrice_();
-var APP_VER = 'v4.13.26 공지 1379 겨울간식 4종 홍보물 PDF 2종·포스터 이미지, 신규 발주품 7종 제품 이미지 · 판매메뉴 즉시 로딩(기기 저장분 버전 유지·부트와 병렬 요청·실패 시 2회 재시도) · 겨울간식 붕어빵 POS 메뉴명 정합(팥듬뿍·슈듬뿍) · 태블릿 가로 최적화 · 레시피 미리 받기 · 홀리데이 시즌1 3종 제조 순서';var S = {
+var APP_VER = 'v4.13.27 공지 866 부재료 변경 안내(시럽펌프 3종 → 통합 시럽펌프 7ml · 출고가 3,100원 VAT별도 → 발주 3,410원), 시럽펌프 정량 매뉴얼에 변경 안내 · 공지 1379 겨울간식 4종 홍보물 PDF 2종·포스터 이미지, 신규 발주품 7종 제품 이미지 · 판매메뉴 즉시 로딩(기기 저장분 버전 유지·부트와 병렬 요청·실패 시 2회 재시도) · 겨울간식 붕어빵 POS 메뉴명 정합(팥듬뿍·슈듬뿍) · 태블릿 가로 최적화 · 레시피 미리 받기 · 홀리데이 시즌1 3종 제조 순서';var S = {
   tab:'stock',
   xApplyNeeds: [],   /* v4.12.27 — 재고 이름이 맞지 않아 수량을 넣지 못한 품목(서버 needs) */
   notices:[],
@@ -4783,7 +4783,7 @@ var RECIPES_FILE = 'recipes.757249c4.json';   /* v4.13.19 기준 — 베이커�
 /* v4.13.14 — 공지 팩은 깃허브 공개 저장소(data/docs.*.json)에서 받지 않는다.
    그 파일에 매장 판매가·발주 단가·본사 공문 원문이 들어 있어 로그인 없이도 열렸다.
    지금은 로그인한 기기에서만 서버 call('getDocs') 로 받는다. DOCS_VER 이 바뀌면 기기 사본을 버리고 새로 받는다. */
-var DOCS_VER = '1b45ce3e';
+var DOCS_VER = 'c58d7063';
 var LS_RECIPE_PACK = 'okgil.recipePack.v1';
 var LS_DOCS_PACK = 'okgil.docsPack.v1';
 var _packWait = {}, _recipeReady = false, _recipeLoading = false, _recipeErr = '', _docsTried = false, _docsWait = null;
