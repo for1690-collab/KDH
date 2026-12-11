@@ -2838,7 +2838,7 @@ body[data-b-tab="home"] .b-hero{
       </div>
     </div>
 
-    <div class="gate-foot"><span id="gateVer">v4.13.29</span> · 옥길점 전용 · 승인된 직원만 사용할 수 있습니다</div>
+    <div class="gate-foot"><span id="gateVer">v4.13.30</span> · 옥길점 전용 · 승인된 직원만 사용할 수 있습니다</div>
   </div>
 </div>
 
@@ -3980,7 +3980,7 @@ function buildPrice_(){
   for (var _pi = 0; _pi < PRICE_RAW.length; _pi++) { PRICE[PRICE_RAW[_pi][0]] = PRICE_RAW[_pi][1]; }
 }
 buildPrice_();
-var APP_VER = 'v4.13.29 공지 868 키오스크 화면통합·결제수단 화면 변경(12/10 17시 · 카드결제 상단·자주 쓰는 결제수단 2개 자동·포장방법 그림 2칸),  공지 867 2027 브랜드 컬러·브랜드명 변경(핑크 #FC657E → 버건디 #802E42 · banapresso → BANA COFFEE · 기존 매장 교체 의무 없음), 자료실 최신본 표기(261208·261210), 판매메뉴 +빅바나 디카페인 저당 크리미라떼 1종 · 공지 866 부재료 변경 안내(시럽펌프 3종 → 통합 시럽펌프 7ml · 출고가 3,100원 VAT별도 → 발주 3,410원), 시럽펌프 정량 매뉴얼에 변경 안내 · 공지 1379 겨울간식 4종 홍보물 PDF 2종·포스터 이미지, 신규 발주품 7종 제품 이미지 · 판매메뉴 즉시 로딩(기기 저장분 버전 유지·부트와 병렬 요청·실패 시 2회 재시도) · 겨울간식 붕어빵 POS 메뉴명 정합(팥듬뿍·슈듬뿍) · 태블릿 가로 최적화 · 레시피 미리 받기 · 홀리데이 시즌1 3종 제조 순서';var S = {
+var APP_VER = 'v4.13.30 공지 868 원본 첨부 이미지 3장 반영(결제수단 펼침 전/후 · 포장방법 그림 2칸),  공지 868 키오스크 화면통합·결제수단 화면 변경(12/10 17시 · 카드결제 상단·자주 쓰는 결제수단 2개 자동·포장방법 그림 2칸),  공지 867 2027 브랜드 컬러·브랜드명 변경(핑크 #FC657E → 버건디 #802E42 · banapresso → BANA COFFEE · 기존 매장 교체 의무 없음), 자료실 최신본 표기(261208·261210), 판매메뉴 +빅바나 디카페인 저당 크리미라떼 1종 · 공지 866 부재료 변경 안내(시럽펌프 3종 → 통합 시럽펌프 7ml · 출고가 3,100원 VAT별도 → 발주 3,410원), 시럽펌프 정량 매뉴얼에 변경 안내 · 공지 1379 겨울간식 4종 홍보물 PDF 2종·포스터 이미지, 신규 발주품 7종 제품 이미지 · 판매메뉴 즉시 로딩(기기 저장분 버전 유지·부트와 병렬 요청·실패 시 2회 재시도) · 겨울간식 붕어빵 POS 메뉴명 정합(팥듬뿍·슈듬뿍) · 태블릿 가로 최적화 · 레시피 미리 받기 · 홀리데이 시즌1 3종 제조 순서';var S = {
   tab:'stock',
   xApplyNeeds: [],   /* v4.12.27 — 재고 이름이 맞지 않아 수량을 넣지 못한 품목(서버 needs) */
   notices:[],
@@ -4783,7 +4783,7 @@ var RECIPES_FILE = 'recipes.757249c4.json';   /* v4.13.19 기준 — 베이커�
 /* v4.13.14 — 공지 팩은 깃허브 공개 저장소(data/docs.*.json)에서 받지 않는다.
    그 파일에 매장 판매가·발주 단가·본사 공문 원문이 들어 있어 로그인 없이도 열렸다.
    지금은 로그인한 기기에서만 서버 call('getDocs') 로 받는다. DOCS_VER 이 바뀌면 기기 사본을 버리고 새로 받는다. */
-var DOCS_VER = '8b1f96a5';
+var DOCS_VER = '6e472a02';
 var LS_RECIPE_PACK = 'okgil.recipePack.v1';
 var LS_DOCS_PACK = 'okgil.docsPack.v1';
 var _packWait = {}, _recipeReady = false, _recipeLoading = false, _recipeErr = '', _docsTried = false, _docsWait = null;
