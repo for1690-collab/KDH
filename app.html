@@ -6617,7 +6617,7 @@ document.addEventListener('click', function(ev){
   else if(act === 'libBack'){ libBack(); }
   else if(act === 'libDoc'){ LS.d = Number(el.getAttribute('data-v')); renderLib(); }
   else if(act === 'libDown'){ libDown(el); }
-  else if(act === 'libPage'){ LS.d = LS.d; var g0 = LIBG[LS.g], d0 = g0.docs[LS.d]; var k0 = d0.k === 'm' ? ['m1'] : (function(){ var a0=[]; for(var i0=1;i0<=d0.n;i0++) a0.push(d0.k+i0); return a0; })(); var pi = Number(el.getAttribute('data-v')) - 1; openViewer(k0[pi], [0,0,1,1], d0.t + ' · p.' + (pi+1), k0, pi); }
+  else if(act === 'libPage'){ libPage(Number(el.getAttribute('data-v'))); }
 });
 
 /* ================= v4.4 매장현황 [현황] 탭 =============================
@@ -9112,12 +9112,14 @@ function libDocPage(docKey, n){
   for(var i = 1; i <= n; i++) keys.push(docKey === 'm' ? 'm1' : docKey + i);
   return keys;
 }
-function libPage(i){
+function libPage(n){
   var g = LIBG[LS.g];
   var d = g.docs[LS.d];
   var keys = libDocPage(d.k, d.n);
-  openViewer(keys[0], [0,0,1,1], d.t + ' · p.1', keys, 0);
-  VS.keys = keys; VS.idx = 0; VS.k = keys[0]; VS.t = d.t + ' · p.1'; VS.f = d.f || ''; VS.fn = d.fn || d.t;
+  var i = Math.max(0, Math.min(keys.length - 1, (Number(n) || 1) - 1));
+  openViewer(keys[i], [0,0,1,1], d.t + ' · p.' + (i + 1), keys, i);
+  VS.keys = keys; VS.idx = i; VS.k = keys[i]; VS.t = d.t + ' · p.' + (i + 1);
+  VS.f = d.f || ''; VS.fn = d.fn || d.t;
   drawViewer();
 }
 /* v4.13.32 — 레시피 묶음 PDF 내려받기. 행 클릭(libGroup/libDoc)과 겹치지 않게 버튼 자신이 data-act 를 갖는다. */
