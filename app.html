@@ -531,6 +531,7 @@ input:focus,textarea:focus,select:focus{border-color:var(--accent);box-shadow:0 
 .ldlbar{padding:8px 12px;background:var(--surface);border-bottom:1px solid var(--line);margin:0}
 .ldbtn{display:inline-flex;align-items:center;gap:5px;height:31px;padding:0 10px;border-radius:9px;border:1px solid var(--line);background:var(--surface2);color:var(--brown);font-size:11.5px;font-weight:750}
 .ldbtn:active{background:#EFE6DA}
+.x-lib-item{margin-bottom:8px}
 .ldbtn .x-i{width:13px;height:13px;stroke-width:2.4}
 .rvbtn.rvdown .x-i{width:17px;height:17px;stroke-width:2.4}
 .lsub{display:flex;gap:6px;overflow-x:auto;padding:8px 12px;background:var(--surface);border-bottom:1px solid var(--line)}
@@ -13189,15 +13190,17 @@ function xResSegCenter(){
   }catch(e){}
 }
 function bRecipeList(){
-  var h = '<div class="x-note" style="padding:2px 3px">최신본 · 묶음을 누르면 원본 페이지가 열립니다.</div>';
+  var h = '<div class="x-note" style="padding:2px 3px">최신본 · 묶음을 누르면 원본 페이지가 열리고, 아래 버튼으로 PDF를 바로 내려받을 수 있습니다.</div>';
   h += '<div class="lib-grid">';   /* v4.13.20 — 태블릿 가로 2단 */
   (LIBG || []).forEach(function(g, i){
     var pages = 0;
     g.docs.forEach(function(d){ pages += d.n; });
-    h += '<button class="x-li" style="background:#FFF;border-radius:14px;border:1px solid var(--b-line);margin-bottom:8px"'
+    h += '<div class="x-lib-item">'
+      + '<button class="x-li" style="background:#FFF;border-radius:14px;border:1px solid var(--b-line);margin-bottom:0"'
       + ' data-act="xbLib" data-v="' + i + '">' + ic('book')
       + '<div class="x-li-t"><b>' + esc(g.t) + '</b><span>' + esc(g.s) + '</span></div>'
-      + '<div class="x-li-r">' + pages + '쪽</div>' + ic('chev', 'x-go') + '</button>';
+      + '<div class="x-li-r">' + pages + '쪽</div>' + ic('chev', 'x-go') + '</button>'
+      + libDownBtns(g) + '</div>';   /* v4.13.32 — 묶음마다 PDF 내려받기 */
   });
   return h + '</div>';
 }
