@@ -526,6 +526,13 @@ input:focus,textarea:focus,select:focus{border-color:var(--accent);box-shadow:0 
 .lgroup b{font-size:15.5px;font-weight:800;display:block}
 .lgroup span{display:block;font-size:11.5px;color:var(--muted);margin-top:3px;line-height:1.4}
 .lgroup .lcount{font-size:12px;font-weight:800;color:var(--brown);background:var(--surface2);border-radius:9px;padding:5px 9px;flex:0 0 auto}
+.lgroup{flex-wrap:wrap}
+.ldl{flex:0 0 100%;display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.ldlbar{padding:8px 12px;background:var(--surface);border-bottom:1px solid var(--line);margin:0}
+.ldbtn{display:inline-flex;align-items:center;gap:5px;height:31px;padding:0 10px;border-radius:9px;border:1px solid var(--line);background:var(--surface2);color:var(--brown);font-size:11.5px;font-weight:750}
+.ldbtn:active{background:#EFE6DA}
+.ldbtn .x-i{width:13px;height:13px;stroke-width:2.4}
+.rvbtn.rvdown .x-i{width:17px;height:17px;stroke-width:2.4}
 .lsub{display:flex;gap:6px;overflow-x:auto;padding:8px 12px;background:var(--surface);border-bottom:1px solid var(--line)}
 .lsub::-webkit-scrollbar{display:none}
 .lback{flex:0 0 auto;height:36px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:#FFF;color:var(--brown);font-size:12.5px;font-weight:750;white-space:nowrap}
@@ -2838,7 +2845,7 @@ body[data-b-tab="home"] .b-hero{
       </div>
     </div>
 
-    <div class="gate-foot"><span id="gateVer">v4.13.31</span> · 옥길점 전용 · 승인된 직원만 사용할 수 있습니다</div>
+    <div class="gate-foot"><span id="gateVer">v4.13.32</span> · 옥길점 전용 · 승인된 직원만 사용할 수 있습니다</div>
   </div>
 </div>
 
@@ -3363,6 +3370,7 @@ body.gated #gate{display:block}
     <button class="rvbtn" data-act="rvZoomOut">－</button>
     <span class="rvz" id="rvZoom">1.0x</span>
     <button class="rvbtn" data-act="rvZoomIn">＋</button>
+    <button class="rvbtn rvdown" data-act="libDown" id="rvDown" aria-label="PDF 내려받기" hidden><svg class="x-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/></svg></button>
   </div>
   <div class="rvscroll" id="rvScroll"><div id="rvInner"></div></div>
 </div>
@@ -3980,7 +3988,7 @@ function buildPrice_(){
   for (var _pi = 0; _pi < PRICE_RAW.length; _pi++) { PRICE[PRICE_RAW[_pi][0]] = PRICE_RAW[_pi][1]; }
 }
 buildPrice_();
-var APP_VER = 'v4.13.31 레시피 자료실 원본 PDF 5종 반영(Bana 레시피북 261208 20oz·24oz, 간편레시피 261208 20oz·24oz, 안전보관일 종합본 261210),  공지 868 원본 첨부 이미지 3장 반영(결제수단 펼침 전/후 · 포장방법 그림 2칸),  공지 868 키오스크 화면통합·결제수단 화면 변경(12/10 17시 · 카드결제 상단·자주 쓰는 결제수단 2개 자동·포장방법 그림 2칸),  공지 867 2027 브랜드 컬러·브랜드명 변경(핑크 #FC657E → 버건디 #802E42 · banapresso → BANA COFFEE · 기존 매장 교체 의무 없음), 자료실 최신본 표기(261208·261210), 판매메뉴 +빅바나 디카페인 저당 크리미라떼 1종 · 공지 866 부재료 변경 안내(시럽펌프 3종 → 통합 시럽펌프 7ml · 출고가 3,100원 VAT별도 → 발주 3,410원), 시럽펌프 정량 매뉴얼에 변경 안내 · 공지 1379 겨울간식 4종 홍보물 PDF 2종·포스터 이미지, 신규 발주품 7종 제품 이미지 · 판매메뉴 즉시 로딩(기기 저장분 버전 유지·부트와 병렬 요청·실패 시 2회 재시도) · 겨울간식 붕어빵 POS 메뉴명 정합(팥듬뿍·슈듬뿍) · 태블릿 가로 최적화 · 레시피 미리 받기 · 홀리데이 시즌1 3종 제조 순서';var S = {
+var APP_VER = 'v4.13.32 레시피 탭 261208/261210 페이지 이미지 최신화·레시피 6묶음 PDF 내려받기(간편·종합·안전보관일·베이커리·베이직액·개별),  레시피 자료실 원본 PDF 5종 반영(Bana 레시피북 261208 20oz·24oz, 간편레시피 261208 20oz·24oz, 안전보관일 종합본 261210),  공지 868 원본 첨부 이미지 3장 반영(결제수단 펼침 전/후 · 포장방법 그림 2칸),  공지 868 키오스크 화면통합·결제수단 화면 변경(12/10 17시 · 카드결제 상단·자주 쓰는 결제수단 2개 자동·포장방법 그림 2칸),  공지 867 2027 브랜드 컬러·브랜드명 변경(핑크 #FC657E → 버건디 #802E42 · banapresso → BANA COFFEE · 기존 매장 교체 의무 없음), 자료실 최신본 표기(261208·261210), 판매메뉴 +빅바나 디카페인 저당 크리미라떼 1종 · 공지 866 부재료 변경 안내(시럽펌프 3종 → 통합 시럽펌프 7ml · 출고가 3,100원 VAT별도 → 발주 3,410원), 시럽펌프 정량 매뉴얼에 변경 안내 · 공지 1379 겨울간식 4종 홍보물 PDF 2종·포스터 이미지, 신규 발주품 7종 제품 이미지 · 판매메뉴 즉시 로딩(기기 저장분 버전 유지·부트와 병렬 요청·실패 시 2회 재시도) · 겨울간식 붕어빵 POS 메뉴명 정합(팥듬뿍·슈듬뿍) · 태블릿 가로 최적화 · 레시피 미리 받기 · 홀리데이 시즌1 3종 제조 순서';var S = {
   tab:'stock',
   xApplyNeeds: [],   /* v4.12.27 — 재고 이름이 맞지 않아 수량을 넣지 못한 품목(서버 needs) */
   notices:[],
@@ -4029,7 +4037,7 @@ var GBY = {};
    음료는 빅바나와 같다(공지 1365). 빅바나 레시피가 있는 메뉴는 그 자료를, 없으면 기본 레시피를 연다. */
 var BOTTLE = {};
 var DECAF = {};
-var LIBG = [{"t":"간편 레시피","s":"20oz·24oz 간편레시피 2026.11.25 · 메뉴별 한 줄 레시피","docs":[{"t":"20oz 간편레시피","k":"G","n":11},{"t":"24oz 간편레시피","k":"H","n":11}]},{"t":"개별 레시피","s":"PDF 8건 (강남라떼·홍콩밀크티·옥수수+레몬·홍콩 베이커리·바나나·생귤 3종·고구마 4종·빅바나 3종)","docs":[{"t":"강남라떼","k":"g","n":3},{"t":"홍콩밀크티","k":"h","n":6},{"t":"옥수수+레몬","k":"c","n":6},{"t":"홍콩 베이커리","k":"b","n":4},{"t":"바나나","k":"n","n":8},{"t":"생귤 3종","k":"T","n":5},{"t":"고구마 4종","k":"Y","n":6},{"t":"빅바나 3종","k":"Z","n":3}]},{"t":"종합 레시피북","s":"(20oz 변경)·(24oz 유지) Bana 레시피북 2026.11.25","docs":[{"t":"20oz 레시피북","k":"B","n":53},{"t":"24oz 레시피북","k":"C","n":53}]},{"t":"베이커리·디저트","s":"사이드 메뉴 제조 레시피 (그릴·에어프라이어·전자레인지 2026.12.01)","docs":[{"t":"그릴","k":"K","n":4},{"t":"에어프라이어","k":"L","n":6},{"t":"전자레인지","k":"W","n":2}]},{"t":"베이직액 레시피","s":"베이직액·타피오카펄 조리 2026.11.12","docs":[{"t":"베이직액 레시피","k":"V","n":2}]},{"t":"안전보관일 종합본","s":"원자재 소비기한·안전보관일 2026.11.25","docs":[{"t":"안전보관일 종합본","k":"S","n":2}]}];
+var LIBG = [{"t":"간편 레시피","s":"20oz·24oz 간편레시피 2026.12.08 · 메뉴별 한 줄 레시피","docs":[{"t":"20oz 간편레시피","k":"G","n":11,"f":"https://for1690-collab.github.io/KDH/files/board/67/board_67_quick_recipe_20oz_261208.pdf","fn":"20oz 간편레시피_261208.pdf"},{"t":"24oz 간편레시피","k":"H","n":11,"f":"https://for1690-collab.github.io/KDH/files/board/67/board_67_quick_recipe_24oz_261208.pdf","fn":"24oz 간편레시피_261208.pdf"}]},{"t":"개별 레시피","s":"PDF 11건 (강남라떼·홍콩밀크티·옥수수+레몬·홍콩 베이커리·바나나·생귤 3종·고구마 4종·빅바나 3종·흑임자 3종·겨울간식 5종·홀리데이 3종)","docs":[{"t":"강남라떼","k":"g","n":3,"f":"https://for1690-collab.github.io/KDH/files/recipe/sig_gangnam.pdf","fn":"강남라떼 레시피.pdf"},{"t":"홍콩밀크티","k":"h","n":6,"f":"https://for1690-collab.github.io/KDH/files/recipe/sig_hongkong_milktea.pdf","fn":"홍콩밀크티 레시피.pdf"},{"t":"옥수수+레몬","k":"c","n":6,"f":"https://for1690-collab.github.io/KDH/files/recipe/sig_corn_lemon.pdf","fn":"옥수수+레몬 4종 레시피.pdf"},{"t":"홍콩 베이커리","k":"b","n":4,"f":"https://for1690-collab.github.io/KDH/files/recipe/sig_bakery_hongkong.pdf","fn":"홍콩 베이커리 4종 레시피.pdf"},{"t":"바나나","k":"n","n":8,"f":"https://for1690-collab.github.io/KDH/files/recipe/sig_banana4.pdf","fn":"바나나 4종 레시피.pdf"},{"t":"생귤 3종","k":"T","n":5,"f":"https://for1690-collab.github.io/KDH/files/recipe/sig_tangerine3.pdf","fn":"생귤 3종 레시피.pdf"},{"t":"고구마 4종","k":"Y","n":6,"f":"https://for1690-collab.github.io/KDH/files/recipe/sig_goguma4.pdf","fn":"고구마 4종 출시 레시피.pdf"},{"t":"빅바나 3종","k":"Z","n":3,"f":"https://for1690-collab.github.io/KDH/files/recipe/sig_bigvana3.pdf","fn":"빅바나 신규 3종 레시피.pdf"},{"t":"흑임자 3종","k":"X","n":5,"f":"https://for1690-collab.github.io/KDH/files/recipe/sig_heukimja3.pdf","fn":"흑임자 3종 레시피.pdf"},{"t":"겨울간식 5종","k":"DV","n":6,"f":"https://for1690-collab.github.io/KDH/files/notice/1376/notice_1376_winter5.pdf","fn":"겨울간식 5종 레시피.pdf"},{"t":"홀리데이 3종","k":"DH","n":7,"f":"https://for1690-collab.github.io/KDH/files/notice/1380/notice_1380_holiday1.pdf","fn":"홀리데이시즌1 음료 3종 레시피.pdf"}]},{"t":"종합 레시피북","s":"(20oz 변경)·(24oz 유지) Bana 레시피북 2026.12.08","docs":[{"t":"20oz 레시피북","k":"B","n":53,"f":"https://for1690-collab.github.io/KDH/files/board/19/board_19_recipebook_20oz_261208.pdf","fn":"(20oz 변경) Bana 레시피북_261208.pdf"},{"t":"24oz 레시피북","k":"C","n":53,"f":"https://for1690-collab.github.io/KDH/files/board/19/board_19_recipebook_24oz_261208.pdf","fn":"(24oz 유지) Bana 레시피북_261208.pdf"}]},{"t":"베이커리·디저트","s":"사이드 메뉴 제조 레시피 (그릴·에어프라이어·전자레인지 2026.12.01)","docs":[{"t":"그릴","k":"K","n":4,"f":"https://for1690-collab.github.io/KDH/files/board/44/board_44_bakery_grill_261201.pdf","fn":"베이커리 제조 레시피 (그릴) 261201.pdf"},{"t":"에어프라이어","k":"L","n":6,"f":"https://for1690-collab.github.io/KDH/files/board/44/board_44_bakery_airfryer_261201.pdf","fn":"베이커리 제조 레시피 (에어프라이어) 261201.pdf"},{"t":"전자레인지","k":"W","n":2,"f":"https://for1690-collab.github.io/KDH/files/board/44/board_44_bakery_microwave_261201.pdf","fn":"베이커리 제조 레시피 (전자레인지) 261201.pdf"}],"x":[{"t":"조리용 기기 사용 매뉴얼","f":"https://for1690-collab.github.io/KDH/files/board/44/board_44_cooking_device_manual.pdf","fn":"조리용 기기 사용 매뉴얼.pdf"}]},{"t":"베이직액 레시피","s":"베이직액·타피오카펄 조리 2026.11.12","docs":[{"t":"베이직액 레시피","k":"V","n":2,"f":"https://for1690-collab.github.io/KDH/files/board/22/board_22_basic_liquid_261112.pdf","fn":"베이직액 레시피_261112.pdf"}]},{"t":"안전보관일 종합본","s":"원자재 소비기한·안전보관일 2026.12.10","docs":[{"t":"안전보관일 종합본","k":"S","n":2,"f":"https://for1690-collab.github.io/KDH/files/board/20/board_20_safe_shelf_life_261210.pdf","fn":"안전보관일 종합본_261210.pdf"}]}];
 var CIRCLED = ['①','②','③','④','⑤','⑥','⑦','⑧','⑨','⑩'];
 var SHEET_URL = 'https://docs.google.com/spreadsheets/d/10v8a50gEf5Dr2zGGtllJuFiJxxuUtJZ4ci-_7SpZxZc/edit';
 var LS_AUTHOR = 'okgil.author';
@@ -4779,11 +4787,11 @@ function errMsg(e){
  *  · 받지 못하면 자료 탭·레시피는 '자료를 불러오는 중/실패'만 보이고 나머지 화면은 그대로 돈다.
  * ========================================================================= */
 var DATA_BASE = 'https://for1690-collab.github.io/KDH/data/';
-var RECIPES_FILE = 'recipes.757249c4.json';   /* v4.13.19 기준 — 베이커리 매뉴얼 2026.12.01판 · 겨울간식 5종 조리정보 갱신 */
+var RECIPES_FILE = 'recipes.6d9db962.json';   /* v4.13.32 — 261208·261210 판본 페이지 이미지·자르기 좌표 재계산 */
 /* v4.13.14 — 공지 팩은 깃허브 공개 저장소(data/docs.*.json)에서 받지 않는다.
    그 파일에 매장 판매가·발주 단가·본사 공문 원문이 들어 있어 로그인 없이도 열렸다.
    지금은 로그인한 기기에서만 서버 call('getDocs') 로 받는다. DOCS_VER 이 바뀌면 기기 사본을 버리고 새로 받는다. */
-var DOCS_VER = 'fba298da';
+var DOCS_VER = '43b49c11';
 var LS_RECIPE_PACK = 'okgil.recipePack.v1';
 var LS_DOCS_PACK = 'okgil.docsPack.v1';
 var _packWait = {}, _recipeReady = false, _recipeLoading = false, _recipeErr = '', _docsTried = false, _docsWait = null;
@@ -5954,7 +5962,7 @@ function renderMenu(){
     + '<svg class="mag" viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>'
     + '<input type="text" id="menuSearch" placeholder="메뉴 검색 (이름·영문)" value="' + esc(S.menuQ) + '" autocomplete="off">'
     + '</div>'
-    + '<button class="libbtn" data-act="openLib"><b>레시피 자료</b><span>2026.11.25 최신 레시피북·간편레시피(20·24oz)·개별·베이커리 원본 보기</span></button>';
+    + '<button class="libbtn" data-act="openLib"><b>레시피 자료</b><span>2026.12.08 최신 레시피북·간편레시피(20·24oz)·개별·베이커리 원본 보기</span></button>';
 
   var cats = ['전체'];
   MENU.forEach(function(m){ if(cats.indexOf(m.cat) < 0) cats.push(m.cat); });
@@ -6607,6 +6615,7 @@ document.addEventListener('click', function(ev){
   else if(act === 'libGroup'){ libGroup(Number(el.getAttribute('data-v'))); }
   else if(act === 'libBack'){ libBack(); }
   else if(act === 'libDoc'){ LS.d = Number(el.getAttribute('data-v')); renderLib(); }
+  else if(act === 'libDown'){ libDown(el); }
   else if(act === 'libPage'){ LS.d = LS.d; var g0 = LIBG[LS.g], d0 = g0.docs[LS.d]; var k0 = d0.k === 'm' ? ['m1'] : (function(){ var a0=[]; for(var i0=1;i0<=d0.n;i0++) a0.push(d0.k+i0); return a0; })(); var pi = Number(el.getAttribute('data-v')) - 1; openViewer(k0[pi], [0,0,1,1], d0.t + ' · p.' + (pi+1), k0, pi); }
 });
 
@@ -8723,9 +8732,9 @@ function srcGroups(base){
   if(gb && gb.length){
     var git = [];
     gb.forEach(function(x){
-      git.push({ lab:'간편 20oz', meta:'20oz 간편레시피 2026.11.25 · p.' + x.p, im:x.im || null,
+      git.push({ lab:'간편 20oz', meta:'20oz 간편레시피 2026.12.08 · p.' + x.p, im:x.im || null,
                  cr:x.cr, kind:'gan', v:x.v });
-      if(x.im2) git.push({ lab:'간편 24oz', meta:'24oz 간편레시피 2026.11.25 · p.' + x.p2, im:x.im2,
+      if(x.im2) git.push({ lab:'간편 24oz', meta:'24oz 간편레시피 2026.12.08 · p.' + x.p2, im:x.im2,
                  cr:x.cr2, kind:'gimg' });
     });
     g.push({ id:'gan', lab:'간편 레시피', items: git });
@@ -8742,9 +8751,9 @@ function srcGroups(base){
     var bit = [];
     bk.forEach(function(e){
       var same = (e.s.indexOf('동일') >= 0 ? ' · 아메리카노와 동일' : '');
-      bit.push({ lab:'20oz 레시피북', meta:'(20oz 변경) Bana 레시피북 2026.11.25' + (e.p ? ' · p.' + e.p : ' · 최신본에 없음') + same,
+      bit.push({ lab:'20oz 레시피북', meta:'(20oz 변경) Bana 레시피북 2026.12.08' + (e.p ? ' · p.' + e.p : ' · 최신본에 없음') + same,
                  im:e.im, cr:e.cr, kind:'org', e:e });
-      if(e.i2) bit.push({ lab:'24oz 레시피북', meta:'(24oz 유지) Bana 레시피북 2026.11.25 · p.' + e.q + same,
+      if(e.i2) bit.push({ lab:'24oz 레시피북', meta:'(24oz 유지) Bana 레시피북 2026.12.08 · p.' + e.q + same,
                  im:e.i2, cr:e.c2, kind:'gimg' });
     });
     g.push({ id:'book', lab:'종합 레시피북', items: bit });
@@ -9059,6 +9068,11 @@ function drawViewer(){
   var next = (VS.keys && VS.idx >= 0 && VS.idx < VS.keys.length - 1) ? '' : ' disabled';
   $('#rvPrev').disabled = !!prev;
   $('#rvNext').disabled = !!next;
+  var rvd = $('#rvDown');
+  if(rvd){
+    if(VS.f){ rvd.hidden = false; rvd.setAttribute('data-u', VS.f); rvd.setAttribute('data-n', VS.fn || ''); }
+    else { rvd.hidden = true; rvd.removeAttribute('data-u'); rvd.removeAttribute('data-n'); }
+  }
   $('#rvInner').innerHTML = '<div style="position:relative;width:' + dw + 'px;height:' + dh + 'px;overflow:hidden;background:#fff;border-radius:6px">'
     + '<img src="' + esc(imgURL(VS.k, 2000)) + '" alt="" style="position:absolute;left:' + Math.round(-c[0] * iw) + 'px;top:' + Math.round(-c[1] * ih) + 'px;width:' + Math.round(iw) + 'px">'
     + '</div>';
@@ -9102,8 +9116,37 @@ function libPage(i){
   var d = g.docs[LS.d];
   var keys = libDocPage(d.k, d.n);
   openViewer(keys[0], [0,0,1,1], d.t + ' · p.1', keys, 0);
-  VS.keys = keys; VS.idx = 0; VS.k = keys[0]; VS.t = d.t + ' · p.1';
+  VS.keys = keys; VS.idx = 0; VS.k = keys[0]; VS.t = d.t + ' · p.1'; VS.f = d.f || ''; VS.fn = d.fn || d.t;
   drawViewer();
+}
+/* v4.13.32 — 레시피 묶음 PDF 내려받기. 행 클릭(libGroup/libDoc)과 겹치지 않게 버튼 자신이 data-act 를 갖는다. */
+function libDownBtns(g, bar){
+  var h = '<div class="ldl' + (bar ? ' ldlbar' : '') + '">';
+  (g.docs || []).forEach(function(d){
+    if(!d.f) return;
+    h += '<button class="ldbtn" data-act="libDown" data-u="' + esc(d.f) + '" data-n="' + esc(d.fn || d.t) + '">'
+      + ic('download') + esc(d.t) + ' 내려받기</button>';
+  });
+  (g.x || []).forEach(function(xf){
+    if(!xf.f) return;
+    h += '<button class="ldbtn" data-act="libDown" data-u="' + esc(xf.f) + '" data-n="' + esc(xf.fn || xf.t) + '">'
+      + ic('download') + esc(xf.t) + ' 내려받기</button>';
+  });
+  return h + '</div>';
+}
+function libDown(el){
+  var u = el.getAttribute('data-u') || '';
+  var nm = el.getAttribute('data-n') || '';
+  if(!u){ toast('내려받을 파일이 없습니다', 'warn'); return; }
+  var a = document.createElement('a');
+  a.href = u;
+  if(nm) a.download = nm;
+  a.target = '_blank';
+  a.rel = 'noopener';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  toast(nm ? ('내려받기를 시작했습니다 · ' + nm) : '내려받기를 시작했습니다', 'ok');
 }
 function renderLib(){
   var g = (LS.view === 'pages') ? LIBG[LS.g] : null;
@@ -9111,19 +9154,21 @@ function renderLib(){
   var h = '';
   if(LS.view === 'groups'){
     h += '<div class="lbody">';
-    h += '<div class="lnote">레시피 자료 원본(2026.11.25 최신본)을 그대로 볼 수 있습니다. 항목을 누르면 페이지 목록이 나옵니다.</div>';
+    h += '<div class="lnote">레시피 자료 원본(간편·레시피북 2026.12.08 · 안전보관일 2026.12.10 최신본)을 그대로 볼 수 있습니다. 항목을 누르면 페이지 목록이 나오고, PDF로 바로 내려받을 수도 있습니다.</div>';
     LIBG.forEach(function(x, i){
       var pages = 0;
       x.docs.forEach(function(d){ pages += d.n; });
       h += '<div class="lgroup" data-act="libGroup" data-v="' + i + '">'
         + '<div class="lg1"><b>' + esc(x.t) + '</b><span>' + esc(x.s) + '</span></div>'
-        + '<div class="lcount">' + pages + '쪽</div></div>';
+        + '<div class="lcount">' + pages + '쪽</div>'
+        + libDownBtns(x) + '</div>';
     });
     h += '</div>';
   } else {
     var dbtns = '<div class="lsub"><button class="lback" data-act="libBack">‹ 목록</button>';
     g.docs.forEach(function(x, i){ dbtns += '<button class="lback' + (LS.d === i ? ' on' : '') + '" data-act="libDoc" data-v="' + i + '">' + esc(x.t) + '</button>'; });
     h += dbtns + '</div>';
+    h += libDownBtns(g, true);
     var d = g.docs[LS.d];
     h += '<div class="lbody"><div class="lgrid">';
     for(var i = 1; i <= d.n; i++){
