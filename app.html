@@ -529,7 +529,7 @@ input:focus,textarea:focus,select:focus{border-color:var(--accent);box-shadow:0 
 .lgroup{flex-wrap:wrap}
 .ldl{flex:0 0 100%;display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
 .ldlbar{padding:8px 12px;background:var(--surface);border-bottom:1px solid var(--line);margin:0}
-.ldbtn{display:inline-flex;align-items:center;gap:5px;height:31px;padding:0 10px;border-radius:9px;border:1px solid var(--line);background:var(--surface2);color:var(--brown);font-size:11.5px;font-weight:750}
+.ldbtn{display:inline-flex;align-items:center;gap:5px;height:31px;padding:0 10px;border-radius:9px;border:1px solid var(--line);background:var(--surface2);color:var(--brown);font-size:11.5px;font-weight:750;text-decoration:none}
 .ldbtn:active{background:#EFE6DA}
 .x-lib-item{margin-bottom:8px}
 .ldbtn .x-i{width:13px;height:13px;stroke-width:2.4}
@@ -9125,15 +9125,20 @@ function libPage(n){
 /* v4.13.32 — 레시피 묶음 PDF 내려받기. 행 클릭(libGroup/libDoc)과 겹치지 않게 버튼 자신이 data-act 를 갖는다. */
 function libDownBtns(g, bar){
   var h = '<div class="ldl' + (bar ? ' ldlbar' : '') + '">';
+  function one(url, nm, lab){
+    /* 진짜 링크(<a download>)로 그린다 — 탭 한 번이 곧 내려받기라 브라우저가 막지 않는다.
+       data-act 를 링크 자신이 갖고 있어 묶음 열기(libGroup)와 겹치지 않는다. */
+    return '<a class="ldbtn" href="' + esc(url) + '" download="' + esc(nm) + '" target="_blank" rel="noopener"'
+      + ' data-act="libDown" data-u="' + esc(url) + '" data-n="' + esc(nm) + '">'
+      + ic('download') + esc(lab) + ' 내려받기</a>';
+  }
   (g.docs || []).forEach(function(d){
     if(!d.f) return;
-    h += '<button class="ldbtn" data-act="libDown" data-u="' + esc(d.f) + '" data-n="' + esc(d.fn || d.t) + '">'
-      + ic('download') + esc(d.t) + ' 내려받기</button>';
+    h += one(d.f, d.fn || d.t, d.t);
   });
   (g.x || []).forEach(function(xf){
     if(!xf.f) return;
-    h += '<button class="ldbtn" data-act="libDown" data-u="' + esc(xf.f) + '" data-n="' + esc(xf.fn || xf.t) + '">'
-      + ic('download') + esc(xf.t) + ' 내려받기</button>';
+    h += one(xf.f, xf.fn || xf.t, xf.t);
   });
   return h + '</div>';
 }
@@ -9141,6 +9146,10 @@ function libDown(el){
   var u = el.getAttribute('data-u') || '';
   var nm = el.getAttribute('data-n') || '';
   if(!u){ toast('내려받을 파일이 없습니다', 'warn'); return; }
+  if(el.tagName === 'A' && el.getAttribute('href')){   /* 실제 링크는 브라우저가 그대로 내려받는다 */
+    toast(nm ? ('내려받기를 시작했습니다 · ' + nm) : '내려받기를 시작했습니다', 'ok');
+    return;
+  }
   var a = document.createElement('a');
   a.href = u;
   if(nm) a.download = nm;
