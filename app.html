@@ -2846,7 +2846,7 @@ body[data-b-tab="home"] .b-hero{
       </div>
     </div>
 
-    <div class="gate-foot"><span id="gateVer">v4.13.37</span> · 옥길점 전용 · 승인된 직원만 사용할 수 있습니다</div>
+    <div class="gate-foot"><span id="gateVer">v4.13.38</span> · 옥길점 전용 · 승인된 직원만 사용할 수 있습니다</div>
   </div>
 </div>
 
@@ -3988,7 +3988,7 @@ function buildPrice_(){
   for (var _pi = 0; _pi < PRICE_RAW.length; _pi++) { PRICE[PRICE_RAW[_pi][0]] = PRICE_RAW[_pi][1]; }
 }
 buildPrice_();
-var APP_VER = 'v4.13.37 레시피 제조 이미지 복구 — 12/21 출시 3종(레드뱅쇼·번트치즈폼카페라떼·체리초코라떼)과 12/14 출시 3종(꿀생강차·진저브레드라떼·더블초코라떼)의 제조 사진을 공지 원문 사진 전부로 다시 묶어(읽기 순서, 사이 ▶, 3장 넘으면 다음 줄) 사진 수와 제조 순서 카드가 1:1로 맞게 함. 페이지 자르기·화면 구성·CSS는 그대로(v4.13.34 동일). 계속: 판매메뉴 사진 복구(외부 CDN 원복·12/14 3종 썸네일·흑임자 경로·사진 없음 폴백), 공개 저장소 첨부 전면 폐지(잠금 뒤 인증 내려받기), 12월 누락분 반영(공지 870 홀리데이 챕터2 3종, 12/21 출시·12/16 발주)';var S = {
+var APP_VER = 'v4.13.38 본사 공문 레시피 4종(옥수수수염차·옥수수리카노·레모니카노·레몬스파클링커피) 페이지 정정 — 생귤 New Arrivals(p.7) 띠를 보여 주던 것을 실제 공문(sig_corn_lemon)의 해당 쪽으로 바꾸고, 자르지 않은 페이지 전체로 표시(옥수수 2종은 HOT·ICE 쪽을 각각 카드로, 레모니카노 p.5·레몬스파클링커피 p.6). 새 그림은 잠금 경로(images/recipe/cornlemon)만. 12/14·12/21 신메뉴 6종과 그 밖의 레시피는 그대로, 화면 구성·CSS도 그대로(v4.13.34 동일). 계속: 12월 누락분 반영(공지 870 홀리데이 챕터2 3종, 12/21 출시·12/16 발주)';var S = {
   tab:'stock',
   xApplyNeeds: [],   /* v4.12.27 — 재고 이름이 맞지 않아 수량을 넣지 못한 품목(서버 needs) */
   notices:[],
@@ -4787,7 +4787,7 @@ function errMsg(e){
  *  · 받지 못하면 자료 탭·레시피는 '자료를 불러오는 중/실패'만 보이고 나머지 화면은 그대로 돈다.
  * ========================================================================= */
 var DATA_BASE = 'https://for1690-collab.github.io/KDH/data/';
-var RECIPES_FILE = 'recipes.8e8e580f.json';   /* v4.13.37 — 12/14·12/21 6종 제조 사진 전수(사진 3+2 나란히, 카드 1:1) */
+var RECIPES_FILE = 'recipes.a887cb02.json';   /* v4.13.38 — 본사 공문 4종 페이지 정정(옥수수·레몬 공문 6쪽), 나머지 항목은 v4.13.37 그대로 */
 /* v4.13.14 — 공지 팩은 깃허브 공개 저장소(data/docs.*.json)에서 받지 않는다.
    그 파일에 매장 판매가·발주 단가·본사 공문 원문이 들어 있어 로그인 없이도 열렸다.
    지금은 로그인한 기기에서만 서버 call('getDocs') 로 받는다. DOCS_VER 이 바뀌면 기기 사본을 버리고 새로 받는다. */
@@ -8768,7 +8768,8 @@ function srcGroups(base){
   var hq = es.filter(function(e){ return e.s === '본사 공문'; });
   if(hq.length){
     g.push({ id:'hq', lab:'본사 공문 레시피', items: hq.map(function(e){
-      return { lab:'본사 공문', meta: e.pdf || '본사 공문', im:e.im || null, cr:e.cr, kind:'org', e:e };
+      /* v4.13.38 — HOT·ICE가 서로 다른 쪽인 공문 레시피는 쪽마다 카드로 나눈다(개별 레시피와 같은 방식). */
+      return { lab:'본사 공문', meta: e.pdf || '본사 공문', im:e.im || null, cr:e.cr, kind:'org', e:e, t:e.t || null };
     })});
   }
   var ba = es.filter(function(e){ return e.s === '베이커리 매뉴얼'; });
