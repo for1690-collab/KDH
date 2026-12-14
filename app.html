@@ -14075,8 +14075,12 @@ var SEC = (function(){
   function tok(){ return String((window.__okgilAuth && window.__okgilAuth.tok) || ''); }
   function enc(s){ return encodeURIComponent(String(s == null ? '' : s)); }
   function ghPath(u){
-    var m = String(u || '').match(/^https?:\/\/for1690-collab\.github\.io\/KDH\/(.+)$/);
-    return m ? m[1] : '';
+    var s0 = String(u || '');
+    var m = s0.match(/^https?:\/\/for1690-collab\.github\.io\/KDH\/(.+)$/);
+    if (m) return m[1];
+    /* v4.13.36 — 옛 저장소(banapresso) 주소로 남은 사진도 같은 이름으로 묶음에서 꺼내 쓴다. */
+    var r = s0.match(/^https?:\/\/raw\.githubusercontent\.com\/for1690-collab\/banapresso\/[^/]+\/(.+)$/);
+    return r ? r[1] : '';
   }
   function b64(bin){
     var s = atob(bin), n = s.length, out = new Uint8Array(n);
