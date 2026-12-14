@@ -1,0 +1,757 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <title>바나프레소·바나커피 옥길점</title>
+  <meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="바나프레소·바나커피 옥길점">
+  <meta name="theme-color" content="#7A1F38">
+
+  <!-- Apple Touch Icons (iOS 사파리 홈 화면 추가 시 토끼 아이콘 자동 인식) -->
+  <link rel="apple-touch-icon" href="icon_pink.png">
+  <link rel="apple-touch-icon-precomposed" href="icon_pink.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="icon_pink.png">
+  <link rel="icon" type="image/png" href="icon_pink.png">
+
+  <!-- PWA Manifest -->
+  <link rel="manifest" href="manifest.json?v=4200">
+
+  <!-- v4.12.44 — 안드로이드(갤럭시) '바로가기 설치' 자격 충족용 최소 서비스워커.
+       캐시는 하지 않고 네트워크로 그대로 보낸다(sw.js 참고). 등록 실패는 화면에 영향 없다.
+       v4.12.44b — load 를 기다리면 설치 자격이 늦게 갖춰진다(실측: 아이폰 실행에서 load 전) → 짧게 미뤄 바로 등록. -->
+  <script>
+  (function () {
+    if (!('serviceWorker' in navigator)) { window.__okgilSw = { ok: false, err: 'unsupported' }; return; }
+    var started = false;
+    function reg() {
+      if (started) return;
+      started = true;
+      try {
+        navigator.serviceWorker.register('./sw.js', { scope: './' }).then(function (r) {
+          window.__okgilSw = { ok: true, scope: r.scope };
+        }, function (e) {
+          window.__okgilSw = { ok: false, err: String((e && e.message) || e) };
+        });
+      } catch (e) { window.__okgilSw = { ok: false, err: String(e) }; }
+    }
+    setTimeout(reg, 1200);
+    window.addEventListener('load', reg);
+  })();
+  </script>
+
+  <!-- v4.12.24 — 앱(script.google.com) 연결을 미리 열어 둔다(앱 문서 요청이 조금 일찍 시작된다) -->
+  <link rel="preconnect" href="https://script.google.com" crossorigin>
+  <link rel="dns-prefetch" href="https://script.google.com">
+  <!-- v4.12.37 — 앱 문서·껍데기는 실제로 이 호스트(googleusercontent)에서 온다. 세 번째 홉의
+       DNS·TLS 를 미리 맺어 둔다. 배포ID 가 그대로면 호스트 이름도 그대로다. -->
+  <link rel="preconnect" href="https://n-r5ngyv7ge5f3smtysi2umyboyoouady337z3i7q-0lu-script.googleusercontent.com" crossorigin>
+  <link rel="dns-prefetch" href="https://n-r5ngyv7ge5f3smtysi2umyboyoouady337z3i7q-0lu-script.googleusercontent.com">
+  <link rel="dns-prefetch" href="https://lh3.googleusercontent.com">
+  <!-- v4.12.37 — 스플래시 사진을 먼저 받아 둔다(로딩화면 첫 그림) -->
+  <link rel="preload" as="image" href="splash.png">
+
+  <!-- v4.12.42 — 첫 데이터를 런처가 먼저 받아 둔다.
+       앱 HTML(614K자)이 도착해 자기 스크립트를 실행할 때까지(모바일 LTE 에서 약 0.4초) 기다리지 않고,
+       이 작은 문서가 읽기 전용 JSONP 를 먼저 쏘다. 같은 오리진이라 앱이 window.top 의 약속을 그대로 받아 쓴다.
+       앱을 직접 열었을 때는 앱이 스스로 쏘다. -->
+  <script>
+  (function () {
+    var EXEC = 'https://script.google.com/macros/s/AKfycbwKDKio_r3nQPclqce7-OwfXkjaEcydffZscNlCfLmWYu2AVcbTsovuTBU09vIO1DFB7Q/exec';
+    var box = window.__okgilEarlyBoot = {};
+    /* v4.13.0 — 로그인 토큰이 없으면 아무것도 미리 받지 않는다(가격·재고·매출 요청 자체를 보내지 않는다). */
+    var TOK = '';
+    try { TOK = localStorage.getItem('okgil.auth.v2') || sessionStorage.getItem('okgil.auth.v2') || ''; } catch (e) {}
+    if (!TOK) { window.__okgilEarlyTake = function () { return null; }; return; }
+    function make(task, slot) {
+      box[slot] = new Promise(function (resolve) {
+        var done = false, tag = null;
+        function fin(v, err) {
+          if (done) return; done = true;
+          try { if (tag && tag.parentNode) tag.parentNode.removeChild(tag); } catch (e) {}
+          resolve(err ? { ok: false, e: v } : { ok: true, v: v });
+        }
+        var cb = '__okgilHost' + slot + Math.floor(Math.random() * 1e8);
+        window[cb] = function (v) {
+          fin(v);
+          try { setTimeout(function () { try { delete window[cb]; } catch (e) {} }, 0); } catch (e) {}
+        };
+        setTimeout(function () { fin('timeout', true); }, 15000);
+        try {
+          tag = document.createElement('script');
+          tag.async = true;
+          tag.src = EXEC + '?task=' + task + '&tok=' + encodeURIComponent(TOK) + '&cb=' + cb + '&_=' + (+new Date());
+          tag.onerror = function () { fin('network', true); };
+          (document.head || document.documentElement).appendChild(tag);
+        } catch (e) { fin(String(e), true); }
+      });
+    }
+    make('bootjs', 'boot');
+    make('livejs', 'live');
+    /* v4.13.25 — 판매메뉴(301종)도 부트와 동시에 먼저 받아 둔다. 앱이 자료 탭을 그릴 때
+       부트 응답을 기다렸다 6초 비던 시간을 줄인다. 토큰이 없으면 위에서 이미 막혔다. */
+    make('catalogjs', 'catalog');
+    window.__okgilEarlyTake = function (which) { return box[which] || null; };
+  })();
+  </script>
+
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: #FAFAFA;
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+    body {
+      display: flex;
+      flex-direction: column;
+    }
+    #app-frame {
+      flex: 1 1 auto;
+      width: 100%;
+      min-height: 0;
+      border: none;
+      display: block;
+    }
+
+    /* v4.12.17 — 아이콘 알림 숫자(배지) 켜기 안내 바. 앱 화면을 가리지 않게 iframe 아래 칸으로 둔다. */
+    #badgeTip {
+      flex: 0 0 auto;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 12px calc(9px + env(safe-area-inset-bottom));
+      background: #111214;
+      color: #FFFFFF;
+      border-top: 1px solid rgba(255,255,255,.08);
+    }
+    #badgeTip[hidden] { display: none; }
+    #badgeTip .bt-ic {
+      width: 30px; height: 30px; flex: 0 0 30px; border-radius: 10px;
+      background: rgba(226,78,107,.18); color: #FF8FA3;
+      display: flex; align-items: center; justify-content: center;
+    }
+    #badgeTip .bt-ic svg { width: 16px; height: 16px; }
+    #badgeTip .bt-tx { flex: 1; min-width: 0; }
+    #badgeTip .bt-tx b {
+      display: block; font-size: 13px; font-weight: 800; letter-spacing: -.2px;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      word-break: keep-all;
+    }
+    #badgeTip .bt-tx span {
+      display: block; font-size: 10.5px; font-weight: 600; color: #A7ACB3; margin-top: 2px;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      word-break: keep-all; overflow-wrap: break-word;
+    }
+    #badgeTipOn {
+      flex: 0 0 auto; height: 32px; padding: 0 14px; border: 0; border-radius: 999px;
+      background: #E24E6B; color: #FFF; font-size: 12.5px; font-weight: 800; font-family: inherit;
+    }
+    #badgeTipOn[hidden] { display: none; }
+    /* v4.12.43 — 누른 순간 '확인 중…' 으로 잠깐 잠기는 동안 눌린 느낌을 준다 */
+    #badgeTipOn[disabled] { opacity: .55; }
+    /* v4.12.44 — 켜기 버튼 터치 영역(높이 40px) */
+    #badgeTipOn { height: 40px; }
+    /* v4.12.43 — 거부·차단 안내는 기기별 설정 경로가 길어서 잘리지 않게 두 줄까지 펼친다 */
+    #badgeTip[data-mode="denied"] .bt-tx span,
+    #badgeTip[data-mode="blocked"] .bt-tx span {
+      white-space: normal; overflow: visible; text-overflow: clip; line-height: 15px;
+    }
+    #badgeTipX {
+      flex: 0 0 auto; width: 28px; height: 28px; border: 0; border-radius: 50%;
+      background: none; color: #7C828A; font-size: 14px; line-height: 1; font-family: inherit;
+    }
+
+    /* v4.12.35 — v4.12.31(fccea0a)의 핑크 로딩화면 그대로. (v4.12.32 에서 스켈레톤으로 바꿨다가 되돌림)
+       v4.12.24 — 앱이 뜨기 전(약 2초) 회색 화면 대신 앱과 똑같은 시작 화면을 보여 준다.
+       앱 안의 스플래시(#splash)와 같은 그라데이션·로고·문구라, 넘어갈 때 바뀌는 것이 보이지 않는다.
+       앱이 첫 화면을 그렸다는 신호(okgil-paint)나 iframe load 를 받으면 0.28초에 걸쳐 사라진다. */
+    #boot {
+      position: fixed; inset: 0; z-index: 50;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      background: radial-gradient(120% 62% at 50% 108%, rgba(214,58,92,.55) 0%, rgba(214,58,92,0) 62%),
+                  linear-gradient(168deg, #A62E50 0%, #8A2240 46%, #641530 100%);
+      transition: opacity .28s;
+    }
+    #boot.hide { opacity: 0; pointer-events: none; }
+    #boot .bl {
+      width: 100px; height: 100px; border-radius: 23px;
+      box-shadow: 0 12px 30px rgba(40,8,18,.42), 0 0 0 1px rgba(255,255,255,.16);
+    }
+    #boot .bt { margin-top: 18px; font-size: 18px; line-height: 26px; font-weight: 800; color: #FFF; letter-spacing: -.3px; }
+    #boot .bs { margin-top: 5px; font-size: 11.5px; line-height: 16px; font-weight: 650; color: rgba(255,255,255,.88); letter-spacing: .16em; }
+    #boot .bc {
+      width: 20px; height: 20px; margin-top: 18px; border-radius: 50%;
+      border: 2.5px solid rgba(255,255,255,.35); border-top-color: #FFF;
+      animation: bspin .8s linear infinite;
+    }
+    #boot .bm { margin-top: 10px; font-size: 12.5px; line-height: 18px; color: rgba(255,255,255,.92); }
+    @keyframes bspin { to { transform: rotate(360deg); } }
+  </style>
+</head>
+<body>
+  <!-- v4.12.42 — 앱 화면은 이제 같은 곳(깃허브 페이지)의 정적 파일이다.
+       앱스크립트 /exec(약 2.3초: TTFB + 구글 껍데기 4홉)를 기다리지 않고 바로 뜬다.
+       첫 데이터는 앱이 직접 JSONP 로 받고, 저장만 아래 다리(앱스크립트 ?task=bridge)로 간다. -->
+  <iframe
+    id="app-frame"
+    src="app.html?v=4233"
+    allow="clipboard-read; clipboard-write; camera"
+  ></iframe>
+
+  <div id="boot" aria-hidden="true">
+    <img class="bl" src="splash.png" alt="">
+    <div class="bt">바나프레소 · 바나커피</div>
+    <div class="bs">부천옥길점 · BANA COFFEE</div>
+    <div class="bc"></div>
+    <div class="bm">재고 데이터를 불러오는 중…</div>
+  </div>
+
+  <div id="badgeTip" hidden>
+    <div class="bt-ic">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M10.268 21a2 2 0 0 0 3.464 0"/>
+        <path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"/>
+      </svg>
+    </div>
+    <div class="bt-tx">
+      <b id="badgeTipT">아이콘 알림 숫자 켜기</b>
+      <span id="badgeTipS">홈 화면 아이콘에 처리할 일 숫자가 보입니다</span>
+    </div>
+    <button id="badgeTipOn" type="button">켜기</button>
+    <button id="badgeTipX" type="button" aria-label="닫기">✕</button>
+  </div>
+
+  <script>
+  /* ============================================================
+   * v4.12.44 — 안드로이드(갤럭시) '바로가기 설치' · 바깥 런처 담당
+   * ------------------------------------------------------------
+   * 설치 가능 판정·설치 창은 최상위 문서(이 런처)에서만 된다. 앱(app.html)은 iframe 이라
+   * beforeinstallprompt 를 받지 못하고 prompt() 도 부를 수 없다(2026-11-28 전수조사 H-1).
+   *   · 앱 → 런처 : { type:'okgil-install-hello' } · { type:'okgil-install-prompt' }
+   *   · 런처 → 앱 : { type:'okgil-install-state', available, installed, platform, standalone, samsung, result }
+   * 설치 창은 한 번만 쓸 수 있으므로 쓰고 나면 비운다(그 뒤에는 앱이 기기별 수동 경로를 안내).
+   * ============================================================ */
+  (function () {
+    var frame = document.getElementById('app-frame');
+    var deferred = null, installed = false, appWin = null, appOrigin = '';
+    /* 앱(app.html)이 보내는 메시지 종류 — 이 목록에 있는 것만 '앱 창'으로 기억한다. */
+    var APP_MSG = { 'okgil-install-hello': 1, 'okgil-install-prompt': 1, 'okgil-badge-hello': 1,
+                    'okgil-badge-ask': 1, 'okgil-badge': 1, 'okgil-paint': 1,
+                    'okgil-rpc': 1, 'okgil-migrate-req': 1 };
+    var log = [];
+    var dbg = window.__okgilInstall = {
+      available: false, installed: false, platform: '', lastResult: '', log: log
+    };
+    function dlog(x) { try { if (log.length < 20) log.push(x); } catch (e) {} }
+
+    function isIOS() {
+      try {
+        if (/iPhone|iPad|iPod/i.test(String(navigator.userAgent || ''))) return true;
+        if (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1) return true;
+      } catch (e) {}
+      return false;
+    }
+    function isAndroid() {
+      try { return /Android/i.test(String(navigator.userAgent || '')); } catch (e) { return false; }
+    }
+    function platform() { return isIOS() ? 'ios' : (isAndroid() ? 'android' : 'other'); }
+    function isStandalone() {
+      try {
+        if (window.navigator.standalone === true) return true;
+        if (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) return true;
+      } catch (e) {}
+      return false;
+    }
+    function isSamsung() {
+      try { return /SamsungBrowser/i.test(String(navigator.userAgent || '')); } catch (e) { return false; }
+    }
+    function appWindow() {
+      try { if (!appWin && frame) appWin = frame.contentWindow; } catch (e) {}
+      return appWin;
+    }
+    /* v4.12.44b — 같은 오리진 앱이면 iframe 창을 그대로 쓴다.
+       다리(?task=bridge)가 보내는 okgil-bridge-ready 가 appWin 을 덮어쓰면
+       설치 상태가 다리 창으로 새어 나가 앱이 못 받는다(실측: 갤럭시 실행에서 발생). */
+    function appTarget() {
+      try {
+        if (frame && frame.contentWindow && frame.contentWindow.document
+            && frame.contentWindow.document.getElementById('main')) {
+          return { w: frame.contentWindow, o: location.origin };
+        }
+      } catch (e) {}
+      if (appWin) return { w: appWin, o: appOrigin || '*' };
+      return null;
+    }
+    function push(win, origin, extra) {
+      var t = (win && win !== null) ? { w: win, o: origin || '*' } : appTarget();
+      if (!t || !t.w) return;
+      try {
+        t.w.postMessage({
+          type: 'okgil-install-state',
+          available: !!(deferred && !installed),
+          installed: installed,
+          platform: platform(),
+          standalone: isStandalone(),
+          samsung: isSamsung(),
+          result: (extra && extra.result) || ''
+        }, t.o);
+      } catch (e) {}
+    }
+
+    window.addEventListener('beforeinstallprompt', function (e) {
+      try { e.preventDefault(); } catch (err) {}
+      deferred = e;
+      dbg.available = true;
+      dlog(['beforeinstallprompt', Date.now()]);
+      push(appWin, appOrigin);
+    });
+    window.addEventListener('appinstalled', function () {
+      installed = true; deferred = null;
+      dbg.installed = true; dbg.available = false;
+      dlog(['appinstalled', Date.now()]);
+      push(appWin, appOrigin, { result: 'installed' });
+    });
+
+    window.addEventListener('message', function (ev) {
+      var d = ev.data;
+      if (!d || typeof d !== 'object') return;
+      var t = String(d.type || '');
+      /* 앱이 보내는 메시지만 받는다(다리·껍데기의 okgil-bridge-ready / okgil-rpc-res 는 제외). */
+      if (!APP_MSG[t]) return;
+      var o = String(ev.origin || '');
+      var okOrigin = (o === location.origin) || o === 'https://script.google.com'
+        || /^https:\/\/([a-z0-9-]+\.)*googleusercontent\.com$/i.test(o);
+      if (!okOrigin) return;
+      if (ev.source) { appWin = ev.source; appOrigin = o; }
+
+      if (t === 'okgil-install-hello') { push(ev.source, o); return; }
+      if (t !== 'okgil-install-prompt') return;
+
+      if (installed) { push(ev.source, o, { result: 'installed' }); return; }
+      if (!deferred) { push(ev.source, o, { result: 'unavailable' }); return; }
+
+      var d0 = deferred;
+      try {
+        d0.prompt();
+        if (d0.userChoice && d0.userChoice.then) {
+          d0.userChoice.then(function (choice) {
+            var accepted = !!(choice && choice.outcome === 'accepted');
+            deferred = null;
+            dbg.available = false;
+            dbg.lastResult = accepted ? 'accepted' : 'dismissed';
+            if (accepted) { installed = true; dbg.installed = true; }
+            dlog([dbg.lastResult, Date.now()]);
+            push(ev.source, o, { result: dbg.lastResult });
+          }, function () {
+            deferred = null; dbg.available = false; dbg.lastResult = 'error';
+            push(ev.source, o, { result: 'error' });
+          });
+        } else {
+          deferred = null; dbg.available = false; dbg.lastResult = 'prompted';
+          push(ev.source, o, { result: 'prompted' });
+        }
+      } catch (e) {
+        deferred = null; dbg.available = false; dbg.lastResult = 'error';
+        push(ev.source, o, { result: 'error' });
+      }
+    });
+
+    dbg.platform = platform();
+  })();
+  </script>
+
+  <script>
+  /* ============================================================
+   * v4.12.17 — 홈 화면 아이콘 알림 숫자(배지) · 바깥 런처 담당
+   * ------------------------------------------------------------
+   * 앱(iframe, script.google.com)은 숫자만 세어 postMessage 로 넘긴다.
+   * iOS 16.4+ 의 navigator.setAppBadge()는 cross-origin iframe 안에서 부르면
+   * 무시되므로, 실제 배지 호출과 알림 권한 요청은 이 top-level 문서가 한다.
+   *   · 권한 요청은 반드시 사용자가 이 문서의 버튼을 직접 누를 때만 한다(제스처).
+   *   · 앱 → 런처 : { type:'okgil-badge', count, parts } · { type:'okgil-badge-hello' } · { type:'okgil-badge-ask' }
+   *   · 런처 → 앱 : { type:'okgil-badge-state', permission, supported, standalone }
+   * 닫기를 누르면 7일 뒤에 다시 안내한다. 앱 카드의 '켜는 방법'으로도 다시 띄운다.
+   * ============================================================ */
+  (function () {
+    var frame = document.getElementById('app-frame');
+    var tip = document.getElementById('badgeTip');
+    var tipT = document.getElementById('badgeTipT');
+    var tipS = document.getElementById('badgeTipS');
+    var tipOn = document.getElementById('badgeTipOn');
+    var tipX = document.getElementById('badgeTipX');
+    var TIP_KEY = 'okgil.badgeTip.v1';
+    var RECHECK_MS = 7 * 24 * 60 * 60 * 1000;
+
+    /* ---------- v4.12.24 시작 화면 걷기 ----------
+     * 앱(iframe)이 첫 화면을 그리면 { type:'okgil-paint' } 를 보낸다 → 그때 바로 걷는다.
+     * v4.12.35 — 앱은 '첫 화면 값이 실제로 그려진 순간'에 보낸다(스켈레톤 직후가 아니다).
+     * 그래서 걷히는 때는 신호 하나로 정한다 — iframe load 시각으로 재면 데이터가 늦는 날
+     * 값이 오기 전에 걷혀 회색 뼈대가 드러난다(실측). 마지막 안전장치로 12초 뒤에 걷는다.
+     * 걷은 뒤에는 누르는 것을 막지 않는다(pointer-events:none + DOM 제거). */
+    /* v4.12.42 안전망 — app.html 이 뜨지 못했을 때(깃허브 장애·404·잘린 배포) 9초 뒤에
+       예전 경로(앱스크립트 /exec)로 한 번만 바꿔 단다. 정상 로드는 1.4~2.0초라 이 문턱에
+       걸리지 않는다. 앱이 시작되면 __okgilEarly 가 반드시 생긴다. */
+    var fellBack = false;
+    setTimeout(function () {
+      if (fellBack || bootOff) return;
+      var started = false;
+      try { started = !!(frame && frame.contentWindow && frame.contentWindow.__okgilEarly); } catch (e) { started = false; }
+      if (started) return;
+      fellBack = true;
+      try {
+        frame.src = 'https://script.google.com/macros/s/AKfycbwKDKio_r3nQPclqce7-OwfXkjaEcydffZscNlCfLmWYu2AVcbTsovuTBU09vIO1DFB7Q/exec?v=4166';
+      } catch (e) {}
+    }, 9000);
+
+    var bootEl = document.getElementById('boot');
+    var bootOff = false;
+    function bootHide(){
+      if (bootOff || !bootEl) return;
+      bootOff = true;
+      try { bootEl.classList.add('hide'); } catch (e) {}
+      setTimeout(function(){ try { bootEl.parentNode.removeChild(bootEl); } catch (e) {} }, 320);
+    }
+    setTimeout(bootHide, 12000);
+
+    var lastCount = 0;
+    var lastParts = null;
+    var lastOrigin = '';
+    var lastSource = null;
+    var asking = false;
+    /* v4.12.44 — 지금 떠 있는 안내의 종류('ask' | 'blocked' | 'denied' | 'hidden').
+       앱 카드의 '켜는 방법'(force)이 이미 열린 차단 안내를 'ask' 로 되돌리지 않게 한다. */
+    var lastTipMode = 'ask';
+
+    /* 검증용 창구(화면에는 아무 영향 없음) */
+    var dbg = window.__okgilBadge = {
+      count: 0, parts: null, permission: '', supported: false,
+      standalone: false, apply: null, tip: 'hidden', log: []
+    };
+    function dlog(entry) {
+      try { if (dbg.log.length < 20) dbg.log.push(entry); } catch (e) {}
+    }
+
+    function isAppOrigin(origin) {
+      if (!origin) return false;
+      /* v4.12.42 — 앱이 같은 오리진(깃허브 페이지)에서 돈다. */
+      if (origin === location.origin) return true;
+      if (origin === 'https://script.google.com') return true;
+      return /^https:\/\/([a-z0-9-]+\.)*googleusercontent\.com$/i.test(origin);
+    }
+    function badgeSupported() {
+      try { return typeof navigator.setAppBadge === 'function'; } catch (e) { return false; }
+    }
+    function permission() {
+      try {
+        if (typeof Notification === 'undefined') return 'unsupported';
+        return Notification.permission || 'default';
+      } catch (e) { return 'unsupported'; }
+    }
+    function isStandalone() {
+      try {
+        if (window.navigator.standalone === true) return true;
+        if (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) return true;
+      } catch (e) {}
+      return false;
+    }
+    function applyBadge(n) {
+      var num = Number(n) || 0;
+      if (!badgeSupported()) { dbg.apply = { n: num, ok: false, err: 'unsupported' }; return; }
+      try {
+        /* v4.12.44 — setAppBadge 는 Promise 다. 거부가 나도 처리되지 않은 약속 오류가
+           콘솔에 남지 않게 받아 둔다(권한이 꺼지는 순간 등). */
+        var r = (num > 0) ? navigator.setAppBadge(num) : navigator.clearAppBadge();
+        if (r && typeof r.then === 'function') {
+          r.then(null, function (e) {
+            dbg.apply = { n: num, ok: false, err: String((e && e.message) || e) };
+          });
+        }
+        dbg.apply = { n: num, ok: true, err: '' };
+      } catch (e) {
+        dbg.apply = { n: num, ok: false, err: String((e && e.message) || e) };
+      }
+    }
+
+    /* ---------- 안내 바 ----------
+     * v4.12.43 — 안드로이드(갤럭시)에서 [켜기]를 눌러도 아무 반응이 없던 문제.
+     * 권한 창이 아예 뜨지 않거나(차단) 거부되면, 아이폰 설정 경로만 알려 주던 것을
+     * 기기(안드로이드·아이폰)에 맞는 설정 경로로 바꿔 안내한다. */
+    function isAndroidUA() {
+      try { return /Android/i.test(String(navigator.userAgent || '')); } catch (e) { return false; }
+    }
+    function isIOSUA() {
+      try {
+        if (/iPhone|iPad|iPod/i.test(String(navigator.userAgent || ''))) return true;
+        /* 아이패드 사파리는 데스크톱 UA 로 온다 */
+        if (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1) return true;
+        return false;
+      } catch (e) { return false; }
+    }
+    /* v4.12.44 — 앱 화면이 기기별 안내를 고를 수 있게 플랫폼을 함께 보낸다. */
+    function devicePlatform() {
+      if (isIOSUA()) return 'ios';
+      if (isAndroidUA()) return 'android';
+      return 'other';
+    }
+    function deviceHint() {
+      if (isAndroidUA()) return '기기의 [설정 > 애플리케이션 > 사용 중인 브라우저(또는 옥길점 앱) > 알림] 또는 브라우저 설정에서 알림을 켜 주세요';
+      if (isIOSUA()) return '아이폰 [설정 > 바나프레소·바나커피 옥길점 > 알림]에서 켤 수 있어요';
+      return '브라우저 주소창의 자물쇠 > 알림 에서 알림을 허용해 주세요';
+    }
+    function setOnButton(label, busy) {
+      if (!tipOn) return;
+      tipOn.textContent = label;
+      try { tipOn.disabled = !!busy; } catch (e) {}
+    }
+    function tipShow(mode) {
+      if (!tip) return;
+      if (mode === 'denied') {
+        tipT.textContent = '아이콘 알림이 꺼져 있습니다';
+        tipS.textContent = deviceHint();
+        if (tipOn) tipOn.hidden = true;
+      } else if (mode === 'blocked') {
+        tipT.textContent = '알림 창이 열리지 않았습니다';
+        tipS.textContent = deviceHint();
+        /* v4.12.44 — 차단 상태에서 [켜기]를 또 보여 주면 같은 일이 반복된다(눌러도 창이 안 뜬다).
+           버튼을 숨기고 설정 경로만 남긴다. 설정에서 켜고 돌아오면 visibilitychange 가 상태를 다시 읽는다. */
+        if (tipOn) { tipOn.hidden = true; setOnButton('켜기', false); }
+      } else {
+        tipT.textContent = '아이콘 알림 숫자 켜기';
+        tipS.textContent = '홈 화면 아이콘에 처리할 일 숫자가 보입니다';
+        if (tipOn) { tipOn.hidden = false; setOnButton('켜기', false); }
+      }
+      try { tip.setAttribute('data-mode', mode); } catch (e) {}
+      tip.hidden = false;
+      dbg.tip = mode;
+      lastTipMode = mode;
+    }
+    function tipHide() {
+      if (tip) tip.hidden = true;
+      dbg.tip = 'hidden';
+      lastTipMode = 'hidden';
+    }
+    function tipDismissedAt() {
+      try { return parseInt(localStorage.getItem(TIP_KEY) || '0', 10) || 0; } catch (e) { return 0; }
+    }
+    function refreshTip(force) {
+      var p = permission();
+      /* 아이콘 숫자는 홈 화면에 설치한 앱에서만 보이므로, 설치 화면(standalone)에서만 안내한다. */
+      if (p === 'granted' || !badgeSupported() || !isStandalone()) { tipHide(); return; }
+      if (p === 'denied' && !force) { tipHide(); return; }
+      if (!force) {
+        var at = tipDismissedAt();
+        if (at && (Date.now() - at) < RECHECK_MS) { tipHide(); return; }
+      }
+      /* v4.12.44 — 이미 차단 안내가 떠 있으면 '켜기' 안내로 되돌리지 않는다. */
+      if (p === 'denied') { tipShow('denied'); return; }
+      if (lastTipMode === 'blocked') { tipShow('blocked'); return; }
+      tipShow('ask');
+    }
+
+    /* ---------- 앱에 권한 상태 알리기 ----------
+     * Apps Script 는 사용자 HTML 을 껍데기 안 sandbox iframe 에 한 겹 더 넣어 서빙한다.
+     * 그래서 앱 창은 frame.contentWindow 가 아니라 그 안쪽 창이다 — 받은 메시지의 source 로 답한다. */
+    function sendState(source, origin) {
+      var win = source || lastSource;
+      if (!win) return;
+      try {
+        win.postMessage({
+          type: 'okgil-badge-state',
+          permission: permission(),
+          supported: badgeSupported(),
+          standalone: isStandalone(),
+          platform: devicePlatform(),
+          count: lastCount
+        }, origin || lastOrigin || '*');
+      } catch (e) {}
+    }
+
+    /* ---------- 권한 요청(사용자 탭에서만) ----------
+     * v4.12.43 — 안드로이드에서 [켜기]가 먹통이던 원인 세 가지를 함께 고친다.
+     *   ① 누르면 바로 '확인 중…' 으로 바꿔 눌린 것이 보이게 한다.
+     *   ② 표준 호출(인자 없음) 결과가 Promise 면 .then(done, fail) 만 쓴다. 구형 콜백은
+     *      Promise 가 아닐 때만 쓴다(둘을 같이 부르면 done 이 두 번 불리거나 팝업이 막힌다).
+     *   ③ 결과가 default(차단)이거나 예외·4초 무응답이면 조용히 끝내지 않고 안내로 바꾸고,
+     *      asking 잠금과 버튼을 반드시 되돌린다(그래야 다시 누를 수 있다).
+     */
+    function askPermission() {
+      if (asking) return;
+      if (permission() === 'unsupported') return;
+      asking = true;
+      setOnButton('확인 중…', true);
+      var answered = false, locked = true, timer = null;
+
+      function unlock() {
+        if (!locked) return;
+        locked = false;
+        asking = false;
+        if (tipOn) tipOn.hidden = false;
+        setOnButton('켜기', false);
+      }
+      function answer(p) {
+        if (answered) return;
+        answered = true;
+        if (timer) { clearTimeout(timer); timer = null; }
+        unlock();
+        var q = p === 'granted' || p === 'denied' ? p : 'default';
+        if (q === 'granted') {
+          try { localStorage.removeItem(TIP_KEY); } catch (e) {}
+          tipHide();
+          applyBadge(lastCount);
+        } else if (q === 'denied') {
+          tipShow('denied');
+        } else {
+          /* default — 브라우저/OS 가 권한 창을 띄우지 않고 막았다. 안내로 바꾼다. */
+          tipShow('blocked');
+        }
+        dbg.permission = permission();
+        sendState(lastSource, lastOrigin);
+      }
+      /* 4초 안에 아무 대답이 없으면 화면부터 되돌린다(잠금이 남지 않게).
+       * 단, 이때도 권한 창은 열려 있을 수 있으므로 대답이 늦게 오면 그대로 반영한다. */
+      timer = setTimeout(function () {
+        timer = null;
+        if (answered) return;
+        unlock();
+        var live = permission();
+        if (live === 'granted') { answered = true; tipHide(); applyBadge(lastCount); }
+        else if (live === 'denied') { answered = true; tipShow('denied'); }
+        else tipShow('blocked');
+        dbg.permission = live;
+        sendState(lastSource, lastOrigin);
+      }, 4000);
+
+      try {
+        var r = null, threw = false;
+        try { r = Notification.requestPermission(); } catch (e1) { threw = true; }
+        if (r && typeof r.then === 'function') {
+          r.then(function (p) { answer(p); }, function () { answer('error'); });
+          return;
+        }
+        if (threw || r === undefined || r === null) {
+          /* 구형 브라우저만 콜백 폴백(인자 없는 호출이 안 되는 경우) */
+          try {
+            Notification.requestPermission(function (p) { answer(p); });
+          } catch (e2) {
+            answer('error');
+          }
+          return;
+        }
+        /* 드물게 문자열을 바로 돌려주는 구현 */
+        answer(typeof r === 'string' ? r : 'default');
+      } catch (e) {
+        answer('error');
+      }
+    }
+
+    if (tipOn) {
+      tipOn.addEventListener('click', function () {
+        if (asking || tipOn.disabled) return;
+        askPermission();
+      });
+    }
+    if (tipX) {
+      tipX.addEventListener('click', function () {
+        try { localStorage.setItem(TIP_KEY, String(Date.now())); } catch (e) {}
+        tipHide();
+      });
+    }
+
+    /* ---------- v4.12.42 저장(쓰기) 다리 중계 ----------
+     * 앱(같은 오리진 정적 페이지)에는 google.script.run 이 없다. 앱이 보낸 저장 요청을
+     * 다리 iframe(앱스크립트 ?task=bridge)으로 넘기고, 그 응답을 앱으로 돌려준다.
+     *   앱 → 여기 → 다리 / 다리 → 여기 → 앱
+     * 다리 창은 구글 껍데기 안쪽이라 자식 창을 직접 잡을 수 없다 — 다리가 먼저 hello 를
+     * 보내 오면 그 source 를 기억해 두고 그 창으로 보낸다(오리진 검사 포함). */
+    var bridgeWin = null, appWin = null;
+    var RPC_IN = { 'okgil-rpc': 1, 'okgil-migrate-req': 1 };
+    var RPC_OUT = { 'okgil-bridge-ready': 1, 'okgil-rpc-res': 1, 'okgil-migrate-res': 1 };
+    var rpcQueue = [];
+    function appWindow() {
+      try { if (!appWin) appWin = frame.contentWindow; } catch (e) {}
+      return appWin;
+    }
+    function isBridgeOrigin(origin) {
+      if (!origin) return false;
+      if (origin === 'https://script.google.com') return true;
+      return /^https:\/\/([a-z0-9-]+\.)*googleusercontent\.com$/i.test(origin);
+    }
+
+    /* ---------- 앱에서 오는 메시지 ---------- */
+    window.addEventListener('message', function (ev) {
+      var dd = ev.data;
+      /* 다리 → 앱 (같은 오리진인 앱 창으로 그대로 넘긴다) */
+      if (dd && typeof dd === 'object' && RPC_OUT[dd.type]) {
+        if (dd.type === 'okgil-bridge-ready' && isBridgeOrigin(ev.origin)) {
+          bridgeWin = ev.source;
+          while (rpcQueue.length) {
+            try { bridgeWin.postMessage(rpcQueue.shift(), '*'); } catch (e) { break; }
+          }
+        }
+        var aw = appWindow();
+        if (aw) { try { aw.postMessage(dd, location.origin); } catch (e) {} }
+        return;
+      }
+      /* 앱 → 다리 (같은 오리진 앱 창이 보낸 것만 넘긴다) */
+      if (dd && typeof dd === 'object' && RPC_IN[dd.type] && ev.origin === location.origin) {
+        if (bridgeWin) { try { bridgeWin.postMessage(dd, '*'); } catch (e) {} }
+        else if (rpcQueue.length < 40) { rpcQueue.push(dd); }
+        return;
+      }
+      dlog([String(ev.origin), String((ev.data && ev.data.type) || typeof ev.data),
+            String((ev.data && ev.data.count))]);
+      /* 중간 껍데기 프레임 때문에 source 는 frame.contentWindow 와 같지 않다.
+       * 앱 오리진에서 온 okgil-* 메시지만 받는다(그 밖의 값은 배지·안내 상태만 바꾼다). */
+      if (!isAppOrigin(ev.origin)) return;
+      var d = ev.data;
+      if (!d || typeof d !== 'object') return;
+      lastOrigin = ev.origin;
+      lastSource = ev.source || lastSource;
+
+      if (d.type === 'okgil-paint') {
+        bootHide();
+        return;
+      }
+      if (d.type === 'okgil-badge') {
+        var n = parseInt(d.count, 10);
+        if (!isFinite(n) || n < 0) n = 0;
+        lastCount = Math.min(n, 9999);
+        lastParts = d.parts || null;
+        dbg.count = lastCount;
+        dbg.parts = lastParts;
+        if (permission() === 'granted') applyBadge(lastCount);
+      } else if (d.type === 'okgil-badge-hello') {
+        sendState(ev.source, ev.origin);
+        refreshTip(false);
+      } else if (d.type === 'okgil-badge-ask') {
+        refreshTip(true);
+        sendState(ev.source, ev.origin);
+      }
+    });
+
+    /* ---------- 앱이 다시 보이면(설정에서 알림을 켜고 돌아온 경우 포함) ---------- */
+    document.addEventListener('visibilitychange', function () {
+      if (document.hidden) return;
+      dbg.permission = permission();
+      dbg.supported = badgeSupported();
+      dbg.standalone = isStandalone();
+      if (permission() === 'granted') applyBadge(lastCount);
+      refreshTip(false);
+      sendState(lastSource, lastOrigin);
+    });
+
+    dbg.permission = permission();
+    dbg.supported = badgeSupported();
+    dbg.standalone = isStandalone();
+    refreshTip(false);
+  })();
+  </script>
+</body>
+</html>
