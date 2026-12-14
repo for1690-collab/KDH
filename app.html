@@ -2846,7 +2846,7 @@ body[data-b-tab="home"] .b-hero{
       </div>
     </div>
 
-    <div class="gate-foot"><span id="gateVer">v4.13.38</span> · 옥길점 전용 · 승인된 직원만 사용할 수 있습니다</div>
+    <div class="gate-foot"><span id="gateVer">v4.13.39</span> · 옥길점 전용 · 승인된 직원만 사용할 수 있습니다</div>
   </div>
 </div>
 
@@ -3988,7 +3988,7 @@ function buildPrice_(){
   for (var _pi = 0; _pi < PRICE_RAW.length; _pi++) { PRICE[PRICE_RAW[_pi][0]] = PRICE_RAW[_pi][1]; }
 }
 buildPrice_();
-var APP_VER = 'v4.13.38 본사 공문 레시피 4종(옥수수수염차·옥수수리카노·레모니카노·레몬스파클링커피) 페이지 정정 — 생귤 New Arrivals(p.7) 띠를 보여 주던 것을 실제 공문(sig_corn_lemon)의 해당 쪽으로 바꾸고, 자르지 않은 페이지 전체로 표시(옥수수 2종은 HOT·ICE 쪽을 각각 카드로, 레모니카노 p.5·레몬스파클링커피 p.6). 새 그림은 잠금 경로(images/recipe/cornlemon)만. 12/14·12/21 신메뉴 6종과 그 밖의 레시피는 그대로, 화면 구성·CSS도 그대로(v4.13.34 동일). 계속: 12월 누락분 반영(공지 870 홀리데이 챕터2 3종, 12/21 출시·12/16 발주)';var S = {
+var APP_VER = 'v4.13.39 판매메뉴 12/21 출시 3종(레드뱅쇼·번트치즈폼카페라떼·체리초코라떼) 카드 사진을 공지 PDF 제품컷으로 바꾸고(600×600 jpg·400×400 webp, 잠금 묶음 menu3), 본사 공문 4종(옥수수수염차·옥수수리카노·레모니카노·레몬스파클링커피) 레시피 글자를 원문 표기로 맞추고 HOT 쪽에만 붙어 있던 "펄 추가"를 원문대로 뺐습니다. 과거 메뉴 카드의 잘라 보기 범위도 제 구역만 담도록 정리(레시피북 20oz·24oz 92개 카드). 그림 파일은 새로 올리지 않았고 잘라 보는 좌표만 바꿨습니다. 화면 구성·CSS는 v4.13.34 그대로.';var S = {
   tab:'stock',
   xApplyNeeds: [],   /* v4.12.27 — 재고 이름이 맞지 않아 수량을 넣지 못한 품목(서버 needs) */
   notices:[],
@@ -4787,7 +4787,7 @@ function errMsg(e){
  *  · 받지 못하면 자료 탭·레시피는 '자료를 불러오는 중/실패'만 보이고 나머지 화면은 그대로 돈다.
  * ========================================================================= */
 var DATA_BASE = 'https://for1690-collab.github.io/KDH/data/';
-var RECIPES_FILE = 'recipes.a887cb02.json';   /* v4.13.38 — 본사 공문 4종 페이지 정정(옥수수·레몬 공문 6쪽), 나머지 항목은 v4.13.37 그대로 */
+var RECIPES_FILE = 'recipes.f3d826a0.json';   /* v4.13.39 — 본사 공문 4종 표기 정정(펄 추가 제거·용량 병기·정수/2p/에스프레소 1회) + 과거 메뉴 카드 크롭을 제 구역만 담게 정리 */
 /* v4.13.14 — 공지 팩은 깃허브 공개 저장소(data/docs.*.json)에서 받지 않는다.
    그 파일에 매장 판매가·발주 단가·본사 공문 원문이 들어 있어 로그인 없이도 열렸다.
    지금은 로그인한 기기에서만 서버 call('getDocs') 로 받는다. DOCS_VER 이 바뀌면 기기 사본을 버리고 새로 받는다. */
@@ -14129,13 +14129,15 @@ var SEC = (function(){
   }
   /* 이미지 묶음(pak) — [4바이트 인덱스 길이][JSON 인덱스][원본 바이트...]
    * v4.13.36 — 판매메뉴 묶음은 menu2 (12/14 출시 3종 400px 썸네일 추가분).
+   * v4.13.39 — 판매메뉴 묶음은 menu3 (12/21 출시 3종 카드 사진을 공지 PDF 제품컷으로 교체한 분).
+   *            같은 이름을 덮어쓰지 않고 이름을 올려, 기기에 남은 옛 사본을 쓰지 않게 한다.
    * 기기에 남은 옛 menu.bin 사본을 그대로 쓰지 않도록 이름을 올린다. */
   function pakName(path){
     var p = String(path || '');
     if (p.indexOf('images/notice/') === 0) return 'notice';
     if (p.indexOf('images/item/') === 0) return 'item';
     if (p.indexOf('images/recipe/') === 0) return '';   /* v4.13.37 — 레시피 제조 사진은 낱개 파일(잠금 경로) */
-    if (p.indexOf('images/') === 0) return 'menu2';
+    if (p.indexOf('images/') === 0) return 'menu3';
     return '';
   }
   var CACHE_NAME = 'okgil-sec-' + (window.DOCS_VER || 'v1');
