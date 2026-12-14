@@ -14129,15 +14129,17 @@ var SEC = (function(){
   }
   /* 이미지 묶음(pak) — [4바이트 인덱스 길이][JSON 인덱스][원본 바이트...]
    * v4.13.36 — 판매메뉴 묶음은 menu2 (12/14 출시 3종 400px 썸네일 추가분).
-   * v4.13.39 — 판매메뉴 묶음은 menu3 (12/21 출시 3종 카드 사진을 공지 PDF 제품컷으로 교체한 분).
-   *            같은 이름을 덮어쓰지 않고 이름을 올려, 기기에 남은 옛 사본을 쓰지 않게 한다.
+   * v4.13.39 — 12/21 출시 3종 카드 사진만 낱개 잠금 파일로 받는다(아래 규칙).
+   *            묶음(pak)에 넣지 않아 기기에 남은 옛 묶음과 섞이지 않고, 바꾼 사진만 새로 받는다.
    * 기기에 남은 옛 menu.bin 사본을 그대로 쓰지 않도록 이름을 올린다. */
   function pakName(path){
     var p = String(path || '');
     if (p.indexOf('images/notice/') === 0) return 'notice';
     if (p.indexOf('images/item/') === 0) return 'item';
     if (p.indexOf('images/recipe/') === 0) return '';   /* v4.13.37 — 레시피 제조 사진은 낱개 파일(잠금 경로) */
-    if (p.indexOf('images/') === 0) return 'menu3';
+    if (p.indexOf('images/menu/holiday2_') === 0) return '';        /* v4.13.39 — 12/21 3종 원본 */
+    if (p.indexOf('images/menu/thumb/holiday2_') === 0) return '';  /* v4.13.39 — 12/21 3종 썸네일 */
+    if (p.indexOf('images/') === 0) return 'menu2';
     return '';
   }
   var CACHE_NAME = 'okgil-sec-' + (window.DOCS_VER || 'v1');
