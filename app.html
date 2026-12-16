@@ -14213,6 +14213,7 @@ var SEC = (function(){
   }
   function secLater(el){
     if (!el || el.getAttribute('data-sec') === '1') return;
+    try{ el.setAttribute('data-secgo', '1'); }catch(e){}
     try{ hydrate(el.parentNode || el); }catch(e){}
   }
   function secPrune(){
@@ -14248,7 +14249,7 @@ var SEC = (function(){
       var im = imgs[i];
       if (im.getAttribute('data-sec') === '1') continue;
       /* v4.13.42 — 판매메뉴 카드 사진은 화면 근처에 올 때 받는다(위 secWatch 설명). */
-      if (im.closest && im.closest('.b-mcard') && !secNear(im)) { secWatch(im); continue; }
+      if (im.closest && im.closest('.b-mcard') && !im.getAttribute('data-secgo') && !secNear(im)) { secWatch(im); continue; }
       var ss = String(im.getAttribute('srcset') || '');
       var pick = '', best = -1;
       var bits = ss.split(',');
