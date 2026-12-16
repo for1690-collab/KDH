@@ -3988,7 +3988,7 @@ function buildPrice_(){
   for (var _pi = 0; _pi < PRICE_RAW.length; _pi++) { PRICE[PRICE_RAW[_pi][0]] = PRICE_RAW[_pi][1]; }
 }
 buildPrice_();
-var APP_VER = 'v4.13.42 레시피 카드 잘라 보기 4단계 — 지난 판(v4.13.41) 검수에서 남은 1건(바닐라빈크리미더블샷 20oz·24oz 카드)의 위 경계만 바로잡았습니다. 카드 맨 윗줄에서 잘려 나가던 제 메뉴 이름 줄 ▷ Ice 바닐라빈크리미더블샷 을 온전히 담고 아래는 그대로 두었습니다. 그림 파일은 새로 올리지 않았고 잘라 보는 좌표만 바꿨습니다. 화면 구성·CSS는 v4.13.34 그대로.';var S = {
+var APP_VER = 'v4.13.42 판매메뉴 사진 지연 로드(4.13.42b) — [자료]→판매메뉴를 열면 화면에 보이는 사진부터 먼저 받고, 아래쪽 사진은 스크롤해 가까워질 때 받습니다. 사진 파일·목록·필터·디자인은 그대로입니다.';var S = {
   tab:'stock',
   xApplyNeeds: [],   /* v4.12.27 — 재고 이름이 맞지 않아 수량을 넣지 못한 품목(서버 needs) */
   notices:[],
@@ -14196,6 +14196,49 @@ var SEC = (function(){
     setTimeout(function(){ URL.revokeObjectURL(u); }, 60000);
     if (!w) save(blobObj, 'attachment');
   }
+  /* v4.13.42 — 판매메뉴 사진은 화면 근처에 올 때 받는다 ====================================
+   * 증상(12-16 실측, 아이폰·PC 공통): [자료]→판매메뉴를 열면 사진이 6.5초 뒤에야 다 떴다.
+   *   첫 60장 가운데 외부 CDN 사진 38장을 6,805,328바이트(평균 179KB)로 한꺼번에 받았고,
+   *   그때 화면에 보이는 사진은 15장(휴대폰 폭에서는 4~6장)뿐이었다.
+   * 방법: 카드 사진(.b-mcard)만 화면 위아래 600px 안에 들어올 때 받는다.
+   *   공지·레시피·품목 사진은 예전과 똑같이 그 자리에서 받는다(이 함수 밖은 손대지 않았다).
+   * ================================================================================ */
+  var SEC_IO = null, SEC_WATCH = [];
+  function secNear(el){
+    try{
+      var r = el.getBoundingClientRect();
+      var vh = window.innerHeight || document.documentElement.clientHeight || 0;
+      return r.top < vh + 600;
+    }catch(e){ return true; }
+  }
+  function secLater(el){
+    if (!el || el.getAttribute('data-sec') === '1') return;
+    try{ hydrate(el.parentNode || el); }catch(e){}
+  }
+  function secPrune(){
+    for (var i = SEC_WATCH.length - 1; i >= 0; i--){
+      var el = SEC_WATCH[i];
+      if (!el || !el.isConnected){ try{ SEC_IO.unobserve(el); }catch(e){} SEC_WATCH.splice(i, 1); }
+    }
+  }
+  function secWatch(el){
+    if (SEC_IO === 'no'){ secLater(el); return; }
+    if (!SEC_IO){
+      try{
+        var root0 = document.getElementById('main') || null;
+        SEC_IO = new IntersectionObserver(function(es){
+          for (var i = 0; i < es.length; i++){
+            var t = es[i].target;
+            if (!es[i].isIntersecting || !t) continue;
+            try{ SEC_IO.unobserve(t); }catch(e){}
+            secLater(t);
+          }
+        }, { root: root0, rootMargin: '600px 0px 600px 0px' });
+      }catch(e2){ SEC_IO = 'no'; secLater(el); return; }
+    }
+    if (SEC_WATCH.length > 300) secPrune();
+    try{ SEC_IO.observe(el); SEC_WATCH.push(el); }catch(e3){ secLater(el); }
+  }
   /* 화면에 그려진 공개 주소 이미지·영상을 인증 경로의 Blob 으로 바꾼다 */
   function hydrate(root){
     if (!tok()) return;
@@ -14204,6 +14247,8 @@ var SEC = (function(){
     for (var i = 0; i < imgs.length; i++) {
       var im = imgs[i];
       if (im.getAttribute('data-sec') === '1') continue;
+      /* v4.13.42 — 판매메뉴 카드 사진은 화면 근처에 올 때 받는다(위 secWatch 설명). */
+      if (im.closest && im.closest('.b-mcard') && !secNear(im)) { secWatch(im); continue; }
       var ss = String(im.getAttribute('srcset') || '');
       var pick = '', best = -1;
       var bits = ss.split(',');
