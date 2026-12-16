@@ -481,6 +481,13 @@ input:focus,textarea:focus,select:focus{border-color:var(--accent);box-shadow:0 
 .cbox{position:relative;overflow:hidden;border-radius:10px;background:var(--surface2);border:1px solid var(--line)}
 .cbox img{position:absolute;left:0;top:0;display:block;width:100%}
 .cbox.miss{height:80px;display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--muted)}
+/* v4.13.44 — 그림이 도착하기 전 깨진 '?' 아이콘 대신 회색 자리 + 흐르는 빛(스켈레톤).
+   .skel 은 잠금 그림 슬롯(cropBox·페이지 전체 보기·자료 목록 썸네일)에만 붙고,
+   실제 그림(blob:)이 load 되면 SEC 의 document 리스너가 떼어 낸다. */
+.cbox.skel::after,.ph.skel::after,.rvskel.skel::after{content:'';position:absolute;inset:0;background:linear-gradient(100deg,rgba(255,255,255,0) 25%,rgba(255,255,255,.65) 50%,rgba(255,255,255,0) 75%);background-size:220% 100%;animation:cksh 1.15s linear infinite;pointer-events:none}
+@keyframes cksh{from{background-position:170% 0}to{background-position:-90% 0}}
+.cbox.noimg::after,.ph.noimg::after{display:none}
+@media (prefers-reduced-motion: reduce){.cbox.skel::after,.ph.skel::after,.rvskel.skel::after{animation:none;background:rgba(255,255,255,.35)}}
 .rimgwrap{margin:7px 0 2px;cursor:zoom-in;position:relative}
 .rimgwrap.z:after{content:"⤢";position:absolute;right:8px;bottom:8px;background:rgba(17,18,20,.86);color:#FFF;width:26px;height:26px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:14px}
 .rhint{font-size:11px;color:var(--muted);margin-top:5px}
@@ -2846,7 +2853,7 @@ body[data-b-tab="home"] .b-hero{
       </div>
     </div>
 
-    <div class="gate-foot"><span id="gateVer">v4.13.43</span> · 옥길점 전용 · 승인된 직원만 사용할 수 있습니다</div>
+    <div class="gate-foot"><span id="gateVer">v4.13.44</span> · 옥길점 전용 · 승인된 직원만 사용할 수 있습니다</div>
   </div>
 </div>
 
@@ -4001,7 +4008,7 @@ function buildPrice_(){
   for (var _pi = 0; _pi < PRICE_RAW.length; _pi++) { PRICE[PRICE_RAW[_pi][0]] = PRICE_RAW[_pi][1]; }
 }
 buildPrice_();
-var APP_VER = 'v4.13.43 공지 871 일부 메뉴 단종 안내(12월) 반영 — 2026.12.31(목)까지 판매 후 단종 17종 중 판매 목록에 있는 12종에 단종예정 ~12/31 판매 표시, [공지]에 단종 대상 표 추가.';var S = {
+var APP_VER = 'v4.13.44 레시피 그림 294장을 잠금 묶음(pak)으로 받아 두고, 그림이 오기 전 깨진 ? 아이콘 대신 회색 로딩 자리를 보여 줍니다. 12/21 신메뉴(레드뱅쇼·번트치즈폼카페라떼·체리초코라떼) 사진도 묶음에서 바로 뜹니다.';var S = {
   tab:'stock',
   xApplyNeeds: [],   /* v4.12.27 — 재고 이름이 맞지 않아 수량을 넣지 못한 품목(서버 needs) */
   notices:[],
@@ -4800,7 +4807,7 @@ function errMsg(e){
  *  · 받지 못하면 자료 탭·레시피는 '자료를 불러오는 중/실패'만 보이고 나머지 화면은 그대로 돈다.
  * ========================================================================= */
 var DATA_BASE = 'https://for1690-collab.github.io/KDH/data/';
-var RECIPES_FILE = 'recipes.1273bbd8.json';   /* v4.13.42 — 바닐라빈크리미더블샷 20oz(B27)·24oz(C27) 카드 위 경계만 정정 */
+var RECIPES_FILE = 'recipes.a8721e50.json';   /* v4.13.44 — IMG 294장이 잠금 묶음(pak) 경로(images/recipe/r…/) */
 /* v4.13.14 — 공지 팩은 깃허브 공개 저장소(data/docs.*.json)에서 받지 않는다.
    그 파일에 매장 판매가·발주 단가·본사 공문 원문이 들어 있어 로그인 없이도 열렸다.
    지금은 로그인한 기기에서만 서버 call('getDocs') 로 받는다. DOCS_VER 이 바뀌면 기기 사본을 버리고 새로 받는다. */
@@ -8718,6 +8725,21 @@ function imgURL(k, sz){
   if(m.path) return 'https://for1690-collab.github.io/KDH/' + m.path;   /* v4.13.35 — 잠금 뒤 이미지(pak) */
   return 'https://drive.google.com/thumbnail?id=' + m.i + '&sz=w' + (sz || 1600);
 }
+/* v4.13.44 — 잠금 그림 슬롯 한 곳에서 만든다.
+ * 왜: 잠금 뒤로 공개 주소(https://for1690-collab.github.io/KDH/images/…)는 404 다.
+ *     그 주소를 src 에 먼저 넣으면 iOS WebKit 이 서버 그림이 오기까지 2~3초 '?'(깨진 그림)를 그렸다.
+ *     src 는 투명 1x1 GIF 로 두고 진짜 주소는 data-u 에만 담는다. SEC.hydrate 가 그것을 보고
+ *     묶음(pak)/잠금 파일에서 꺼낸 blob 주소로 바꿔치기한다. 그동안 자리에는 회색 스켈레톤이 보인다.
+ *     (판매메뉴 카드 사진이 쓰던 방식과 같다.) */
+var IMG_BLANK = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
+function imgLocked(u){ return !!(SEC && SEC.ghPath && SEC.ghPath(u)); }
+function imgSlot(u, style, extra){
+  var lock = imgLocked(u);
+  return '<img loading="lazy" decoding="async" alt=""'
+    + (lock ? ' src="' + IMG_BLANK + '" data-u="' + esc(u) + '"' : ' src="' + esc(u) + '"')
+    + (extra || '')
+    + ' style="' + style + '">';
+}
 function cropBox(k, cr, cls){
   var m = IMG[k];
   if(!m) return '<div class="cbox miss">이미지 없음</div>';
@@ -8726,8 +8748,9 @@ function cropBox(k, cr, cls){
   var pt = (h * m.h) / (w * m.w) * 100;
   var iw = 100 / w;
   var ist = 'width:' + iw.toFixed(4) + '%;transform:translate(' + (-c[0] * 100).toFixed(4) + '%,' + (-c[1] * 100).toFixed(4) + '%)';
-  return '<div class="cbox ' + (cls || '') + '" style="padding-top:' + pt.toFixed(4) + '%">'
-    + '<img loading="lazy" decoding="async" src="' + esc(imgURL(k, 2048)) + '" alt="" style="' + ist + '">'
+  var u0 = imgURL(k, 2048);
+  return '<div class="cbox ' + (cls || '') + (imgLocked(u0) ? ' skel' : '') + '" style="padding-top:' + pt.toFixed(4) + '%">'
+    + imgSlot(u0, ist)
     + '</div>';
 }
 function hasRecipe(n){
@@ -9094,8 +9117,9 @@ function drawViewer(){
     if(VS.f){ rvd.hidden = false; rvd.setAttribute('data-u', VS.f); rvd.setAttribute('data-n', VS.fn || ''); }
     else { rvd.hidden = true; rvd.removeAttribute('data-u'); rvd.removeAttribute('data-n'); }
   }
-  $('#rvInner').innerHTML = '<div style="position:relative;width:' + dw + 'px;height:' + dh + 'px;overflow:hidden;background:#fff;border-radius:6px">'
-    + '<img src="' + esc(imgURL(VS.k, 2000)) + '" alt="" style="position:absolute;left:' + Math.round(-c[0] * iw) + 'px;top:' + Math.round(-c[1] * ih) + 'px;width:' + Math.round(iw) + 'px">'
+  var vu = imgURL(VS.k, 2000);
+  $('#rvInner').innerHTML = '<div class="' + (imgLocked(vu) ? 'rvskel skel' : '') + '" style="position:relative;width:' + dw + 'px;height:' + dh + 'px;overflow:hidden;background:#fff;border-radius:6px">'
+    + imgSlot(vu, 'position:absolute;left:' + Math.round(-c[0] * iw) + 'px;top:' + Math.round(-c[1] * ih) + 'px;width:' + Math.round(iw) + 'px')
     + '</div>';
 }
 function zoomViewer(mult){
@@ -9206,7 +9230,7 @@ function renderLib(){
     for(var i = 1; i <= d.n; i++){
       var key = d.k === 'm' ? 'm1' : d.k + i;
       h += '<button class="lpage" data-act="libPage" data-v="' + i + '">'
-        + '<div class="ph"><img loading="lazy" src="' + esc(imgURL(key, 240)) + '" alt=""></div>'
+        + '<div class="ph' + (imgLocked(imgURL(key, 240)) ? ' skel' : '') + '">' + imgSlot(imgURL(key, 240), '') + '</div>'
         + '<span>' + i + '쪽</span></button>';
     }
     h += '</div></div>';
@@ -14149,10 +14173,15 @@ var SEC = (function(){
     var p = String(path || '');
     if (p.indexOf('images/notice/') === 0) return 'notice';
     if (p.indexOf('images/item/') === 0) return 'item';
-    if (p.indexOf('images/recipe/') === 0) return '';   /* v4.13.37 — 레시피 제조 사진은 낱개 파일(잠금 경로) */
-    if (p.indexOf('images/menu/holiday2_') === 0) return '';        /* v4.13.39 — 12/21 3종 원본 */
-    if (p.indexOf('images/menu/thumb/holiday2_') === 0) return '';  /* v4.13.39 — 12/21 3종 썸네일 */
-    if (p.indexOf('images/') === 0) return 'menu2';
+    /* v4.13.44 — 레시피 그림 294장은 묶음(pak) 13벌 r1~r13 에 나눠 담았다(옛 그림 rx1~rx3 포함 16벌).
+       경로 가운데가 묶음 이름이다: images/recipe/r7/B10.webp → pak/r7.bin */
+    if (p.indexOf('images/recipe/') === 0) {
+      var mr = p.match(/^images\/recipe\/([A-Za-z0-9]+)\//);
+      return mr ? mr[1] : '';
+    }
+    /* v4.13.44 — 12/21 출시 3종 사진·썸네일도 묶음에 있다(menu3 = 판매메뉴 61장 전부, 현재 사진).
+       v4.13.39~43 은 이 3종만 낱개로 받아 첫 화면에서 4.4~6.5초 걸렸다. */
+    if (p.indexOf('images/menu/') === 0) return 'menu3';
     return '';
   }
   var CACHE_NAME = 'okgil-sec-' + (window.DOCS_VER || 'v1');
@@ -14346,6 +14375,17 @@ var SEC = (function(){
     blob(path, function(){ toast('내려받는 중… ' + nm, 'ok'); }).then(function(b){ save(b, nm); })
       .catch(function(e){ toast('내려받지 못했습니다: ' + ((e && e.message) || e), 'err'); });
   }, true);
+  /* v4.13.44 — 실제 그림(blob:·http)이 load 되면 그 자리의 스켈레톤(.skel)을 떼어 낸다.
+     투명 1x1 자리표시(GIF data URI)의 load 는 무시한다 — 그건 아직 그림이 아니다. */
+  try{
+    document.addEventListener('load', function(ev){
+      var t = ev.target;
+      if (!t || t.tagName !== 'IMG' || !t.parentNode || !t.parentNode.classList) return;
+      var ss = String(t.getAttribute('src') || '');
+      if (!ss || ss.indexOf('data:image/') === 0) return;
+      t.parentNode.classList.remove('skel');
+    }, true);
+  }catch(eL){}
   return { blob: blob, buffer: buffer, text: text, imgURL: imgURL, save: save, open: open,
            hydrate: hydrate, soon: hydrateSoon, ghPath: ghPath, urlOf: function(p){ return URLS[p] || ''; },
            token: tok };
