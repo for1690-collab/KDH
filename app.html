@@ -14114,11 +14114,14 @@ var SEC = (function(){
   function enc(s){ return encodeURIComponent(String(s == null ? '' : s)); }
   function ghPath(u){
     var s0 = String(u || '');
+    /* v4.13.44 — 주소 끝의 ?v=2 같은 꼬리표는 묶음(pak) 색인 열쇠에 없다.
+       떼지 않으면 생귤 3종·배달보틀 12종 사진 15장이 '사진 없음'이 된다(12-16 라이브에서 확인). */
+    var cut = function(x){ return String(x || '').replace(/[?#].*$/, ''); };
     var m = s0.match(/^https?:\/\/for1690-collab\.github\.io\/KDH\/(.+)$/);
-    if (m) return m[1];
+    if (m) return cut(m[1]);
     /* v4.13.36 — 옛 저장소(banapresso) 주소로 남은 사진도 같은 이름으로 묶음에서 꺼내 쓴다. */
     var r = s0.match(/^https?:\/\/raw\.githubusercontent\.com\/for1690-collab\/banapresso\/[^/]+\/(.+)$/);
-    return r ? r[1] : '';
+    return r ? cut(r[1]) : '';
   }
   function b64(bin){
     var s = atob(bin), n = s.length, out = new Uint8Array(n);
