@@ -14182,8 +14182,10 @@ var SEC = (function(){
       return q.length >= 4 ? q.slice(2, q.length - 1).join('-') : '';
     }
     /* v4.13.44 — 12/21 출시 3종 사진·썸네일도 묶음에 있다(menu3 = 판매메뉴 61장 전부, 현재 사진).
-       v4.13.39~43 은 이 3종만 낱개로 받아 첫 화면에서 4.4~6.5초 걸렸다. */
-    if (p.indexOf('images/menu/') === 0) return 'menu3';
+       v4.13.39~43 은 이 3종만 낱개로 받아 첫 화면에서 4.4~6.5초 걸렸다.
+       v4.13.44 보완 — 흑임자·생귤 사진처럼 저장소 뿌리에 바로 붙은 images/*.png 도 menu3 안에 있다.
+       (여기를 images/menu/ 만 잡게 좁히면 그 6장이 '사진 없음'이 된다 — 12-16 라이브에서 확인) */
+    if (p.indexOf('images/') === 0) return 'menu3';
     return '';
   }
   var CACHE_NAME = 'okgil-sec-' + (window.DOCS_VER || 'v1');
