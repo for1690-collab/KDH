@@ -2853,7 +2853,7 @@ body[data-b-tab="home"] .b-hero{
       </div>
     </div>
 
-    <div class="gate-foot"><span id="gateVer">v4.13.44</span> · 옥길점 전용 · 승인된 직원만 사용할 수 있습니다</div>
+    <div class="gate-foot"><span id="gateVer">v4.13.45</span> · 옥길점 전용 · 승인된 직원만 사용할 수 있습니다</div>
   </div>
 </div>
 
@@ -3781,6 +3781,8 @@ function __okgilStart(){
   loadBootstrap(false);
   try{ loadLive(true); }catch(e){}
   setTimeout(function(){ try{ ensureDocs(); }catch(e){} }, 2500);
+  /* v4.13.45 — 첫 화면이 그려진 뒤, 남는 시간에 묶음을 차례로 미리 받아 둔다(승인 ①). */
+  setTimeout(function(){ try{ SEC.prune(); }catch(e){} try{ SEC.prefetch(); }catch(e2){} }, 3500);
 }
 /* v4.13.4 — 로그인을 누른 직후, 서버 확인을 기다리는 동안 앱 틀(스켈레톤)만 먼저 그린다.
    값은 하나도 넣지 않는다 — 서버가 토큰을 확인한 뒤에만 내려 준다. */
@@ -3933,7 +3935,12 @@ var DC_SALE = {
   '블루베리스무디': '~12/31 판매',
   '블루베리주스': '~12/31 판매',
   '바나나말차라떼': '~12/31 판매',
-  '바나나브레드라떼': '~12/31 판매'
+  '바나나브레드라떼': '~12/31 판매',
+  /* v4.13.45 — 871 단종 17종의 디카페인 파생 4종(원메뉴와 같은 기한). */
+  '디카페인 크리미더블샷': '~12/31 판매',
+  '디카페인 아이스크리미더블샷': '~12/31 판매',
+  '디카페인 바닐라빈크리미더블샷': '~12/31 판매',
+  '디카페인 바나나브레드라떼': '~12/31 판매'
 };
 var DC_ITEM = {
   '골드키위(kg)': { o: '소진완료', s: '메뉴 ~11/30' },
@@ -3969,13 +3976,17 @@ function dcItemTag(n){
    1358(11/23) 신규 원재료·부자재: 고구마맛탕(kg) 10,800 → 11,880 / 치즈마스카포네(800g) 11,000 → 12,100
    / 바나프레소보틀병(1.1L) 940 → 1,034. 종이호일은 어느 공지에도 단가가 없어 계속 미확인(null)이다.
    화면에는 '단가 미확인'으로 표시하고, 추천·예상금액 합계에는 0원으로 섞지 않고 따로 센다. */
-var PRICE_TBD = ['종이호일', '꿀생강차(1kg)'];   /* v4.13.22 — 1380 신규 원재료(단가 미확인) */
+var PRICE_TBD = ['종이호일'];   /* v4.13.45 — 꿀생강차는 5,500원(공지 870)으로 확정돼 뺐다. 종이호일만 본사에도 단가가 없다. */
 function isPriceTbd(n){ return PRICE_TBD.indexOf(String(n == null ? '' : n)) >= 0; }
 /* v4.12.12 — 발주 이력이 없는 신규 품목(공지로 새로 생긴 품목). 단가가 확정돼도
    '재고 충분'으로 보이면 안 되므로 단가 유무와 상관없이 따로 묶는다. */
 var NEW_ORD = ['치즈마스카포네파우더(800g)', '고구마맛탕(1kg/pk)', '종이호일', '바나프레소보틀병(1.1L)',
                '팥붕어빵(20ea/pk)', '슈크림붕어빵(20ea/pk)', '호떡볼(900g)', '십원빵(20ea/pk)', 'B어묵탕(10ea/pk)',
-               '꿀생강차(1kg)', '시럽펌프(7ml)'];   /* v4.13.27 — 866 통합 시럽펌프(7ml) 1종(재고 소진 후 공급) */
+               '꿀생강차(1kg)', '시럽펌프(7ml)',
+               /* v4.13.45 — 공지 870(12/16)·1378 신규 7종 + 발주됐는데 재고 목록에 없던 3종 */
+               '미세파우더통(망사)', '타코체리베이스(2KG)', '번트카라멜슈가파우더(30g)', '핑크돔리드(32OZ)50ea/pk',
+               '뉴고소미꿀떡(kg)', '레드뱅쇼베이스(KG)', '꿀생강차1KG',
+               '1구캐리어(32OZ)200EA/PK', '80파이핫리드(100EA/PACK)', '커피스틱(21cm)1000ea/pk'];
 function isNewOrd(n){ return NEW_ORD.indexOf(String(n == null ? '' : n)) >= 0; }
 /* v4.13.14 — 출시 예정 메뉴 표기. 판매 카드에 '12/8 출시'를 붙이고, 출시일이 지나면 저절로 사라진다
    (그 뒤에는 기존 NEW 배지가 그대로 남는다). 날짜는 기기 시간대와 무관하게 한국 날짜로 본다. */
@@ -4008,7 +4019,7 @@ function buildPrice_(){
   for (var _pi = 0; _pi < PRICE_RAW.length; _pi++) { PRICE[PRICE_RAW[_pi][0]] = PRICE_RAW[_pi][1]; }
 }
 buildPrice_();
-var APP_VER = 'v4.13.44 레시피 그림 294장을 잠금 묶음(pak)으로 받아 두고, 그림이 오기 전 깨진 ? 아이콘 대신 회색 로딩 자리를 보여 줍니다. 12/21 신메뉴(레드뱅쇼·번트치즈폼카페라떼·체리초코라떼) 사진도 묶음에서 바로 뜹니다.';var S = {
+var APP_VER = 'v4.13.45 발주 금액의 부가세 10% 과대 표시를 없애고(단가표는 이미 부가세 포함), 입고 0개 확인 줄도 주문을 닫게 했습니다. 자료실 내려받기 21개를 로그인 잠금 경로로 바꾸고, 레시피 사진 30장을 다시 잘라 글자·제목이 사진에 섞이지 않게 했습니다.';var S = {
   tab:'stock',
   xApplyNeeds: [],   /* v4.12.27 — 재고 이름이 맞지 않아 수량을 넣지 못한 품목(서버 needs) */
   notices:[],
@@ -4057,7 +4068,7 @@ var GBY = {};
    음료는 빅바나와 같다(공지 1365). 빅바나 레시피가 있는 메뉴는 그 자료를, 없으면 기본 레시피를 연다. */
 var BOTTLE = {};
 var DECAF = {};
-var LIBG = [{"t":"간편 레시피","s":"20oz·24oz 간편레시피 2026.12.08 · 메뉴별 한 줄 레시피","docs":[{"t":"20oz 간편레시피","k":"G","n":11,"f":"https://for1690-collab.github.io/KDH/files/board/67/board_67_quick_recipe_20oz_261208.pdf","fn":"20oz 간편레시피_261208.pdf"},{"t":"24oz 간편레시피","k":"H","n":11,"f":"https://for1690-collab.github.io/KDH/files/board/67/board_67_quick_recipe_24oz_261208.pdf","fn":"24oz 간편레시피_261208.pdf"}]},{"t":"개별 레시피","s":"PDF 11건 (강남라떼·홍콩밀크티·옥수수+레몬·홍콩 베이커리·바나나·생귤 3종·고구마 4종·빅바나 3종·흑임자 3종·겨울간식 5종·홀리데이 3종)","docs":[{"t":"강남라떼","k":"g","n":3,"f":"https://for1690-collab.github.io/KDH/files/recipe/sig_gangnam.pdf","fn":"강남라떼 레시피.pdf"},{"t":"홍콩밀크티","k":"h","n":6,"f":"https://for1690-collab.github.io/KDH/files/recipe/sig_hongkong_milktea.pdf","fn":"홍콩밀크티 레시피.pdf"},{"t":"옥수수+레몬","k":"c","n":6,"f":"https://for1690-collab.github.io/KDH/files/recipe/sig_corn_lemon.pdf","fn":"옥수수+레몬 4종 레시피.pdf"},{"t":"홍콩 베이커리","k":"b","n":4,"f":"https://for1690-collab.github.io/KDH/files/recipe/sig_bakery_hongkong.pdf","fn":"홍콩 베이커리 4종 레시피.pdf"},{"t":"바나나","k":"n","n":8,"f":"https://for1690-collab.github.io/KDH/files/recipe/sig_banana4.pdf","fn":"바나나 4종 레시피.pdf"},{"t":"생귤 3종","k":"T","n":5,"f":"https://for1690-collab.github.io/KDH/files/recipe/sig_tangerine3.pdf","fn":"생귤 3종 레시피.pdf"},{"t":"고구마 4종","k":"Y","n":6,"f":"https://for1690-collab.github.io/KDH/files/recipe/sig_goguma4.pdf","fn":"고구마 4종 출시 레시피.pdf"},{"t":"빅바나 3종","k":"Z","n":3,"f":"https://for1690-collab.github.io/KDH/files/recipe/sig_bigvana3.pdf","fn":"빅바나 신규 3종 레시피.pdf"},{"t":"흑임자 3종","k":"X","n":5,"f":"https://for1690-collab.github.io/KDH/files/recipe/sig_heukimja3.pdf","fn":"흑임자 3종 레시피.pdf"},{"t":"겨울간식 5종","k":"DV","n":6,"f":"https://for1690-collab.github.io/KDH/files/notice/1376/notice_1376_winter5.pdf","fn":"겨울간식 5종 레시피.pdf"},{"t":"홀리데이 3종","k":"DH","n":7,"f":"https://for1690-collab.github.io/KDH/files/notice/1380/notice_1380_holiday1.pdf","fn":"홀리데이시즌1 음료 3종 레시피.pdf"}]},{"t":"종합 레시피북","s":"(20oz 변경)·(24oz 유지) Bana 레시피북 2026.12.08","docs":[{"t":"20oz 레시피북","k":"B","n":53,"f":"https://for1690-collab.github.io/KDH/files/board/19/board_19_recipebook_20oz_261208.pdf","fn":"(20oz 변경) Bana 레시피북_261208.pdf"},{"t":"24oz 레시피북","k":"C","n":53,"f":"https://for1690-collab.github.io/KDH/files/board/19/board_19_recipebook_24oz_261208.pdf","fn":"(24oz 유지) Bana 레시피북_261208.pdf"}]},{"t":"베이커리·디저트","s":"사이드 메뉴 제조 레시피 (그릴·에어프라이어·전자레인지 2026.12.01)","docs":[{"t":"그릴","k":"K","n":4,"f":"https://for1690-collab.github.io/KDH/files/board/44/board_44_bakery_grill_261201.pdf","fn":"베이커리 제조 레시피 (그릴) 261201.pdf"},{"t":"에어프라이어","k":"L","n":6,"f":"https://for1690-collab.github.io/KDH/files/board/44/board_44_bakery_airfryer_261201.pdf","fn":"베이커리 제조 레시피 (에어프라이어) 261201.pdf"},{"t":"전자레인지","k":"W","n":2,"f":"https://for1690-collab.github.io/KDH/files/board/44/board_44_bakery_microwave_261201.pdf","fn":"베이커리 제조 레시피 (전자레인지) 261201.pdf"}],"x":[{"t":"조리용 기기 사용 매뉴얼","f":"https://for1690-collab.github.io/KDH/files/board/44/board_44_cooking_device_manual.pdf","fn":"조리용 기기 사용 매뉴얼.pdf"}]},{"t":"베이직액 레시피","s":"베이직액·타피오카펄 조리 2026.11.12","docs":[{"t":"베이직액 레시피","k":"V","n":2,"f":"https://for1690-collab.github.io/KDH/files/board/22/board_22_basic_liquid_261112.pdf","fn":"베이직액 레시피_261112.pdf"}]},{"t":"안전보관일 종합본","s":"원자재 소비기한·안전보관일 2026.12.10","docs":[{"t":"안전보관일 종합본","k":"S","n":2,"f":"https://for1690-collab.github.io/KDH/files/board/20/board_20_safe_shelf_life_261210.pdf","fn":"안전보관일 종합본_261210.pdf"}]}];
+var LIBG = [{"t":"홀리데이2 음료 3종","s":"12/21 출시 · 레드뱅쇼·번트치즈폼카페라떼·체리초코라떼 (본사공지 870)","docs":[{"t":"홀리데이2 음료 3종","k":"H2","n":6,"f":"files/notice/1389/notice_1389_holiday2_drinks3.pdf","fn":"홀리데이2 음료 3종 레시피.pdf","ks":["H2R1","H2R2","H2B1","H2B2","H2C1","H2C2"]}]},{"t":"간편 레시피","s":"20oz·24oz 간편레시피 2026.12.08 · 메뉴별 한 줄 레시피","docs":[{"t":"20oz 간편레시피","k":"G","n":11,"f":"files/board/67/board_67_quick_recipe_20oz_261208.pdf","fn":"20oz 간편레시피_261208.pdf"},{"t":"24oz 간편레시피","k":"H","n":11,"f":"files/board/67/board_67_quick_recipe_24oz_261208.pdf","fn":"24oz 간편레시피_261208.pdf"}]},{"t":"개별 레시피","s":"PDF 11건 (강남라떼·홍콩밀크티·옥수수+레몬·홍콩 베이커리·바나나·생귤 3종·고구마 4종·빅바나 3종·흑임자 3종·겨울간식 5종·홀리데이 3종)","docs":[{"t":"강남라떼","k":"g","n":3,"f":"files/recipe/sig_gangnam.pdf","fn":"강남라떼 레시피.pdf"},{"t":"홍콩밀크티","k":"h","n":6,"f":"files/recipe/sig_hongkong_milktea.pdf","fn":"홍콩밀크티 레시피.pdf"},{"t":"옥수수+레몬","k":"c","n":6,"f":"files/recipe/sig_corn_lemon.pdf","fn":"옥수수+레몬 4종 레시피.pdf"},{"t":"홍콩 베이커리","k":"b","n":4,"f":"files/recipe/sig_bakery_hongkong.pdf","fn":"홍콩 베이커리 4종 레시피.pdf"},{"t":"바나나","k":"n","n":8,"f":"files/recipe/sig_banana4.pdf","fn":"바나나 4종 레시피.pdf"},{"t":"생귤 3종","k":"T","n":5,"f":"files/recipe/sig_tangerine3.pdf","fn":"생귤 3종 레시피.pdf"},{"t":"고구마 4종","k":"Y","n":6,"f":"files/recipe/sig_goguma4.pdf","fn":"고구마 4종 출시 레시피.pdf"},{"t":"빅바나 3종","k":"Z","n":3,"f":"files/recipe/sig_bigvana3.pdf","fn":"빅바나 신규 3종 레시피.pdf"},{"t":"흑임자 3종","k":"X","n":5,"f":"files/recipe/sig_heukimja3.pdf","fn":"흑임자 3종 레시피.pdf"},{"t":"겨울간식 5종","k":"DV","n":6,"f":"files/notice/1376/notice_1376_winter5.pdf","fn":"겨울간식 5종 레시피.pdf"},{"t":"홀리데이 3종","k":"DH","n":7,"f":"files/notice/1380/notice_1380_holiday1.pdf","fn":"홀리데이시즌1 음료 3종 레시피.pdf"}]},{"t":"종합 레시피북","s":"(20oz 변경)·(24oz 유지) Bana 레시피북 2026.12.08","docs":[{"t":"20oz 레시피북","k":"B","n":53,"f":"files/board/19/board_19_recipebook_20oz_261208.pdf","fn":"(20oz 변경) Bana 레시피북_261208.pdf"},{"t":"24oz 레시피북","k":"C","n":53,"f":"files/board/19/board_19_recipebook_24oz_261208.pdf","fn":"(24oz 유지) Bana 레시피북_261208.pdf"}]},{"t":"베이커리·디저트","s":"사이드 메뉴 제조 레시피 (그릴·에어프라이어·전자레인지 2026.12.01)","docs":[{"t":"그릴","k":"K","n":4,"f":"files/board/44/board_44_bakery_grill_261201.pdf","fn":"베이커리 제조 레시피 (그릴) 261201.pdf"},{"t":"에어프라이어","k":"L","n":6,"f":"files/board/44/board_44_bakery_airfryer_261201.pdf","fn":"베이커리 제조 레시피 (에어프라이어) 261201.pdf"},{"t":"전자레인지","k":"W","n":2,"f":"files/board/44/board_44_bakery_microwave_261201.pdf","fn":"베이커리 제조 레시피 (전자레인지) 261201.pdf"}],"x":[{"t":"조리용 기기 사용 매뉴얼","f":"files/board/44/board_44_cooking_device_manual.pdf","fn":"조리용 기기 사용 매뉴얼.pdf"}]},{"t":"베이직액 레시피","s":"베이직액·타피오카펄 조리 2026.11.12","docs":[{"t":"베이직액 레시피","k":"V","n":2,"f":"files/board/22/board_22_basic_liquid_261112.pdf","fn":"베이직액 레시피_261112.pdf"}]},{"t":"안전보관일 종합본","s":"원자재 소비기한·안전보관일 2026.12.10","docs":[{"t":"안전보관일 종합본","k":"S","n":2,"f":"files/board/20/board_20_safe_shelf_life_261210.pdf","fn":"안전보관일 종합본_261210.pdf"}]}];
 var CIRCLED = ['①','②','③','④','⑤','⑥','⑦','⑧','⑨','⑩'];
 var SHEET_URL = 'https://docs.google.com/spreadsheets/d/10v8a50gEf5Dr2zGGtllJuFiJxxuUtJZ4ci-_7SpZxZc/edit';
 var LS_AUTHOR = 'okgil.author';
@@ -4807,7 +4818,7 @@ function errMsg(e){
  *  · 받지 못하면 자료 탭·레시피는 '자료를 불러오는 중/실패'만 보이고 나머지 화면은 그대로 돈다.
  * ========================================================================= */
 var DATA_BASE = 'https://for1690-collab.github.io/KDH/data/';
-var RECIPES_FILE = 'recipes.0d708860.json';   /* v4.13.44 — IMG 294장이 잠금 묶음(pak) 경로(images/recipe/m2/…) */
+var RECIPES_FILE = 'recipes.29d6b146.json';   /* v4.13.45 — 재크롭 30장(사진만 남긴 띠)·디카페인 4종 연결. 묶음 경로 images/recipe/m3/… */
 /* v4.13.14 — 공지 팩은 깃허브 공개 저장소(data/docs.*.json)에서 받지 않는다.
    그 파일에 매장 판매가·발주 단가·본사 공문 원문이 들어 있어 로그인 없이도 열렸다.
    지금은 로그인한 기기에서만 서버 call('getDocs') 로 받는다. DOCS_VER 이 바뀌면 기기 사본을 버리고 새로 받는다. */
@@ -5074,121 +5085,7 @@ function loadBootstrap(quiet){
 
 
 
-function render(){
-  var __sc = null;
-  if(S.tab === 'live'){
-    var __m = $('#main'), __o = $('.lv-orders');
-    __sc = { main: __m ? __m.scrollTop : 0, orders: __o ? __o.scrollTop : 0 };
-  }
-  try{
-    _renderInner();
-  }catch(err){
-    var main = $('#main');
-    if(main){
-      main.innerHTML = '<div class="card"><div class="empty"><b style="color:var(--danger)">화면 그리기 오류</b><br><span class="small">' + esc(errMsg(err)) + '</span></div></div>';
-    }
-    try{ hideSplash(); }catch(e){}
-  }
-  if(__sc){
-    var __m2 = $('#main'); if(__m2) __m2.scrollTop = __sc.main;
-    var __o2 = $('.lv-orders'); if(__o2) __o2.scrollTop = __sc.orders;
-  }
-}
-function _renderInner(){
-  var tabs = $$('.tab');
-  tabs.forEach(function(t){ t.classList.toggle('active', t.getAttribute('data-tab') === S.tab); });
 
-  var main = $('#main');
-  if(!S.ready){
-    if(S.loadErr){
-      main.innerHTML = '<div class="card"><div class="empty"><b style="color:var(--danger)">데이터를 불러오지 못했습니다</b><br><span class="small" style="display:inline-block;margin-top:8px;word-break:break-all">' + esc(S.loadErr) + '</span><br><button class="btn-line" style="margin-top:14px" data-act="reload">다시 시도</button></div></div>';
-    } else {
-      main.innerHTML = '<div class="card"><div class="empty">불러오는 중…<br><span class="small">잠시만 기다려 주세요.</span></div></div>';
-    }
-    $('#subtitle').textContent = S.loadErr ? '불러오기 실패' : '불러오는 중…';
-    syncChrome();
-    return;
-  }
-
-  if(S.tab === 'stock'){ main.innerHTML = renderStock(); }
-  else if(S.tab === 'order'){ main.innerHTML = renderOrder(); }
-  else if(S.tab === 'notice'){ main.innerHTML = renderNotice(); }
-  else if(S.tab === 'menu'){ main.innerHTML = renderMenu(); }
-  else if(S.tab === 'settings'){ main.innerHTML = renderSettings(); }
-  else if(S.tab === 'live'){ main.innerHTML = renderLive(); }
-  else { main.innerHTML = renderHistory(); }
-
-  syncChrome();
-  updateProgress();
-}
-
-function syncChrome(){
-  var sb = $('#savebar');
-  sb.classList.toggle('show', S.ready && S.tab === 'stock');
-  try { document.body.classList.toggle('saveon', S.ready && S.tab === 'stock'); } catch(e){}
-
-  var ob = $('#ordbar');
-  if(ob){
-    var isOrdItems = S.ready && S.tab === 'order' && S.ordView === 'items';
-    var ordCount = S.ready ? orderTotals().count : 0;
-    var showOrdBar = isOrdItems && ordCount > 0;
-    ob.style.display = showOrdBar ? 'block' : 'none';
-    if(showOrdBar){
-      var ot = orderTotals();
-      var obText = $('#ordBarText');
-      if(obText) obText.textContent = '수동 발주 등록 (' + ot.count + '품목 · ' + ot.sum.toLocaleString('ko-KR') + '원)';
-    }
-  }
-
-  var prog = $('#progress');
-  prog.classList.toggle('show', S.ready && S.tab === 'stock');
-
-  var need = S.ready ? orderTotals().need : 0;
-  var badge = $('#orderBadge');
-  if(need > 0 && need < 1000){ badge.hidden = false; badge.textContent = need; } else { badge.hidden = true; }
-
-  var lmk = (S.live && S.live.make) ? S.live.make : null;
-  var lwait = lmk ? Number(lmk.wait || 0) : 0;
-  var lbadge = $('#liveBadge');
-  if(lbadge){ if(lwait > 0){ lbadge.hidden = false; lbadge.textContent = lwait; } else { lbadge.hidden = true; } }
-
-  var sub = $('#subtitle');
-  if(!S.ready){ sub.textContent = '불러오는 중…'; return; }
-  if(S.tab === 'stock'){
-    var q = auditItems();
-    var done = q.filter(function(it){ return touchedQty(it.n) !== null; }).length;
-    sub.textContent = dateLabel(S.today) + ' · 실사 ' + done + '/' + q.length;
-  } else if(S.tab === 'order'){
-    if(S.ordView === 'items'){
-      var t = orderTotals();
-      sub.textContent = '발주 ' + t.total + '품목 · 필요 ' + t.need + '개';
-    } else {
-      var ofn = (S.flow && S.flow.next) ? S.flow.next : null;
-      var ofm = ofn && ofn.milk ? ofn.milk : null;
-      sub.textContent = '발주 흐름' + (ofm ? ' · 우유 ' + ofm.cutText + ' 마감' : '')
-        + (ofm && ofm.eta ? ' · 다음 입고 ' + ofShort(ofm.eta) : '');
-    }
-  } else if(S.tab === 'notice'){
-    var unread = noticeUnreadCount();
-    sub.textContent = '매장 공지 및 문서 보관함 · ' + unread + '건';
-  } else if(S.tab === 'menu'){
-    sub.textContent = '판매 메뉴 ' + MENU.length + '개';
-  } else if(S.tab === 'settings'){
-    sub.textContent = '설정 · 실사 자동 갱신';
-  } else if(S.tab === 'live'){
-    var mk2 = (S.live && S.live.make) ? S.live.make : {wait:0, ing:0};
-    sub.textContent = '매장현황 · 대기 ' + Number(mk2.wait||0) + ' / 제조 ' + Number(mk2.ing||0);
-  } else {
-    sub.textContent = '오늘의 매장 일보 및 이력';
-  }
-  updateNoticeBadge();
-  var btn = $('#saveBtn');
-  if(btn){
-    var n = touchedCount();
-    btn.textContent = n ? '저장 (' + n + '개 품목)' : '저장';
-    btn.disabled = S.saving || n === 0 || !String(S.author||'').trim();
-  }
-}
 
  
 function isBlocked(n){ return String(n==null?'':n).indexOf('[발주불가]') === 0; }
@@ -5292,19 +5189,29 @@ function orderRowByName(name){
 }
 function orderTotals(rows){
   rows = rows || orderRows();
-  var sum = 0, count = 0, need = 0, audited = 0, unknown = 0, tbd = 0;
+  var sum = 0, count = 0, need = 0, audited = 0, unknown = 0, tbd = 0, noPrice = 0, noPriceQty = 0;
   rows.forEach(function(r){
     if(r.cur !== null) audited++;
     if(r.cur === null) unknown++;
     if(r.rec > 0 && r.cur !== null) need++;
     if(r.qty > 0){
       count++;
-      sum += (r.price || 0) * r.qty;
-      if(r.price === null && isPriceTbd(r.n)) tbd++;   /* 단가 미확인 — 0원으로 합계에 섞지 않는다 */
+      /* v4.13.45 — 단가표(CAT_PRICE)는 이미 부가세 포함 금액이다. 예전에는 여기서 ×1.1 을 또 해
+         '부가세 포함' 금액을 10% 크게 보여 줬다(332,431원 주문 → 365,674원 표시).
+         이제 sum 이 곧 부가세 포함 결제 예정액이고, vat 는 그 안에 들어 있는 부가세분(sum/11)이다.
+         단가가 없는 품목은 0원으로 조용히 섞지 않고 따로 센다(금액이 적게 보이는 사고 방지). */
+      if(r.price === null || r.price === undefined || !(r.price > 0)){
+        noPrice++;
+        noPriceQty += Number(r.qty) || 0;
+        if(isPriceTbd(r.n)) tbd++;
+      } else {
+        sum += r.price * r.qty;
+      }
     }
   });
-  return { count:count, need:need, audited:audited, unknown:unknown, tbd:tbd, total:rows.length,
-           sum:Math.round(sum), vat:Math.round(sum * 1.1) };
+  return { count:count, need:need, audited:audited, unknown:unknown, tbd:tbd,
+           noPrice:noPrice, noPriceQty:Math.round(noPriceQty * 1000) / 1000, total:rows.length,
+           sum:Math.round(sum), vat:Math.round(sum / 11) };
 }
 function setOrdQty(name, value, fromInput){
   S.ord[name] = value;
@@ -5382,76 +5289,6 @@ function renderLastAuditNote(){
   }catch(e){ return ''; }
 }
 
-function renderStock(){
-  var html = '';
-
-  html += '<div class="card">'
-    + '<div class="row">'
-    + '<label class="field"><span>실사일자</span><input type="date" id="dateInput" value="' + esc(S.today) + '"></label>'
-    + '<label class="field"><span>작성자</span><input type="text" id="authorInput" maxlength="6" placeholder="이름" value="' + esc(S.author) + '" autocomplete="off"></label>'
-    + '</div>'
-    + '<div class="note" style="margin-top:10px">세는 대로 숫자만 넣고 아래 <b>저장</b>을 누르면 시트에 기록됩니다. 안전재고보다 적으면 <b style="color:var(--danger)">빨간색</b>으로 표시됩니다.</div>'
-    + sdLegend()
-    + renderLastAuditNote()
-    + auditMetaLine()
-    + '</div>';
-
-  html += '<div class="searchbar">'
-    + '<svg class="mag" viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>'
-    + '<input type="text" id="stockSearch" placeholder="목록에 없는 품목 검색" value="' + esc(S.stockQ) + '" autocomplete="off">'
-    + '<div class="results' + (S.stockQ ? ' show' : '') + '" id="stockResults">' + renderResults() + '</div>'
-    + '</div>';
-
-  var zones = [];
-  var map = {};
-  auditItems().forEach(function(it){
-    if(!map[it.z]){ map[it.z] = []; zones.push(it.z); }
-    map[it.z].push(it);
-  });
-
-  html += '<div class="zonelist">';
-  zones.forEach(function(z){
-    var list = map[z];
-    var done = list.filter(function(it){ return touchedQty(it.n) !== null; }).length;
-    html += '<section class="zone">'
-      + '<div class="zone-head"><div class="zt">' + esc(zoneLabel(z)) + '</div>'
-      + '<div class="zc">' + done + '/' + list.length + '</div></div>';
-    list.forEach(function(it){ html += renderItem(it, false); });
-    html += '</section>';
-  });
-
-  if(S.extra.length){
-    html += '<section class="zone">'
-      + '<div class="zone-head" style="background:linear-gradient(180deg,#9A7B5C,#87684B)"><div class="zt">추가 입력</div>'
-      + '<div class="zc">' + S.extra.length + '개</div></div>';
-    S.extra.forEach(function(n){
-      var it = itemByName(n);
-      if(it) html += renderItem(it, true);
-    });
-    html += '</section>';
-  }
-
-  
-  html += '</div>';
-
-  var tOrd = orderTotals();
-  var needOrd = tOrd.need;
-  html += '<div class="card stock-cta" style="background:#FFF9F9;border:1.5px solid #FFD9DC;padding:12px 14px;margin-top:14px;display:flex;align-items:center;justify-content:space-between;border-radius:12px">'
-    + '<div>'
-    + '<div style="font-weight:700;color:var(--danger);font-size:14px">📦 발주 필요 품목: <b>' + needOrd + '개</b>'
-    + (tOrd.unknown ? '<span class="small" style="color:#8a7a6a;font-weight:700"> · 현재고 미확인 ' + tOrd.unknown + '개</span>' : '') + '</div>'
-    + '<div class="small muted" style="margin-top:2px">현재고가 확인된 품목만 추천합니다.'
-    + (tOrd.unknown ? ' 미확인 ' + tOrd.unknown + '개는 [재고]에서 세어 저장하면 자동 반영됩니다.' : '') + '</div>'
-    + '</div>'
-    + '<button class="btn-primary" data-act="goOrder" style="padding:8px 16px;font-size:13px;border-radius:8px">발주 탭 이동 ➔</button>'
-    + '</div>';
-
-  if(!zones.length){
-    html += '<div class="card"><div class="empty">시트에서 품목을 읽지 못했습니다.<br>오른쪽 위 ↻ 로 다시 불러와 주세요.</div></div>';
-  }
-
-  return html;
-}
 
 function renderItem(it, isExtra){
   var v = touchedQty(it.n);
@@ -5515,36 +5352,6 @@ function renderResults(){
   }).join('');
 }
 
-function updateProgress(){
-  var q = auditItems();
-  var done = q.filter(function(it){ return touchedQty(it.n) !== null; }).length;
-  var extraDone = S.extra.filter(function(n){ return touchedQty(n) !== null; }).length;
-  var pct = q.length ? Math.round(done / q.length * 100) : 0;
-  $('#progressBar').style.width = pct + '%';
-  $('#progressText').textContent = '실사 ' + done + '/' + q.length + (S.extra.length ? ' · 추가 ' + extraDone + '/' + S.extra.length : '');
-  var btn = $('#saveBtn');
-  if(btn){
-    var n = touchedCount();
-    btn.textContent = n ? '저장 (' + n + '개 품목)' : '저장';
-    btn.disabled = S.saving || n === 0 || !String(S.author||'').trim();
-  }
-  var sub = $('#subtitle');
-  if(S.ready && S.tab === 'stock' && sub){
-    sub.textContent = dateLabel(S.today) + ' · 실사 ' + done + '/' + q.length;
-  }
-  
-  var zones = $$('.zone');
-  zones.forEach(function(z){
-    var items = $$('.item', z);
-    if(!items.length) return;
-    var doneInZone = items.filter(function(el){
-      var inp = $('.q', el);
-      return inp && String(inp.value).trim() !== '' && S.touched[inp.getAttribute('data-name')];
-    }).length;
-    var c = $('.zc', z);
-    if(c) c.textContent = doneInZone + '/' + items.length;
-  });
-}
 
  
 function renderOrderSummary(){
@@ -5555,8 +5362,9 @@ function renderOrderSummary(){
     + '<div class="box"><div class="k">발주할 품목</div><div class="v">' + t.count + '<small>/' + t.total + ' 개</small></div></div>'
     + '<div class="box"><div class="k">현재고 미확인</div><div class="v">' + t.unknown + '<small>품목</small></div>'
     + '<div class="small" style="opacity:.8;margin-top:2px">세어서 저장하면 채워집니다</div></div>'
-    + '<div class="box wide"><div class="k">예상 발주금액 (공급가)</div><div class="v">' + t.sum.toLocaleString('ko-KR') + '<small>원</small></div>'
-    + '<div class="small" style="opacity:.8;margin-top:2px">부가세 포함 ' + t.vat.toLocaleString('ko-KR') + '원</div></div>'
+    + '<div class="box wide"><div class="k">예상 발주금액 (부가세 포함)</div><div class="v">' + t.sum.toLocaleString('ko-KR') + '<small>원</small></div>'
+    + '<div class="small" style="opacity:.8;margin-top:2px">부가세분 ' + t.vat.toLocaleString('ko-KR') + '원'
+    + (t.noPrice ? ' · 단가 없는 ' + t.noPrice + '품목 제외' : '') + '</div></div>'
     + '</div>';
 }
 function renderOrderRow(r){
@@ -5587,10 +5395,6 @@ function renderOrderRow(r){
     + '</div>'
     + '<span class="amt" data-amt="' + r.i + '" data-name="' + esc(r.n) + '">' + (amt === null ? (r.price === null ? '단가 없음' : '') : amt.toLocaleString('ko-KR') + '원') + '</span>'
     + '</div></div>';
-}
-function renderOrder(){
-  if(!S.ready) return '<div class="card"><div class="empty">불러오는 중…</div></div>';
-  return (S.ordView === 'items') ? renderOrderItems() : ofFlowHtml();
 }
 function renderOrderItems(){
   if(!S.ready) return '<div class="card"><div class="empty">불러오는 중…</div></div>';
@@ -5703,7 +5507,8 @@ function submitOrderItems(){
 
   var msg = '총 ' + rows.length + '개 품목을 수동 발주로 등록할까요?\n\n'
     + summaryLines.join('\n') + '\n\n'
-    + '합계: 공급가 ' + t.sum.toLocaleString('ko-KR') + '원 (부가세 포함 ' + t.vat.toLocaleString('ko-KR') + '원)\n'
+    + '합계: ' + t.sum.toLocaleString('ko-KR') + '원 (부가세 포함 · 부가세분 ' + t.vat.toLocaleString('ko-KR') + '원)'
+    + (t.noPrice ? '\n※ 단가를 모르는 ' + t.noPrice + '품목(' + t.noPriceQty + '개)은 합계에서 뺐습니다.' : '') + '\n'
     + '작성자: ' + author + '\n\n'
     + '※ 등록 시 예정 입고일에 맞춰 [발주 흐름]의 ‘입고 예정 · 확인’에 대기 상태로 등록됩니다.';
 
@@ -5731,15 +5536,15 @@ function submitOrderItems(){
 
     addNotice(
       '[수동 발주 완료] 총 ' + rows.length + '품목 수동 발주 등록',
-      summaryText + '\n\n합계: 공급가 ' + t.sum.toLocaleString('ko-KR') + '원 (부가세 포함 ' + t.vat.toLocaleString('ko-KR') + '원)\n작성자: ' + author,
+      summaryText + '\n\n합계: ' + t.sum.toLocaleString('ko-KR') + '원 (부가세 포함)\n작성자: ' + author,
       '발주',
       author
     );
     addTimeline(
       'order',
       '수동 발주 등록 (' + rows.length + '품목)',
-      '공급가 ' + t.sum.toLocaleString('ko-KR') + '원 · ' + author,
-      t.vat
+      '부가세 포함 ' + t.sum.toLocaleString('ko-KR') + '원 · ' + author,
+      t.sum
     );
 
     rows.forEach(function(r){ delete S.ord[r.n]; });
@@ -5764,7 +5569,8 @@ function orderText(){
   var lines = ['[옥길점 발주] ' + S.today + (S.author ? ' (' + S.author + ')' : '')];
   rows.forEach(function(r){ lines.push(r.n + '\t' + fmtNum(r.qty) + (r.spec ? ' (' + r.spec + ')' : '')); });
   lines.push('');
-  lines.push('합계 ' + rows.length + '품목 · ' + t.sum.toLocaleString('ko-KR') + '원 (공급가, 부가세 포함 ' + t.vat.toLocaleString('ko-KR') + '원)');
+  lines.push('합계 ' + rows.length + '품목 · ' + t.sum.toLocaleString('ko-KR') + '원 (부가세 포함)'
+    + (t.noPrice ? ' · 단가 미확인 ' + t.noPrice + '품목 제외' : ''));
   return lines.join('\n');
 }
 
@@ -5875,90 +5681,6 @@ function renderNotice(){
   return html;
 }
 
-function renderNoticeListBody(){
-  var html = '';
-  var list = S.notices || [];
-  var filter = S.noticeFilter || 'all';
-  var searchQ = (S.noticeQ || '').trim().toLowerCase();
-  var filtered = list.filter(function(n){
-    if(filter !== 'all' && n.cat !== filter) return false;
-    if(!searchQ) return true;
-    var t = (n.title||'').toLowerCase();
-    var c = (n.content||'').toLowerCase();
-    var a = (n.author||'').toLowerCase();
-    var fn = (n.files||[]).map(function(f){ return f.name.toLowerCase(); }).join(' ');
-    return t.indexOf(searchQ) >= 0 || c.indexOf(searchQ) >= 0 || a.indexOf(searchQ) >= 0 || fn.indexOf(searchQ) >= 0;
-  });
-
-  if(!filtered.length){
-    html += '<div class="card"><div class="empty">일치하는 문서나 공지가 없습니다.<br><span class="small">상단 등록 폼에서 새로운 매장 문서를 등록해 보세요.</span></div></div>';
-  } else {
-    filtered.forEach(function(n){
-      var borderLeft = '4px solid #644837';
-      var catBg = '#f0eae3';
-      var catColor = 'var(--brown)';
-      if(n.cat === '장비·머신'){ borderLeft = '4px solid #d84315'; catBg = '#FBE9E7'; catColor = '#BF360C'; }
-      else if(n.cat === '매뉴얼'){ borderLeft = '4px solid #1976d2'; catBg = '#E3F2FD'; catColor = '#1565C0'; }
-      else if(n.cat === '본사공문'){ borderLeft = '4px solid #7b1fa2'; catBg = '#F3E5F5'; catColor = '#6A1B9A'; }
-      else if(n.cat === '위생·보건'){ borderLeft = '4px solid #2e7d32'; catBg = '#E8F5E9'; catColor = '#1B5E20'; }
-      else if(n.cat === '서식·양식'){ borderLeft = '4px solid #ef6c00'; catBg = '#FFF3E0'; catColor = '#E65100'; }
-      else if(n.cat === '긴급'){ borderLeft = '4px solid #c2185b'; catBg = '#FCE4EC'; catColor = '#AD1457'; }
-
-      html += '<div class="card doc-card" style="border-left:' + borderLeft + ';margin-bottom:12px;padding:14px 16px">'
-        + '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px">'
-        + '<div style="flex:1">'
-        + '<div style="display:flex;align-items:center;gap:6px;margin-bottom:4px">'
-        + '<span class="tag" style="background:' + catBg + ';color:' + catColor + ';font-weight:700">' + esc(n.cat) + '</span>'
-        + '<span class="small muted">' + esc(n.date) + (n.time ? ' ' + esc(n.time) : '') + ' · ' + esc(n.author || '매장관리자') + '</span>'
-        + '</div>'
-        + '<div style="font-size:16px;font-weight:750;color:var(--text);margin-top:4px">' + esc(n.title) + '</div>'
-        + '</div>'
-        + '<div>'
-        + '<button class="rm" data-act="delDoc" data-id="' + esc(n.id) + '" title="문서 삭제" style="color:#aaa;font-size:16px;padding:4px 8px">✕</button>'
-        + '</div>'
-        + '</div>';
-
-      if(n.content){
-        html += '<div style="margin-top:8px;font-size:14px;line-height:1.55;color:#444;white-space:pre-wrap">' + esc(n.content) + '</div>';
-      }
-
-      // 첨부 파일 목록
-      var files = n.files || [];
-      if(files.length > 0){
-        html += '<div class="doc-attach-box" style="margin-top:10px;padding:8px 10px;background:#fbf9f6;border:1px solid #ebd8c8;border-radius:8px">';
-        files.forEach(function(f, idx){
-          var icon = '📄';
-          var badgeText = 'PDF';
-          var badgeBg = '#FFEBEE';
-          var badgeColor = '#C62828';
-          var ext = (f.name.split('.').pop() || '').toLowerCase();
-          if(ext === 'xlsx' || ext === 'xls' || ext === 'csv'){ icon = '📊'; badgeText = 'XLS'; badgeBg = '#E8F5E9'; badgeColor = '#2E7D32'; }
-          else if(ext === 'png' || ext === 'jpg' || ext === 'jpeg' || ext === 'gif'){ icon = '🖼️'; badgeText = 'IMG'; badgeBg = '#E1F5FE'; badgeColor = '#0277BD'; }
-          else if(ext === 'hwp' || ext === 'hwpx'){ icon = '📑'; badgeText = 'HWP'; badgeBg = '#FFF8E1'; badgeColor = '#F57F17'; }
-          else if(ext === 'doc' || ext === 'docx'){ icon = '📝'; badgeText = 'DOC'; badgeBg = '#EDE7F6'; badgeColor = '#512DA8'; }
-
-          html += '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 4px;border-bottom:1px solid #f2e9df">'
-            + '<div style="display:flex;align-items:center;gap:8px;min-width:0">'
-            + '<span style="font-size:16px">' + icon + '</span>'
-            + '<span style="font-size:11px;font-weight:700;padding:2px 5px;border-radius:4px;background:' + badgeBg + ';color:' + badgeColor + '">' + badgeText + '</span>'
-            + '<span style="font-size:13.5px;font-weight:600;color:#222;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc(f.name) + '</span>'
-            + '<span style="font-size:12px;color:#888;flex-shrink:0">(' + esc(f.size || '첨부파일') + ')</span>'
-            + '</div>'
-            + '<div style="display:flex;gap:6px;flex-shrink:0">'
-            + '<button class="chip sm" data-act="viewFile" data-docid="' + esc(n.id) + '" data-fidx="' + idx + '" style="margin:0;padding:4px 10px;font-size:12px;background:#fff;border-color:var(--brown);color:var(--brown)">열람</button>'
-            + '<button class="chip sm" data-act="downFile" data-docid="' + esc(n.id) + '" data-fidx="' + idx + '" style="margin:0;padding:4px 10px;font-size:12px;background:var(--brown);color:#fff">다운로드</button>'
-            + '</div>'
-            + '</div>';
-        });
-        html += '</div>';
-      }
-
-      html += '</div>';
-    });
-  }
-
-  return html;
-}
 
 function syncLossPrice(){
   if(!S.loss.name || S.loss.price !== '') return;
@@ -5996,25 +5718,6 @@ function renderMenu(){
 }
 
 /* v4.8.1 — 판매 메뉴 검색도 목록 영역만 갱신(검색 <input> 유지). */
-function renderMenuListBody(){
-  var html = '';
-  var q = S.menuQ.trim().toLowerCase();
-  var list = MENU.filter(function(m){
-    if(!menuHasCat(m, S.menuCat)) return false;
-    if(!q) return true;
-    return m.n.toLowerCase().indexOf(q) >= 0 || (m.en||'').toLowerCase().indexOf(q) >= 0;
-  });
-
-  html += '<div class="note" style="margin:0 4px 10px">' + list.length + '개 메뉴 · 가격은 바나오더 부천옥길점(매장 64800) 판매가, 매장·테이크아웃 동일 · (보틀포함) 27종은 배달앱 판매가</div>';
-  html += '<div class="menugrid" id="menuList">';
-  list.slice(0, S.menuLimit).forEach(function(m){ html += renderMenuCard(m); });
-  html += '</div>';
-
-  if(list.length > S.menuLimit){
-    html += '<div style="padding:14px 0"><button class="btn-line" style="width:100%" data-act="moreMenu">더 보기 (' + (list.length - S.menuLimit) + '개)</button></div>';
-  }
-  return html;
-}
 
 function renderMenuCard(m){
   var tags = '';
@@ -6261,21 +5964,6 @@ function loadHistory(){
 
 function scrollMainTop(){ var m = $('#main'); if(m) m.scrollTop = 0; }
 
-function resetOrderQty(){
-  /* v3.3: 발주 탭을 열 때마다 모든 품목 수량을 0에서 시작(추천값은 배지로만 표시) */
-  S.ord = {};
-}
-function setTab(t){
-  if(S.tab === t) { scrollMainTop(); return; }
-  S.tab = t;
-  resetOrderQty();
-  scrollMainTop();
-  if(t === 'history' && S.history === null) loadHistory();
-  if(t === 'order' && S.ready){ refreshOrders(true); loadOrderFlow(true); }
-  if(t === 'live'){ livePollStart(); loadLive(); if(S.ready && !S.flow) loadOrderFlow(true); }
-  else { livePollStop(); }
-  render();
-}
 
 function refreshOrders(silent){
   return call('getOrders').then(function(res){
@@ -6454,15 +6142,15 @@ document.addEventListener('click', function(ev){
         var summaryText = rows.map(function(r){ return '• ' + r.n + ' ' + fmtNum(r.qty) + (r.spec ? ' (' + r.spec + ')' : ''); }).join('\n');
         addNotice(
           '[발주 완료] 총 ' + rows.length + '품목 발주 내역 복사',
-          summaryText + '\n\n합계: 공급가 ' + t.sum.toLocaleString('ko-KR') + '원 (부가세 포함 ' + t.vat.toLocaleString('ko-KR') + '원)',
+          summaryText + '\n\n합계: ' + t.sum.toLocaleString('ko-KR') + '원 (부가세 포함)',
           '발주',
           S.author || '매장관리자'
         );
         addTimeline(
           'order',
           '발주 목록 복사 (' + rows.length + '품목)',
-          '공급가 ' + t.sum.toLocaleString('ko-KR') + '원 · 부가세 포함 ' + t.vat.toLocaleString('ko-KR') + '원',
-          t.vat
+          '부가세 포함 ' + t.sum.toLocaleString('ko-KR') + '원',
+          t.sum
         );
         toast('발주 내역 ' + rows.length + '품목 복사 완료! 본사 앱에 붙여넣어 주세요.', 'ok');
         render();
@@ -6748,32 +6436,6 @@ function liveBizLabel(biz){
 }
 
 /* ---------------------------------------------------- 불러오기 · 갱신 주기 */
-function loadLive(silent){
-  if(S.liveLoading) return;
-  S.liveLoading = true;
-  S.liveErr = null;
-  call('getLive').then(function(res){
-    if(!res || res.ok === false) throw new Error((res && (res.error || res.reason)) || '자료를 받지 못했습니다');
-    var prev = {};
-    var had = !!(S.live && S.live.orders && S.live.orders.length);
-    if(had){ (S.live.orders || []).forEach(function(o){ prev[o.id] = 1; }); }
-    var fresh = {};
-    if(had){ (res.orders || []).forEach(function(o){ if(!prev[o.id]) fresh[o.id] = 1; }); }
-    S.liveNewIds = fresh;
-    var before = S.liveSig;
-    S.liveSig = liveSig(res);
-    S.live = res;
-    S.liveLoading = false;
-    if(S.tab === 'live'){
-      if(before && before === S.liveSig) liveTouchStrip(); else render();
-    } else syncChrome();
-  }).catch(function(e){
-    S.liveLoading = false;
-    S.liveErr = errMsg(e);
-    if(S.tab === 'live') render(); else syncChrome();
-    if(!silent) toast('매장현황 갱신 실패 — ' + S.liveErr, 'err');
-  });
-}
 function liveSig(d){
   if(!d) return '';
   var o = (d.orders || []).length;
@@ -6790,12 +6452,6 @@ function liveTouchStrip(){
   var txt = (age == null) ? '수집 전' : ('마지막 수집 ' + liveGenHHMM() + ' (' + (age < 1 ? '방금' : age + '분 전') + ')');
   if(S.liveErr){ dot = 'bad'; txt = '갱신 실패 · ' + (liveGenHHMM() || '이전') + ' 기준'; }
   el.innerHTML = '<i class="dot ' + dot + '"></i>' + esc(txt);
-}
-function livePollStart(){
-  livePollStop();
-  liveTimer = setInterval(function(){
-    if(S.tab === 'live' && !document.hidden) loadLive(true);
-  }, LIVE_POLL_MS);
 }
 function livePollStop(){
   if(liveTimer){ clearTimeout(liveTimer); clearInterval(liveTimer); liveTimer = null; }
@@ -7743,13 +7399,6 @@ function oapCheck(){
 }
 
 /* 앱이 처음 준비된 뒤: 공지 팝업 + 현황 한 번 읽기 */
-function liveAfterBoot(){
-  try { loadNotices(); updateNoticeBadge(); } catch(e){}
-  try { maybeNoticePopup(); } catch(e){}
-  try { oapCheck(); } catch(e){}
-  if(S.tab === 'live'){ livePollStart(); loadLive(); }
-  else loadLive(true);
-}
 
 /* ---------------------------------------------------- 현황 전용 클릭 처리 */
 document.addEventListener('click', function(ev){
@@ -7818,27 +7467,6 @@ S.flowLoading = false;
 
 function ofFlow(){ return S.flow || null; }
 
-function loadOrderFlow(silent){
-  if(S.flowLoading) return Promise.resolve(false);
-  S.flowLoading = true;
-  return call('getOrderFlow').then(function(res){
-    S.flowLoading = false;
-    if(xAuthFail(res)){ S.flowErr = ''; return false; }
-    if(!res || res.ok === false) throw new Error((res && res.error) || '발주 자료를 받지 못했습니다');
-    S.flow = res; S.flowAt = Date.now();
-    S.flowErr = '';
-    if(S.tab === 'order') render();
-    else syncChrome();
-    if(!silent) toast('발주 현황을 새로 읽었습니다', 'ok');
-    return true;
-  }).catch(function(e){
-    S.flowLoading = false;
-    S.flowErr = errMsg(e);
-    if(S.tab === 'order') render();
-    if(!silent) toast('발주 현황 실패 — ' + S.flowErr, 'err');
-    return false;
-  });
-}
 
 /* ---------------------------------------------------------------- 작은 도우미 */
 function ofDow(iso){
@@ -8548,10 +8176,12 @@ function ofPendingGroup(kind, id, at, eta, lines, amount){
     html += '<div class="of-lines">';
     (lines || []).forEach(function(l, i){
       if(l.inbound){
+        /* v4.13.45 — 0개로 확인한 줄 */
+        var zIn = !(Number(l.inbound.qty) > 0);
         html += '<div class="of-line in">'
           + '<span class="of-cbi">✓</span>'
           + '<span class="of-ln">' + esc(l.name || '') + '</span>'
-          + '<span class="of-inb-at">입고 ' + ofShort(String(l.inbound.at || '').slice(0,10)) + '</span>'
+          + '<span class="of-inb-at">' + (zIn ? '0개 확인' : '입고 ' + ofShort(String(l.inbound.at || '').slice(0,10))) + '</span>'
           + '</div>';
         return;
       }
@@ -9152,14 +8782,19 @@ function libBack(){
   renderLib();
 }
 function libDocPage(docKey, n){
+  /* v4.13.45 — 쪽 이름이 '접두+번호'가 아닌 묶음(홀리데이2: H2R1·H2B1…)은 d.ks 목록을 그대로 쓴다. */
   var keys = [];
   for(var i = 1; i <= n; i++) keys.push(docKey === 'm' ? 'm1' : docKey + i);
   return keys;
 }
+function libDocKeys(d){
+  if(d && d.ks && d.ks.length) return d.ks.slice();
+  return libDocPage(d.k, d.n);
+}
 function libPage(n){
   var g = LIBG[LS.g];
   var d = g.docs[LS.d];
-  var keys = libDocPage(d.k, d.n);
+  var keys = libDocKeys(d);
   var i = Math.max(0, Math.min(keys.length - 1, (Number(n) || 1) - 1));
   openViewer(keys[i], [0,0,1,1], d.t + ' · p.' + (i + 1), keys, i);
   VS.keys = keys; VS.idx = i; VS.k = keys[i]; VS.t = d.t + ' · p.' + (i + 1);
@@ -9170,11 +8805,12 @@ function libPage(n){
 function libDownBtns(g, bar){
   var h = '<div class="ldl' + (bar ? ' ldlbar' : '') + '">';
   function one(url, nm, lab){
-    /* 진짜 링크(<a download>)로 그린다 — 탭 한 번이 곧 내려받기라 브라우저가 막지 않는다.
-       data-act 를 링크 자신이 갖고 있어 묶음 열기(libGroup)와 겹치지 않는다. */
-    return '<a class="ldbtn" href="' + esc(url) + '" download="' + esc(nm) + '" target="_blank" rel="noopener"'
-      + ' data-act="libDown" data-u="' + esc(url) + '" data-n="' + esc(nm) + '">'
-      + ic('download') + esc(lab) + ' 내려받기</a>';
+    /* v4.13.45 — 공개 주소(files/…)는 v4.13.35 에 404 로 막혔다. 이제 버튼이 첨부 '키'를 들고
+       서버(?task=docfile)에서 세션 토큰을 확인한 뒤에만 바이트를 받아 저장한다(로그인 전에는 실패를 알린다).
+       링크(<a href>)로 그리면 브라우저가 404 페이지를 열어 '내려받기 시작'처럼 보이므로 버튼으로 그린다. */
+    var key = SEC.ghPath(url) || String(url || '');
+    return '<button type="button" class="ldbtn" data-act="libDown" data-k="' + esc(key) + '" data-n="' + esc(nm) + '">'
+      + ic('download') + esc(lab) + ' 내려받기</button>';
   }
   (g.docs || []).forEach(function(d){
     if(!d.f) return;
@@ -9187,22 +8823,26 @@ function libDownBtns(g, bar){
   return h + '</div>';
 }
 function libDown(el){
+  /* v4.13.45 — 잠금 뒤 첨부: 공개 주소로 열지 않고 서버에서 토큰을 확인해 받아 저장한다.
+     실패를 '시작했습니다'로 감추지 않는다(예전 21개 404 사고). */
+  var k = el.getAttribute('data-k') || '';
   var u = el.getAttribute('data-u') || '';
-  var nm = el.getAttribute('data-n') || '';
-  if(!u){ toast('내려받을 파일이 없습니다', 'warn'); return; }
-  if(el.tagName === 'A' && el.getAttribute('href')){   /* 실제 링크는 브라우저가 그대로 내려받는다 */
-    toast(nm ? ('내려받기를 시작했습니다 · ' + nm) : '내려받기를 시작했습니다', 'ok');
-    return;
-  }
-  var a = document.createElement('a');
-  a.href = u;
-  if(nm) a.download = nm;
-  a.target = '_blank';
-  a.rel = 'noopener';
-  document.body.appendChild(a);
-  a.click();
-  document.body.removeChild(a);
-  toast(nm ? ('내려받기를 시작했습니다 · ' + nm) : '내려받기를 시작했습니다', 'ok');
+  var key = k || SEC.ghPath(u);
+  var nm = el.getAttribute('data-n') || 'recipe.pdf';
+  if(!key){ toast('내려받을 파일이 없습니다', 'warn'); return; }
+  if(!SEC.token()){ toast('로그인 후 내려받을 수 있습니다', 'err'); return; }
+  var big = true;
+  try { big = (el.getAttribute('data-big') !== '0'); } catch(e){}
+  toast('내려받는 중… ' + nm, 'ok');
+  SEC.blob(key, function(done, total){
+    if(!big) return;
+    try{ toast('내려받는 중… ' + Math.min(100, Math.round(done * 100 / (total || done || 1))) + '% · ' + nm, 'ok'); }catch(e){}
+  }).then(function(b){
+    SEC.save(b, nm);
+    toast('내려받기 완료 · ' + nm, 'ok');
+  }).catch(function(e){
+    toast('내려받지 못했습니다 — ' + ((e && e.message) || e), 'err');
+  });
 }
 function renderLib(){
   var g = (LS.view === 'pages') ? LIBG[LS.g] : null;
@@ -9226,9 +8866,10 @@ function renderLib(){
     h += dbtns + '</div>';
     h += libDownBtns(g, true);
     var d = g.docs[LS.d];
+    var dkeys = libDocKeys(d);
     h += '<div class="lbody"><div class="lgrid">';
-    for(var i = 1; i <= d.n; i++){
-      var key = d.k === 'm' ? 'm1' : d.k + i;
+    for(var i = 1; i <= dkeys.length; i++){
+      var key = dkeys[i - 1];
       h += '<button class="lpage" data-act="libPage" data-v="' + i + '">'
         + '<div class="ph' + (imgLocked(imgURL(key, 240)) ? ' skel' : '') + '">' + imgSlot(imgURL(key, 240), '') + '</div>'
         + '<span>' + i + '쪽</span></button>';
@@ -9403,6 +9044,12 @@ function icCat(c){
 }
 var ITEM_IMG_BASE = 'https://for1690-collab.github.io/KDH/images/item/';
 var ITEM_IMG = {
+  /* v4.13.45 — 공지 870·1378 사진으로 채운 신규 5종(본사 카탈로그에 아직 사진 없음) */
+  "미세파우더통(망사)":"n870a",
+  "번트카라멜슈가파우더(30g)":"n870b",
+  "타코체리베이스(2KG)":"n870c",
+  "레드뱅쇼베이스(KG)":"n870d",
+  "핑크돔리드(32OZ)50ea/pk":"n1378a",
   "15ml펌프(포모나신형대체품)":"326",
   "2023딸기베이스":"830",
   "2024동계유니폼(1호/M)":"1054",
@@ -9668,166 +9315,8 @@ function xPending(){
 }
 
 /* ================================================================ 홈 */
-function renderHome(){
-  return xHomeSales() + xHomeTodo() + xHomeShort();
-}
-function xHomeSales(){
-  if(!S.live){
-    if(S.liveErr){
-      return '<div class="x-card"><div class="x-empty"><b>오늘 매출을 불러오지 못했습니다</b>'
-        + esc(S.liveErr) + '<div style="margin-top:12px"><button class="x-btn2" data-act="liveRefresh">다시 시도</button></div></div></div>';
-    }
-    return '<div class="x-card"><div class="x-empty"><b>오늘 매출</b>불러오는 중…</div></div>';
-  }
-  if(S.live.empty){
-    return '<div class="x-card"><div class="x-empty"><b>오늘 매출</b>아직 수집된 매출이 없습니다</div></div>';
-  }
-  /* v4.11.0 — B안 KPI 카드: 라벨 → 큰 숫자 → 요약 한 줄 → 시간대 미니 막대 → 오늘 현황.
-   * 값은 v4.10.8과 같은 S.live(today·hourly·biz)만 쓴다. 없는 값은 지어내지 않는다. */
-  var t = S.live.today || {};
-  var stale = liveStale();
-  var rawTot = Number(t.total || 0);
-  var tot = stale ? 0 : rawTot, del = stale ? 0 : Number(t.delivery || 0);
-  var hall = stale ? 0
-    : ((t.hall === null || t.hall === undefined) ? Math.max(0, tot - del) : Number(t.hall));
-  var bl = liveBizLabel(S.live.biz || {});
-  var cls = bl.c === 'ok' ? 'ok' : (bl.c === 'warn' ? 'warn' : 'mut');
-  var sub;
-  if(stale){
-    sub = '아직 오늘 매출 없음' + (rawTot > 0 ? ' · 어제 마감 ' + fmtNum(rawTot) + '원' : '');
-  } else if(tot > 0){
-    sub = Number(t.cnt || 0) + '건 · 객단가 ' + fmtNum(t.aov) + '원 · 홀 ' + fmtNum(hall) + '원 / 배달 ' + fmtNum(del) + '원';
-  } else {
-    sub = '영업 전 · 아직 매출이 없습니다';
-  }
-  /* 시간대 미니 막대 — 오늘 매출이 있는 시간대만. 한 시간대뿐이면 막대를 그리지 않는다. */
-  var bars = '', lbl = '', hv = [];
-  if(!stale){
-    (S.live.hourly || []).forEach(function(r){
-      var v = Number(r.total || 0);
-      if(v > 0) hv.push({ h: Number(r.from), v: v });
-    });
-  }
-  if(hv.length >= 2){
-    var mx = 0;
-    hv.forEach(function(x){ if(x.v > mx) mx = x.v; });
-    hv.forEach(function(x){
-      bars += '<i' + (x.v === mx ? ' class="hi"' : '') + ' style="height:' + Math.max(4, Math.round(x.v / mx * 100)) + '%"></i>';
-    });
-    var mid = hv[Math.floor((hv.length - 1) / 2)].h, last = hv[hv.length - 1].h;
-    lbl = '<div class="x-barlbl"><span>' + hv[0].h + '시</span>'
-      + (mid !== hv[0].h && mid !== last ? '<span>' + mid + '시</span>' : '')
-      + '<span>' + last + '시</span></div>';
-  }
-  return '<div class="x-card x-kpi' + (stale ? ' mut' : '') + '">'
-    + '<div class="x-kpi-top"><div>'
-    + '<div class="x-kpi-l">오늘 매출</div>'
-    + '<div class="x-kpi-v">' + fmtNum(tot) + '<em>원</em></div>'
-    + '</div><span class="x-bg ' + cls + '">' + esc(bl.t) + '</span></div>'
-    + '<div class="x-kpi-s">' + esc(sub) + '</div>'
-    + (bars ? '<div class="x-bars">' + bars + '</div>' + lbl : '')
-    + '<button class="x-kpi-f" data-act="xSheet" data-v="today"><span>오늘 현황 자세히 보기</span>' + ic('chev') + '</button>'
-    + '</div>';
-}
-function xHomeTodo(){
-  var rows = [];
-  var nx = xNextCut();
-  if(nx){
-    rows.push({ act: 'xTab', v: 'order', icon: 'clock', t: '발주 마감',
-      s: nx.label + ' ' + nx.cutText + ' 까지',
-      r: '<i class="x-bg ' + (nx.leftMin <= 120 ? 'bad' : 'warn') + '">' + xLeft(nx.leftMin) + ' 남음</i>' });
-  } else if(S.flow){
-    rows.push({ act: 'xTab', v: 'order', icon: 'clock', t: '발주 마감', s: '지금은 마감 시간이 아닙니다',
-      r: '<i class="x-bg mut">마감 없음</i>' });
-  } else {
-    rows.push({ act: 'xTab', v: 'order', icon: 'clock', t: '발주 마감', s: S.flowErr ? '일정을 불러오지 못했습니다' : '불러오는 중…',
-      r: '<i class="x-bg mut">—</i>' });
-  }
-  var q = auditItems(), done = 0;
-  q.forEach(function(it){ if(touchedQty(it.n) !== null) done++; });
-  var saved = !!(S.last && String(S.last.date || S.last.d || S.last.day || '').slice(0, 10) === todayStr());
-  rows.push({ act: 'xTab', v: 'stock', icon: 'box', t: '현장 실사',
-    s: '실사 목록 ' + q.length + '품목',
-    r: saved ? '<i class="x-bg ok">오늘 저장됨</i>'
-             : '<i class="x-bg ' + (done ? 'warn' : 'bad') + '">' + (done ? done + '/' + q.length + ' 입력' : '미입력') + '</i>' });
-
-  var h = '<div class="x-card"><div class="x-ch"><span class="x-ct">오늘 할 일</span><span class="x-cn">' + rows.length + '건</span></div>';
-  rows.forEach(function(r){
-    h += '<button class="x-li" data-act="' + r.act + '" data-v="' + r.v + '">' + ic(r.icon)
-      + '<div class="x-li-t"><b>' + r.t + '</b><span>' + esc(r.s) + '</span></div>'
-      + '<div class="x-li-r">' + r.r + '</div></button>';
-  });
-  return h + '</div>';
-}
-function xHomeShort(){
-  var list = xShortList();
-  var t = xRecTotal();
-  var h = '<div class="x-card"><div class="x-ch"><span class="x-ct">부족 품목</span>'
-    + '<span class="x-cn' + (list.length ? ' bad' : '') + '">' + list.length + '개</span></div>';
-  if(!list.length){
-    return h + '<div class="x-empty">부족한 품목이 없습니다</div></div>';
-  }
-  list.slice(0, 3).forEach(function(s){
-    h += '<button class="x-li" data-act="xTab" data-v="order">'
-      + '<div class="x-li-t"><b>' + esc(s.n) + '</b><span>안전재고 ' + xQtyC(s.sf, s.it) + '</span></div>'
-      + '<div class="x-li-r"><b style="color:var(--x-bad)">' + xQtyC(s.cur, s.it) + '</b><small>남음</small></div></button>';
-  });
-  h += '<button class="x-li" data-act="xTab" data-v="order">'
-    + '<div class="x-li-t"><b style="font-size:13px;color:var(--x-brand2)">추천 발주 ' + t.cnt + '품목 · ' + fmtNum(t.sum) + '원</b></div>'
-    + ic('chev', 'x-go') + '</button>';
-  return h + '</div>';
-}
 
 /* ================================================================ 재고 */
-function renderStock(){
-  var seg = S.xSeg || 'audit';
-  var sh = xShortList();
-  var h = '<div class="x-top">'
-    + '<div class="x-seg">'
-    + '<button class="' + (seg === 'audit' ? 'on' : '') + '" data-act="xSeg" data-v="audit">실사 입력</button>'
-    + '<button class="' + (seg === 'short' ? 'on' : '') + '" data-act="xSeg" data-v="short">부족 품목'
-    + (sh.length ? '<span class="x-n">' + sh.length + '</span>' : '') + '</button>'
-    + '</div>'
-    + '<button class="x-btn2" data-act="xLoss">' + ic('minus') + '로스</button>'
-    + '</div>';
-
-  h += '<div class="x-sw"><div class="x-search">' + ic('search')
-    + '<input type="text" id="stockSearch" placeholder="목록에 없는 품목 찾기" value="' + esc(S.stockQ) + '" autocomplete="off">'
-    + '</div><div class="results' + (S.stockQ ? ' show' : '') + '" id="stockResults">' + renderResults() + '</div></div>';
-
-  if(seg === 'short'){
-    h += '<div class="x-card">';
-    if(!sh.length){
-      h += '<div class="x-empty"><b>부족 품목 없음</b>모든 품목이 안전재고 이상입니다</div></div>';
-      return h;
-    }
-    sh.forEach(function(s){
-      h += '<button class="x-li" data-act="xGoStock" data-name="' + esc(s.n) + '">'
-        + '<div class="x-li-t"><b>' + esc(s.n) + '</b><span>이론재고 ' + xQty(s.cur, s.it)
-        + ' · 안전재고 ' + xQty(s.sf, s.it) + '</span></div>'
-        + '<div class="x-li-r"><i class="x-bg bad">' + xQty(s.lack, s.it) + ' 부족</i></div></button>';
-    });
-    h += '</div><div class="x-note">줄을 누르면 실사 입력으로 이동합니다.</div>';
-    return h;
-  }
-
-  var list = auditItems();
-  h += '<div class="x-card">';
-  if(!list.length){
-    h += '<div class="x-empty"><b>실사 목록이 없습니다</b>새로고침한 뒤 다시 열어 주세요</div></div>';
-    return h;
-  }
-  list.forEach(function(it){ h += xStockRow(it); });
-  if(S.extra.length){
-    S.extra.forEach(function(n){
-      var it = itemByName(n);
-      if(it) h += xStockRow(it);
-    });
-  }
-  h += '</div>';
-  h += '<div class="x-note">실재고 = 기준 + 입고 − 로스 − 사용량. 점선 칸(사용량)을 누르면 직접 고칠 수 있습니다. 오른쪽 입력칸은 현장 실사 수량이고, 포장 품목은 [박스·팩]과 [낱개]를 나눠 적으면 자동으로 합쳐 저장됩니다.</div>';
-  return h;
-}
 
 /* ====== v4.9.5 재고 3칸 — 기준 · 입고 · 사용량 · 실재고 ==================
  * 동환 님 지시(2026-11-15): "입고 재고와 사용량, 그다음에 실 재고, 이 세 가지가
@@ -10097,26 +9586,6 @@ function xOrdRefLine(r){
   else if(r.cur !== null) p.push('충분');
   return p.join(' · ');
 }
-function renderOrder(){
-  xPrefillOrder();
-  var h = '';
-  if(S.xLastOrder){
-    h += '<div class="x-hint ok">' + ic('check') + '<div><b>발주 신청 완료</b>'
-      + S.xLastOrder.n + '품목 · ' + fmtNum(S.xLastOrder.sum) + '원 · ' + esc(S.xLastOrder.at)
-      + '<div style="margin-top:2px">도착하면 [입고 확인]에서 반영하세요.</div></div></div>';
-  }
-  h += xOrderBanner();
-  var inc = xInboundCard();
-  if(inc) h += inc;
-  h += '<div class="x-sw"><div class="x-search">' + ic('search')
-    + '<input type="text" id="xOrdQ" placeholder="목록에 없는 품목 찾기" value="' + esc(S.xOrdQ || '') + '" autocomplete="off">'
-    + '</div></div>';
-  h += '<div id="xOrdBody">' + xOrderListBody() + '</div>';
-  h += '<div class="x-note">부족은 안전재고에 모자란 양입니다. 목표재고는 주간소진 × 1.2(약 8일분)이고 안전재고가 더 크면 그 값이 하한입니다. '
-    + '발주불가 ' + blockedCount() + '종은 목록에서 제외했습니다. 금액은 부가세 포함입니다.'
-    + (PRICE_TBD.length ? ' 단가 미확인 ' + PRICE_TBD.length + '품목(' + PRICE_TBD.join('·') + ')은 본사 출고가가 아직 공개되지 않아 금액을 비워 두었습니다.' : '') + '</div>';
-  return h;
-}
 function xOrderBanner(){
   if(!S.flow){
     if(S.flowErr){
@@ -10151,46 +9620,6 @@ function xOrderList(){
 /* v4.9.1 — 부족한 품목을 위에, 나머지 발주 가능 품목은 아래에. 목록에서 숨기는 품목은 없다.
  * 수량 기본값은 전부 0이고, 직원이 스테퍼·직접 입력으로 정한다.
  * 부족(안전재고 미달) → 목표 미달(약 8일분 목표) → 그 외 순으로 놓는다. */
-function xOrderListBody(){
-  var rows = orderRows();
-  if(!rows.length){
-    return '<div class="x-card"><div class="x-empty"><b>발주 가능 품목 없음</b>발주 가능한 품목이 없습니다</div></div>';
-  }
-  var q = String(S.xOrdQ || '').trim().toLowerCase();
-  var groups = { new: [], need: [], near: [], rest: [] };
-  rows.forEach(function(r){
-    if(q && String(r.n || '').toLowerCase().indexOf(q) < 0) return;
-    groups[xOrdGroup(r)].push(r);
-  });
-  groups.need.sort(function(a, b){
-    var sa = (a.sf && a.sf > 0) ? a.sf : 1;
-    var sb = (b.sf && b.sf > 0) ? b.sf : 1;
-    return (xSafeLack(b) / sb) - (xSafeLack(a) / sa);
-  });
-  groups.near.sort(function(a, b){ return xRecGap(b) - xRecGap(a); });
-  var h = '<div class="x-card"><div class="x-ch"><span class="x-ct">발주 품목</span>'
-    + '<span class="x-cn' + (groups.need.length ? ' bad' : '') + '">부족 ' + groups.need.length + '품목</span></div>';
-  var heads = [
-    ['new', xOrdNewHead(groups.new)],
-    ['need', '부족 ' + groups.need.length + '품목 — 안전재고 미달'],
-    ['near', '목표 미달 ' + groups.near.length + '품목 — 약 8일분 목표에 모자람'],
-    ['rest', '그 외 ' + groups.rest.length + '개 — 재고 충분']
-  ];
-  heads.forEach(function(hd){
-    var list = groups[hd[0]];
-    if(!list.length) return;
-    h += '<div class="x-sub" data-sec="' + hd[0] + '">' + hd[1] + '</div>';
-    list.forEach(function(r){ h += xOrderRow(r); });
-  });
-  if(!groups.new.length && !groups.need.length && !groups.near.length){
-    h += '<div class="x-note" style="padding:10px 14px">'
-      + (q ? '검색 결과에 부족 품목이 없습니다.' : '부족 품목이 없습니다. 필요하면 아래 목록에서 골라 발주하세요.')
-      + '</div>';
-  }
-  h += '<div class="x-note" style="padding:9px 14px 11px">수량은 0에서 시작합니다. 위 참고를 보고 필요한 만큼만 넣으면 그 품목만 신청됩니다. '
-    + '포장 품목은 박스·팩 단위로 입력합니다(예: 0.5 = 반 박스, 1 = 한 박스).</div>';
-  return h + '</div>';
-}
 /* v4.12.46 — 여기 있던 옛 xOrderRow(x-ol 마크업)는 같은 이름의 아래 정의에 가려 실행되지 않던 사본이라 지웠다(검수 권고). */
 
 /* ================================================================ 자료 */
@@ -10198,30 +9627,6 @@ function xLibPages(){
   var n = 0;
   (LIBG || []).forEach(function(g){ g.docs.forEach(function(d){ n += d.n; }); });
   return n;
-}
-function renderResources(){
-  if(!S.notices || !S.notices.length) loadNotices();
-  var docs = S.notices || [];
-  var dev = 0;
-  docs.forEach(function(n){ if(xIsDeviceDoc(n)) dev++; });
-  var nNew = xDocNewCount();
-  var h = '<div class="x-card">';
-  h += '<button class="x-li" data-act="xSheet" data-v="notice">' + ic('bell')
-    + '<div class="x-li-t"><b>공지사항</b><span>본사 공문 · 매장 공지 ' + (docs.length - dev) + '건</span></div>'
-    + (nNew ? '<i class="x-bg new">NEW ' + nNew + '</i>' : '') + ic('chev', 'x-go') + '</button>';
-  if(can('menu')){          /* v4.13.0 — 메뉴·가격 권한이 있을 때만 */
-    h += '<button class="x-li" data-act="xSheet" data-v="menu">' + ic('cup')
-      + '<div class="x-li-t"><b>판매메뉴</b><span>' + MENU.length + '개 · 가격 · 레시피</span></div>'
-      + ic('chev', 'x-go') + '</button>';
-  }
-  h += '<button class="x-li" data-act="openLib">' + ic('book')
-    + '<div class="x-li-t"><b>레시피 자료</b><span>' + (LIBG || []).length + '그룹 · ' + xLibPages() + '쪽 원본</span></div>'
-    + ic('chev', 'x-go') + '</button>';
-  h += '<button class="x-li" data-act="xSheet" data-v="docs">' + ic('device')
-    + '<div class="x-li-t"><b>매뉴얼·기기</b><span>기기 매뉴얼 ' + dev + '건</span></div>'
-    + ic('chev', 'x-go') + '</button>';
-  h += '</div>';
-  return h;
 }
 
 /* ================================================================ 시트 */
@@ -10494,9 +9899,12 @@ function xInboundGroup(kind, id, at, eta, lines, amount){
     + '<span class="x-cn">' + ofAtLabel(at) + ' 발주</span></div>';
   (lines || []).forEach(function(l, i){
     if(l.inbound){
-      h += '<div class="x-line in"><span class="x-cb on" style="background:#E7EFE6;border-color:#CFE3CB;color:#4C7A4A">'
+      /* v4.13.45 — 0개로 확인한 줄은 '0개 확인'으로 보여 준다(주문은 닫힌다). */
+      var zeroIn = !(Number(l.inbound.qty) > 0);
+      h += '<div class="x-line in"><span class="x-cb on" style="background:' + (zeroIn ? '#F3F4F6' : '#E7EFE6')
+        + ';border-color:' + (zeroIn ? '#E4E6EA' : '#CFE3CB') + ';color:' + (zeroIn ? '#6B7280' : '#4C7A4A') + '">'
         + ic('check') + '</span><span class="x-line-n">' + esc(l.name || '') + '</span>'
-        + '<span class="x-line-q">입고 완료</span></div>';
+        + '<span class="x-line-q">' + (zeroIn ? '0개 확인' : '입고 완료') + '</span></div>';
       return;
     }
     if(l.pending){      /* v4.12.22 — 누른 즉시 이 줄부터 반영 중으로 보인다 */
@@ -10721,6 +10129,11 @@ function xApplySend(reqs, target){
       applied += (r.applied || 0);
       xApplyPatch(r.kind, r.id, r);
     });
+    var zeroN = 0;                         /* v4.13.45 — 0개로 확인해 닫은 줄 수 */
+    (res.results || []).forEach(function(r){
+      if(!r || r.ok === false) return;
+      (r.lines || []).forEach(function(x){ if(!(Number(x.qty) > 0)) zeroN++; });
+    });
     var stock = res.stock || {};
     for(var nm in stock){
       var it = itemByName(nm);
@@ -10737,13 +10150,16 @@ function xApplySend(reqs, target){
         : ('반영하지 못했습니다' + (badMsg.length ? ' — ' + badMsg[0] : ''));
       S.xApplyOk = '';
     } else {
-      S.xApplyOk = stockN + '품목 입고 반영 완료 · ' + xSec(ms) + (at ? ' · ' + String(at).slice(11, 16) : '')
+      S.xApplyOk = stockN + '품목 입고 반영 완료'
+        + (zeroN ? ' · ' + zeroN + '품목은 0개로 확인 완료' : '')
+        + ' · ' + xSec(ms) + (at ? ' · ' + String(at).slice(11, 16) : '')
         + (needs.length ? ' · 재고 이름 확인 필요 ' + needs.length + '품목' : '');
       S.xApplyErr = '';
     }
     render();                              /* 같은 자리에서 갱신 — 탭 이동 없음, 시트 유지 */
     toast(bad.length ? '입고 반영 일부 실패 — ' + (badMsg[0] || '이유 미상')
-                     : (stockN + '품목 입고 반영 완료' + (needs.length ? ' · 확인 필요 ' + needs.length : '')),
+                     : (stockN + '품목 입고 반영 완료' + (zeroN ? ' · 0개 확인 ' + zeroN : '')
+                        + (needs.length ? ' · 확인 필요 ' + needs.length : '')),
           bad.length ? 'err' : 'ok');
   }).catch(function(e){
     xApplyRestore();
@@ -11019,60 +10435,6 @@ function xDocRow(n){
 }
 
 /* ---------------------------------------------------------- 판매메뉴 시트 */
-function xMenuSheet(){
-  /* v4.13.0 — 메뉴·가격 권한이 없으면 열지 않는다(서버도 표를 주지 않는다). */
-  if(!can('menu')) return '<div class="x-card"><div class="x-empty"><b>권한이 없습니다</b><br><span class="small">판매메뉴·가격은 관리자가 허용한 계정에서만 볼 수 있습니다.</span></div></div>';
-  var h = '<div class="x-search">' + ic('search')
-    + '<input type="text" id="menuSearch" placeholder="메뉴 검색" value="' + esc(S.menuQ || '') + '" autocomplete="off"></div>';
-  var cats = MENU_CATS.filter(function(c){
-    if(c === '전체') return true;
-    for(var i = 0; i < MENU.length; i++){ if(menuHasCat(MENU[i], c)) return true; }
-    return false;
-  });
-  h += '<div class="x-chips" style="flex-wrap:nowrap;overflow-x:auto;padding:2px 1px 4px">';
-  cats.forEach(function(c){
-    h += '<button class="x-chip' + (S.menuCat === c ? ' on' : '') + '" data-act="menuCat" data-v="' + esc(c) + '" style="flex:0 0 auto">' + esc(c) + '</button>';
-  });
-  h += '</div>';
-  h += '<div class="x-card" id="menuListBody">' + renderMenuListBody() + '</div>';
-  return h;
-}
-function renderMenuListBody(){
-  var q = String(S.menuQ || '').trim().toLowerCase();
-  var list = MENU.filter(function(m){
-    if(!menuHasCat(m, S.menuCat)) return false;
-    if(!q) return true;
-    return String(m.n || '').toLowerCase().indexOf(q) >= 0 || String(m.en || '').toLowerCase().indexOf(q) >= 0;
-  });
-  if(!list.length){
-    return '<div class="x-empty"><b>검색 결과 없음</b>다른 이름으로 찾아보세요</div>';
-  }
-  var lim = S.menuLimit || 40;
-  var h = '<div class="x-note" style="padding:9px 14px 2px">' + list.length + '개 메뉴 · 판매가</div>';
-  h += list.slice(0, lim).map(function(m){
-    var meta = [];
-    if(m.temp) meta.push(m.temp);
-    if(m.size) meta.push(m.size);
-    /* v4.9.2 — v4.8.3 카드의 썸네일·설명을 행으로 되살린다. 이미지가 없으면 영역 자체를 그리지 않고,
-       깨진 이미지는 onerror 로 지워 텍스트가 밀리지 않는다. 지연 로딩이라 60행을 그려도 부담이 없다.
-       열량·알레르기(m.kh/ki/al)는 지금 데이터에 값이 없어 행에 넣지 않는다(레시피 시트가 담당). */
-    return '<div class="x-mrow">'
-      + (m.img ? '<img class="x-mthumb" src="' + esc(m.img) + '" alt="" loading="lazy" decoding="async" onerror="this.remove()">' : '')
-      + '<div class="x-mrow-l"><div class="x-mrow-n"><i>' + esc(m.n) + '</i>'
-      + (m.isNew ? '<em class="x-bg new">NEW</em>' : '') + '</div>'
-      + '<div class="x-mrow-m">' + esc(meta.join(' · ')) + '</div>'
-      + (m.d ? '<div class="x-mrow-d">' + esc(m.d) + '</div>' : '')
-      + dcMenuTag(m.n) + '</div>'
-      + '<div class="x-price">' + fmtWon(m.p) + '</div>'
-      + (hasRecipe(m.n) ? '<button class="x-btn2" style="height:34px;padding:0 10px;font-size:12px" data-act="recipe" data-name="' + esc(m.n) + '">레시피</button>' : '')
-      + '</div>';
-  }).join('');
-  if(list.length > lim){
-    h += '<div style="padding:10px 14px"><button class="x-btn2" style="width:100%" data-act="xMoreMenu">더 보기 ('
-      + (list.length - lim) + '개)</button></div>';
-  }
-  return h;
-}
 
 /* ================================================================ 화면 조립 */
 function _renderInner(){
@@ -11107,24 +10469,6 @@ function _renderInner(){
   xPaintSheet();
   xSync();
   updateProgress();
-}
-function render(){
-  var m = $('#main');
-  var sc = m ? (m.scrollTop || 0) : 0;
-  try{
-    _renderInner();
-  }catch(err){
-    var main = $('#main');
-    if(main){
-      main.innerHTML = '<div class="x-card"><div class="x-empty"><b style="color:var(--x-bad)">화면을 그리지 못했습니다</b>'
-        + esc(errMsg(err)) + '</div></div>';
-    }
-    S._rHTML = null;         /* v4.12.49 — 오류 화면을 그렸으면 기억한 내용을 버린다(다음 다시 그리기가 가리지 않게) */
-    try{ hideSplash(); }catch(e){}
-  }
-  var m2 = $('#main');
-  if(m2 && sc) m2.scrollTop = sc;
-  try{ SEC.soon(); }catch(e){}
 }
 function xSaveBar(){
   var act = $('#savebar');
@@ -11209,36 +10553,6 @@ function xSync(){
   try { postAppBadge(); } catch(e){}     /* v4.12.17 — 화면이 갱신될 때마다 아이콘 숫자도 다시 센다 */
 }
 function syncChrome(){ xSync(); }
-function updateProgress(){
-  var q = auditItems();
-  var done = 0;
-  q.forEach(function(it){ if(touchedQty(it.n) !== null) done++; });
-  var extra = 0;
-  (S.extra || []).forEach(function(n){ if(touchedQty(n) !== null) extra++; });
-  var total = q.length + (S.extra || []).length;
-  var pct = total ? Math.round((done + extra) / total * 100) : 0;
-  var bar = $('#progressBar');
-  if(bar) bar.style.width = pct + '%';
-  var txt = $('#progressText');
-  if(txt) txt.textContent = total ? ((done + extra) + '/' + total + ' 입력') : '실사 품목 없음';
-  $$('.x-row[data-name]').forEach(function(row){
-    var nm = row.getAttribute('data-name');
-    var it = itemByName(nm);
-    if(!it) return;
-    var th = num(row.getAttribute('data-th'));
-    var v = S.touched[nm] ? S.cur[nm] : '';
-    var m = $('.x-row-m', row);
-    if(m){
-      m.innerHTML = '이론 <b>' + (th === null ? '—' : xQty(th, it)) + '</b> · 차이 ' + xDiffTxt(th, v);
-    }
-    /* v4.9.5 — 입력하는 대로 품목 이름 옆 '차이' 배지를 다시 쨀다. */
-    var dt = $('.u-diff', row);
-    if(dt) dt.innerHTML = (S.touched[nm] && touchedQty(nm) !== null) ? xDiffTag(th, v, it) : '';
-    var tg = $('.u-m', row);
-    if(tg) tg.textContent = xTagTxt(it, S.touched[nm] ? v : null);
-  });
-  xSaveBar();
-}
 function resetOrderQty(){ S.ord = {}; S.ordPrefilled = false; S.xOrdQ = ''; }
 /* v4.9.3 — 공지/매뉴얼 시트를 닫으면 검색어를 비운다. 남아 있으면 다음에 열 때
  * 1건만 보여 '공지가 사라졌다'로 오해한다(전수점검 실측). */
@@ -11340,33 +10654,6 @@ function livePollArm(ms){
     });
     else livePollArm(LIVE_POLL_BACKOFF[0]);
   }, ms);
-}
-function loadLive(silent){
-  if(S.liveLoading) return;
-  S.liveLoading = true;
-  S.liveErr = null;
-  call('getLive').then(function(res){
-    if(!res || res.ok === false) throw new Error((res && (res.error || res.reason)) || '자료를 받지 못했습니다');
-    var prev = {}, had = !!(S.live && S.live.orders && S.live.orders.length);
-    if(had){ (S.live.orders || []).forEach(function(o){ prev[o.id] = 1; }); }
-    var fresh = {};
-    if(had){ (res.orders || []).forEach(function(o){ if(!prev[o.id]) fresh[o.id] = 1; }); }
-    S.liveNewIds = fresh;
-    var before = S.liveSig;
-    S.liveSig = liveSig(res);
-    S.live = res;
-    S.liveLoading = false;
-    if(S.xSheet === 'today'){
-      if(before && before === S.liveSig) liveTouchStrip(); else render();
-    } else if(S.tab === 'home'){
-      if(before && before === S.liveSig) syncChrome(); else render();
-    } else syncChrome();
-  }).catch(function(e){
-    S.liveLoading = false;
-    S.liveErr = errMsg(e);
-    if(S.xSheet === 'today' || S.tab === 'home') render(); else syncChrome();
-    if(!silent) toast('매출 갱신 실패 — ' + S.liveErr, 'err');
-  });
 }
 
 /* ================================================================ 동작 */
@@ -14172,10 +13459,20 @@ var SEC = (function(){
    * v4.13.39 — 12/21 출시 3종 카드 사진만 낱개 잠금 파일로 받는다(아래 규칙).
    *            묶음(pak)에 넣지 않아 기기에 남은 옛 묶음과 섞이지 않고, 바꾼 사진만 새로 받는다.
    * 기기에 남은 옛 menu.bin 사본을 그대로 쓰지 않도록 이름을 올린다. */
+  /* v4.13.45 — 큰 묶음(공지 11.1MB·품목 9.9MB·판매메뉴 2.4MB)을 한 번에 받으면
+     * 재고 화면 첫 사진 한 장에 9.9MB, 공지 사진 한 장에 11.1MB를 받아야 했다.
+     * 키를 해시해 여러 벌로 나눠 '그 사진이 든 묶음'만 받는다(배분은 빌드 때 같은 해시로 한다).
+     * 같은 경로는 언제나 같은 묶음으로 간다(순서·기기와 무관). */
+  function pfnv(str){
+    var h = 2166136261;
+    for (var i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = (h * 16777619) >>> 0; }
+    return h >>> 0;
+  }
+  var PAK_SPLIT = { notice: 8, item: 6, menu3: 2 };
   function pakName(path){
     var p = String(path || '');
-    if (p.indexOf('images/notice/') === 0) return 'notice';
-    if (p.indexOf('images/item/') === 0) return 'item';
+    if (p.indexOf('images/notice/') === 0) return 'notice-b' + (pfnv(p) % PAK_SPLIT.notice);
+    if (p.indexOf('images/item/') === 0) return 'item-b' + (pfnv(p) % PAK_SPLIT.item);
     /* v4.13.44 — 레시피 그림 294장은 묶음(pak)에 나눠 담았다. 20oz/24oz 가 한 카드인 쪽(B_n·C_n,
        간편 G_n·H_n)은 같은 묶음에 있고, 경로 폴더가 곧 묶음 이름이다.
          images/recipe/m2/q1/G1.webp → pak/m2-q1.bin    (m2 = 묶음 판 — 사진을 다시 담으면 판을 올린다)
@@ -14188,13 +13485,42 @@ var SEC = (function(){
        v4.13.39~43 은 이 3종만 낱개로 받아 첫 화면에서 4.4~6.5초 걸렸다.
        v4.13.44 보완 — 흑임자·생귤 사진처럼 저장소 뿌리에 바로 붙은 images/*.png 도 menu3 안에 있다.
        (여기를 images/menu/ 만 잡게 좁히면 그 6장이 '사진 없음'이 된다 — 12-16 라이브에서 확인) */
-    if (p.indexOf('images/') === 0) return 'menu3';
+    if (p.indexOf('images/') === 0) return 'menu3-b' + (pfnv(p) % PAK_SPLIT.menu3);
     return '';
   }
-  var CACHE_NAME = 'okgil-sec-' + (window.DOCS_VER || 'v1');
+  /* v4.13.45 — 캐시 이름을 데이터별로 나눈다.
+   *   예전: 'okgil-sec-' + DOCS_VER 하나 → 공지가 늘어 DOCS_VER 이 오르면 레시피 묶음 26MB까지
+   *         전부 무효가 되어 다시 받았다(반대로 묶음만 새로 구우면 판이 그대로라 옛 사본을 썼다).
+   *   지금: 묶음 종류별 판(PAK_VER)·문서 판(DOCS_VER)으로 나눠, 바뀐 것만 새로 받는다. */
+  var PAK_VER = { m3: 'm3', item: 'i2', notice: 'n2', menu3: 'v2' };
+  function cacheNameFor(key){
+    var k = String(key || '');
+    if (k.indexOf('pak/') === 0) {
+      var n = k.slice(4).replace(/\.bin$/, '');
+      var fam = n.split('-')[0];
+      if (fam === 'm3' || fam === 'm4') fam = 'm3';
+      return 'okgil-sec2-pak-' + fam + '-' + (PAK_VER[fam] || 'v1');
+    }
+    return 'okgil-sec2-doc-' + (window.DOCS_VER || 'v1');
+  }
+  /* 지금 쓰지 않는 옛 캐시(다른 판)를 지운다 — 기기 저장소가 계속 불어나지 않게. */
+  function cachePrune(){
+    if (!window.caches || !caches.keys) return;
+    var keep = {}, f;
+    for (f in PAK_VER) { if (PAK_VER.hasOwnProperty(f)) keep[cacheNameFor('pak/' + f + '-x.bin')] = 1; }
+    keep[cacheNameFor('x')] = 1;
+    caches.keys().then(function(ks){
+      for (var i = 0; i < ks.length; i++) {
+        var nm = ks[i];
+        if (nm.indexOf('okgil-sec') !== 0) continue;
+        if (keep[nm]) continue;
+        try { caches.delete(nm); } catch (e) {}
+      }
+    }).catch(function(){});
+  }
   function cachedBuf(key){
     if (!window.caches || !window.caches.open) return buffer(key);
-    return caches.open(CACHE_NAME).then(function(c){
+    return caches.open(cacheNameFor(key)).then(function(c){
       return c.match('https://for1690-collab.github.io/KDH/__sec/' + key).then(function(hit){
         if (hit) return hit.arrayBuffer();
         return buffer(key).then(function(buf){
@@ -14393,7 +13719,31 @@ var SEC = (function(){
       t.parentNode.classList.remove('skel');
     }, true);
   }catch(eL){}
+  /* v4.13.45 — 로그인 뒤 손이 비는 시간에 묶음을 차례로 미리 받아 둔다(두 번째 방문부터 기기 캐시).
+   *   · 한 번에 하나씩, 사이를 띄워 화면·네트워크를 방해하지 않는다.
+   *   · 데이터 절약 모드이거나 3G 이하로 보이면 미리 받지 않는다(그때는 화면에 필요한 것만).
+   *   · 실패는 조용히 넘어간다(다음에 화면에서 다시 시도한다). */
+  var PAK_PREFETCH = ['m3-q1', 'm3-q2', 'm3-q3', 'm3-q4', 'm3-q5', 'm3-b1', 'm3-b2', 'm3-b3', 'm3-b4', 'm3-b5', 'm3-b6', 'm3-b7', 'm3-b8', 'm3-b9'];   /* v4.13.45 — 간편(q)·레시피북(b) 묶음. 로그인 뒤 한 번에 하나씩 미리 받아 둔다 */
+  var _pfBusy = false, _pfDone = {};
+  function prefetchAll(){
+    if (_pfBusy || !tok()) return;
+    var conn = navigator.connection || navigator.mozConnection || {};
+    if (conn.saveData) return;
+    if (/^(slow-2g|2g|3g)$/.test(String(conn.effectiveType || ''))) return;
+    _pfBusy = true;
+    var i = 0;
+    function next(){
+      if (!tok()) { _pfBusy = false; return; }
+      while (i < PAK_PREFETCH.length && _pfDone[PAK_PREFETCH[i]]) i++;
+      if (i >= PAK_PREFETCH.length) { _pfBusy = false; return; }
+      var nm = PAK_PREFETCH[i++];
+      _pfDone[nm] = 1;
+      pak(nm).then(function(){ setTimeout(next, 350); }, function(){ setTimeout(next, 900); });
+    }
+    setTimeout(next, 2500);        /* 첫 화면이 그려진 뒤에 시작 */
+  }
   return { blob: blob, buffer: buffer, text: text, imgURL: imgURL, save: save, open: open,
+           prefetch: prefetchAll, prune: cachePrune, pakNames: function(){ return PAK_PREFETCH.slice(); },
            hydrate: hydrate, soon: hydrateSoon, ghPath: ghPath, urlOf: function(p){ return URLS[p] || ''; },
            token: tok };
 })();
