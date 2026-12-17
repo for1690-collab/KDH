@@ -5689,11 +5689,15 @@ function syncLossPrice(){
   if(it && it.u) S.loss.unit = it.u;
 }
 function priceOf(name){
+  /* v4.13.45 — 단가표(서버 CAT_PRICE)를 먼저 본다. 예전에는 시트 '발주추천'의 단가 칸을 먼저 봐서
+     공지로 고친 단가(쌈케일 1,650·제주말차 19,250 등)가 시트 값(900·19,591)에 가려졌다.
+     단가표에 없는 품목만 시트 값을 쓴다. */
+  var p0 = PRICE[name];
+  if(p0 !== undefined && p0 !== null && p0 > 0) return p0;
   for(var i=0;i<S.order.length;i++){
     if(S.order[i].n === name && S.order[i].price != null && S.order[i].price > 0) return S.order[i].price;
   }
-  var p = PRICE[name];
-  return (p === undefined || p === null || p <= 0) ? null : p;
+  return null;
 }
 
  
