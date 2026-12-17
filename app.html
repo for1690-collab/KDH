@@ -2853,7 +2853,7 @@ body[data-b-tab="home"] .b-hero{
       </div>
     </div>
 
-    <div class="gate-foot"><span id="gateVer">v4.13.45</span> · 옥길점 전용 · 승인된 직원만 사용할 수 있습니다</div>
+    <div class="gate-foot"><span id="gateVer">v4.13.46</span> · 옥길점 전용 · 승인된 직원만 사용할 수 있습니다</div>
   </div>
 </div>
 
@@ -4019,7 +4019,7 @@ function buildPrice_(){
   for (var _pi = 0; _pi < PRICE_RAW.length; _pi++) { PRICE[PRICE_RAW[_pi][0]] = PRICE_RAW[_pi][1]; }
 }
 buildPrice_();
-var APP_VER = 'v4.13.45 발주 금액의 부가세 10% 과대 표시를 없애고(단가표는 이미 부가세 포함), 입고 0개 확인 줄도 주문을 닫게 했습니다. 자료실 내려받기 21개를 로그인 잠금 경로로 바꾸고, 레시피 사진 30장을 다시 잘라 글자·제목이 사진에 섞이지 않게 했습니다.';var S = {
+var APP_VER = 'v4.13.46 본사 공지 2건(POS 화면 개선·알리페이 도입/런칭 프로모션)과 자료실 2027년 최저시급 고시를 [자료]>[공지]에 넣었습니다(첨부 원본은 로그인 잠금 경로로 열람·다운로드).';var S = {
   tab:'stock',
   xApplyNeeds: [],   /* v4.12.27 — 재고 이름이 맞지 않아 수량을 넣지 못한 품목(서버 needs) */
   notices:[],
@@ -4822,7 +4822,7 @@ var RECIPES_FILE = 'recipes.29d6b146.json';   /* v4.13.45 — 재크롭 30장(�
 /* v4.13.14 — 공지 팩은 깃허브 공개 저장소(data/docs.*.json)에서 받지 않는다.
    그 파일에 매장 판매가·발주 단가·본사 공문 원문이 들어 있어 로그인 없이도 열렸다.
    지금은 로그인한 기기에서만 서버 call('getDocs') 로 받는다. DOCS_VER 이 바뀌면 기기 사본을 버리고 새로 받는다. */
-var DOCS_VER = '5445de67';
+var DOCS_VER = '424048ac';
 var LS_RECIPE_PACK = 'okgil.recipePack.v1';
 var LS_DOCS_PACK = 'okgil.docsPack.v1';
 var _packWait = {}, _recipeReady = false, _recipeLoading = false, _recipeErr = '', _docsTried = false, _docsWait = null;
