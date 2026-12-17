@@ -1,10 +1,10 @@
-# KDH gh-pages snapshot 2026-12-17T09:43:42+09:00
-HEAD=5bae5ab6a9b14009a20c29329a11897932fb0404   (이 값은 app.html·index.html 을 담은 커밋)
+# KDH gh-pages snapshot 2026-12-17T09:51:53+09:00
+HEAD=0deb08b4922b423e358bfdd07c8967410068c4a0   (이 값은 app.html·index.html 을 담은 커밋)
 tracked files:
-100644 ef7fc360bb56192f8bc65a12386c909b56f72126 0	COMMITS.txt
+100644 a180e47ffb683efbf9fc7f21bb91060eee0609ee 0	COMMITS.txt
 100644 a64d1ce087a30b817f49b131f1fd4405508a2e21 0	README.md
-100644 de377c05e702ee9b7c7bbc5889840d5922ada3d2 0	SHA256SUMS.txt
-100644 16b0d0cd4c9ab5e568ca37e12cbd0e4f7fce42db 0	app.html
+100644 8264606a471ce712c2865059167303979e3ad6a0 0	SHA256SUMS.txt
+100644 84fe114998cec10c3204fb9f1051ca4043c34c55 0	app.html
 100644 f91c5c42a9fc7afeae8a7015d8e4437c4293b88c 0	assets/ask/ask.js
 100644 820021c4c906c4bf568cfcde58315bc7e22f26b5 0	icon_192.png
 100644 f734eabca1075667b6d82d1685e1ce71e00af135 0	icon_512_maskable.png
@@ -16,10 +16,10 @@ tracked files:
 100644 fbe2b9f5565ce71fc9ff390af8b585124dad7930 0	sw.js
 
 file sha256:
-ce461f84f1f4266209e8bcafc89e4671bff78d2ef879411fb7ffcf0765ce4156  ./COMMITS.txt
+0d985baf6052f467de4ef1d341e5a1ccd90adf4fcdb78d21273eaf969364f56a  ./COMMITS.txt
 76c528c37b9d5cf49eb462a69a206cef48c8eb32852e69452deabc7ece7d85fb  ./README.md
-e0cfa3d2c214127ca7e0dcbcc42997d6df96486dfa94ddf027748938333fe133  ./SHA256SUMS.txt
-8cb6a0e1b711ed399a4a1135f8f0dc03941e3144934f316130ec3e6e9f5bdec8  ./app.html
+0fe255e7780a045f66cd6262eb31bc866e1f06365be473a7651912f2250632e8  ./SHA256SUMS.txt
+da5ea8c3385346fe0688b2868ca777f36f8264e45fd2c0c4753b4a01d3f05f9d  ./app.html
 03fd01be46abe84408ee47e88a0350b776f05598cab9f208fbc38a31af19e649  ./assets/ask/ask.js
 2ef32b8d4ea846b5e3ed22f35eedf4895bc464a2b616222c0d6b316dc6acbbce  ./icon_192.png
 254353779616cad94899155b5c667ea006969da0a669d4f015a0263b0018abdc  ./icon_512_maskable.png
@@ -31,11 +31,11 @@ e0cfa3d2c214127ca7e0dcbcc42997d6df96486dfa94ddf027748938333fe133  ./SHA256SUMS.t
 b0f2e13cd3b5a7e19bfef163df50cdf917ff0d9f681e510423d00a122ba5f97e  ./sw.js
 
 recent commits:
+0deb08b v4.13.45 앱 — 발주 금액 부가세 10%% 과대표시 제거·입고 0개 확인 줄 주문 닫기·레시피 사진 30장 재크롭(글자 제거)·자료실 PDF 21개 잠금 내려받기·신규 9+3종 단가·NEW 배지 76개 정리·디카페이 4종·묶음 쪼개기/캐시 판 분리/프리페치, 런처 ?v=4251
+18fb4ed v4.13.45 COMMITS.txt 현행화(앱 커밋 5bae5ab)
 5bae5ab v4.13.45 앱 — 발주 금액 부가세 10%% 과대표시 제거·입고 0개 확인 줄 주문 닫기·레시피 사진 30장 재크롭(글자 제거)·자료실 PDF 21개 잠금 내려받기·신규 9+3종 단가·NEW 배지 76개 정리·디카페이 4종·묶음 쪼개기/캐시 판 분리/프리페치, 런처 ?v=4251
 eee3380 v4.13.45 앱 — 발주 금액 부가세 10%% 과대표시 제거·입고 0개 확인 줄 주문 닫기·레시피 사진 30장 재크롭(글자 제거)·자료실 PDF 21개 잠금 내려받기·신규 9+3종 단가·NEW 배지 76개 정리·디카페이 4종·묶음 쪼개기/캐시 판 분리/프리페치, 런처 ?v=4251
 156fade v4.13.44 보완3 — 그림 주소 꼬리표(?v=2)를 떼고 묶음에서 찾기 (생귤 3종·배달보틀 12종 '사진 없음' 15건 바로잡음)
 bdba609 런처 ?v=4249
 3861eaa v4.13.44 보완2 — images/* 사진(흑임자 3종·생귤 3종)도 menu3 묶음에서 (pakName 좁힘 사고 바로잡음)
 2515a61 v4.13.44 보완 — 간편 레시피 20oz(G_n)·24oz(H_n)를 한 묶음에, 묶음 판(m2) 이름을 경로에 넣어 옛 사본과 분리
-af89e1d v4.13.44 레시피 그림 294장 잠금 묶음(pak) 전환 — 깨진 ? 아이콘 차단·12/21 3종 썸네일 pak(menu3) 반영
-7cb3d07 v4.13.43 공지 871 일부 메뉴 단종 안내(12월) 반영 — DOCS_VER 5445de67(팩 64건) · DC_SALE 단종 대상 12종(~12/31 판매) · 런처 ?v=4246
