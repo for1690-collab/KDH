@@ -1,13 +1,13 @@
-# KDH gh-pages snapshot 2026-12-17T14:47:38+09:00
-HEAD=c6aa96373fd1ced8eaf5f7233c97f8fb4fc6c7f9   (이 값은 app.html·index.html 을 담은 커밋)
+# KDH gh-pages snapshot 2026-12-17T19:24:51+09:00
+HEAD=1bc2db46d01e58410ead4b4e358dbd469f0ed76d   (이 값은 app.html·index.html 을 담은 커밋)
 tracked files:
 100644 a64d1ce087a30b817f49b131f1fd4405508a2e21 0	README.md
-100644 2fdba297bd9a2c63ef80ecae7a96107f9394b25e 0	app.html
+100644 9e104421a4f0f40bf1707f841f9d55ad00ec1992 0	app.html
 100644 f91c5c42a9fc7afeae8a7015d8e4437c4293b88c 0	assets/ask/ask.js
 100644 820021c4c906c4bf568cfcde58315bc7e22f26b5 0	icon_192.png
 100644 f734eabca1075667b6d82d1685e1ce71e00af135 0	icon_512_maskable.png
 100644 2906f69701423171ccf55c8ac954502d37ab9ee7 0	icon_pink.png
-100644 aa0897303440484bb973dd4879ef268910ec7105 0	index.html
+100644 c063e20204e50a56338a5fb998eea22542d4f723 0	index.html
 100644 dce09b3ccea8bed671ae37a39a7c3042ec0b1cbd 0	manifest.json
 100644 1f53798bb4fe33c86020be7f10c44f29486fd190 0	robots.txt
 100644 2891b1a592775814e752c767c3a54a24155f74a7 0	splash.png
@@ -16,23 +16,23 @@ tracked files:
 
 file sha256:
 76c528c37b9d5cf49eb462a69a206cef48c8eb32852e69452deabc7ece7d85fb  ./README.md
-a5b99a41da7cf94a923a874496dae53c2fe8ee2d34ad3766a368456e6d908018  ./app.html
+781c0b3b366bca08f037af335175177d6735fc011ea4d412fdcb9731163f720d  ./app.html
 03fd01be46abe84408ee47e88a0350b776f05598cab9f208fbc38a31af19e649  ./assets/ask/ask.js
 2ef32b8d4ea846b5e3ed22f35eedf4895bc464a2b616222c0d6b316dc6acbbce  ./icon_192.png
 254353779616cad94899155b5c667ea006969da0a669d4f015a0263b0018abdc  ./icon_512_maskable.png
 9977b3176217c77f12c4edf8b9d95d63890dfa0c260f0cdfd5ea8530fb2eaabc  ./icon_pink.png
-cd4a53f6fba07bcff8939ce8a6951cb4fded1f099c2e8cd56913e4cbdcc403db  ./index.html
+43d6c72dc87fb35cd2a921f1b2a61789d2b218614fc1055f67803c3c99d8249f  ./index.html
 058428e49b6d4c4313e149f95db15f1a94a3ed0455c72463d874e3fc229c3dbf  ./manifest.json
 331ea9090db0c9f6f597bd9840fd5b171830f6e0b3ba1cb24dfa91f0c95aedc1  ./robots.txt
 92b4e5fe2129ac57fe98c0e5155bb3a1bf662315c1048319ab786a17a7da6fe8  ./splash.png
 b0f2e13cd3b5a7e19bfef163df50cdf917ff0d9f681e510423d00a122ba5f97e  ./sw.js
 
 recent commits:
+1bc2db4 v4.13.48 앱 — 11월 공지 첨부 3건(고구마 4종·빅바나 3종·쿠팡이츠 추천 조리시간)의 드라이브 공개 링크(anyoneWithLink)를 없애고 로그인 뒤 잠금 첨부(docfile)로 전환(DOCS_VER d7e345c4 · 팩 68건), 런처 ?v=4254
+a29ba85 v4.13.46 COMMITS.txt·SHA256SUMS.txt 재생성(앱 커밋 c6aa963)
 c6aa963 v4.13.47 앱 — 공지 877(성탄절·신정 배송·발주 스케줄) 반영(DOCS_VER f7dda63f · 팩 68건), 레시피자료실 261216판(간편·레시피북 55쪽·베이직액·안전보관일) 최신화(recipes.f94df4da · 묶음 m4), 판매메뉴 사진 묶음 해시(pfnv) 수정·겨울간식 제조순서 띠, 런처 ?v=4253
 c891202 v4.13.46 COMMITS.txt·SHA256SUMS.txt 재생성(앱 커밋 0651c5b)
 0651c5b v4.13.46 앱 — 본사 공지 873(POS 화면 개선)·872(알리페이 도입+런칭 프로모션)·자료실 규정 10(2027년 최저시급 고시)을 [공지]에 반영(DOCS_VER 424048ac · 팩 67건), 런처 ?v=4252
 b012e30 v4.13.45d COMMITS.txt·SHA256SUMS.txt 재생성 — COMMITS 해시 포함 전 파일 일치
 1a488a2 v4.13.45d 보안 주석 정리 — 공개 app.html 주석의 발주 단가·금액 숫자 제거(동작 코드 동일)
 feda56d v4.13.45 COMMITS.txt 현행화(앱 커밋 0deb08b)
-0deb08b v4.13.45 앱 — 발주 금액 부가세 10%% 과대표시 제거·입고 0개 확인 줄 주문 닫기·레시피 사진 30장 재크롭(글자 제거)·자료실 PDF 21개 잠금 내려받기·신규 9+3종 단가·NEW 배지 76개 정리·디카페이 4종·묶음 쪼개기/캐시 판 분리/프리페치, 런처 ?v=4251
-18fb4ed v4.13.45 COMMITS.txt 현행화(앱 커밋 5bae5ab)
