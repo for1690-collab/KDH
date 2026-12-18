@@ -2853,7 +2853,7 @@ body[data-b-tab="home"] .b-hero{
       </div>
     </div>
 
-    <div class="gate-foot"><span id="gateVer">v4.13.52</span> · 옥길점 전용 · 승인된 직원만 사용할 수 있습니다</div>
+    <div class="gate-foot"><span id="gateVer">v4.13.53</span> · 옥길점 전용 · 승인된 직원만 사용할 수 있습니다</div>
   </div>
 </div>
 
@@ -4019,7 +4019,7 @@ function buildPrice_(){
   for (var _pi = 0; _pi < PRICE_RAW.length; _pi++) { PRICE[PRICE_RAW[_pi][0]] = PRICE_RAW[_pi][1]; }
 }
 buildPrice_();
-var APP_VER = 'v4.13.52 [발주] 탭에서 사진이 없어 회색 분류 아이콘으로 보이던 베이커리·디저트 20종(맘모스샌드·에그타르트·프렌치토스트·바나바나떡·뉴고소미꿀떡·페스츄리호두과자·소금빵·알밤술빵·티라미수케익·핫치킨브리또·더블초코쿠키·크로크무슈·초당옥수수볼·미니소시지츄러스·카스테라·아메리칸쿠키·소불고기주먹밥·플레인베이글·초코프레첼·35cm애착에티)에 본사 공식 제품 사진을 넣었습니다. 사진은 로그인 뒤 품목 묶음(pak/item-b0~b5, 판 i3)에서만 받습니다.';var S = {
+var APP_VER = 'v4.13.53 본사공지 879(POS 화면개선 - 변경내역 안내 — 12/18(금) 14시 30분 업데이트 · 메뉴 담는 방식 선택 옵션 추가([POS 메뉴 터치 시 바로 담기] OFF 시 기존 [추가] 버튼 방식) · 주문카드 HOT 빨간색·테이크아웃 핑크색)를 넣었습니다. 직전 v4.13.52 [발주] 탭 사진 보강은 13종(맘모스샌드·에그타르트·프렌치토스트·바나바나떡·뉴고소미꿀떡·페스츄리호두과자·알밤술빵·핫치킨브리또·초당옥수수볼·미니소시지츄러스·소불고기주먹밥·플레인베이글·35cm애착에티)입니다.';var S = {
   tab:'stock',
   xApplyNeeds: [],   /* v4.12.27 — 재고 이름이 맞지 않아 수량을 넣지 못한 품목(서버 needs) */
   notices:[],
@@ -4822,7 +4822,7 @@ var RECIPES_FILE = 'recipes.b3b83c1e.json';   /* v4.13.45 — 재크롭 30장(�
 /* v4.13.14 — 공지 팩은 깃허브 공개 저장소(data/docs.*.json)에서 받지 않는다.
    그 파일에 매장 판매가·발주 단가·본사 공문 원문이 들어 있어 로그인 없이도 열렸다.
    지금은 로그인한 기기에서만 서버 call('getDocs') 로 받는다. DOCS_VER 이 바뀌면 기기 사본을 버리고 새로 받는다. */
-var DOCS_VER = '2232c704';
+var DOCS_VER = 'ce0ce6c1';
 var LS_RECIPE_PACK = 'okgil.recipePack.v1';
 var LS_DOCS_PACK = 'okgil.docsPack.v1';
 var _packWait = {}, _recipeReady = false, _recipeLoading = false, _recipeErr = '', _docsTried = false, _docsWait = null;
