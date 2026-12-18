@@ -1495,7 +1495,7 @@ body{background:#FAFAFA}
 .x-i.xf{fill:currentColor;stroke:none}
 /* ── 본문 ───────────────────────────────────────────────── */
 #main{
-  flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;
+  flex:1 1 auto;min-height:0;min-width:0;overflow-y:auto;-webkit-overflow-scrolling:touch;
   overscroll-behavior:contain;padding:12px 12px 14px;display:flex;flex-direction:column;gap:10px;
 }
 #main>*{flex:0 0 auto}
@@ -2155,6 +2155,8 @@ input.b-biginp{border:0;border-radius:0;height:auto;padding:0;font-size:50px;fon
 .b-oi{
   background:#FFF;border-radius:19px;padding:12px 14px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;
   border:1.5px solid transparent;box-shadow:0 1px 3px rgba(60,32,24,.05);
+  /* v4.13.55 — 카드가 그리드 칸 너비를 넘지 않게(세로 화면 2열 좌우 잘림 수정) */
+  min-width:0;max-width:100%;box-sizing:border-box;
 }
 /* v4.12.49 — 발주 목록은 238줄(약 260KB). 화면 밖 줄은 배치를 미루고 지금 보이는 줄부터 그린다.
  * DOM·순서·모양·수량칸은 그대로이고(스크롤하면 그 자리에서 그려진다), auto 로 한 번 그린 줄의
@@ -2185,7 +2187,7 @@ input.b-biginp{border:0;border-radius:0;height:auto;padding:0;font-size:50px;fon
 .b-oi .amt{flex:0 0 auto;min-width:60px;text-align:right;font-size:12px;font-weight:800;letter-spacing:-.3px;
   color:var(--b-ink);font-variant-numeric:tabular-nums;margin-left:auto}  /* v4.12.47 — 금액이 다음 줄로 내려갈 때도 오른쪽(스테퍼 아래)에 붙는다 */
 .b-oi .amt.nil{color:#C4B8B1;font-weight:700;font-size:11px}
-.b-grp{display:flex;flex-direction:column;gap:8px}
+.b-grp{display:flex;flex-direction:column;gap:8px;min-width:0;max-width:100%}
 /* v4.12.45 — 발주 품목 썸네일. 46px 정사각, 사진은 흰 배경에 담아 잘리지 않게 한다.
    사진이 없는 품목은 같은 자리에 분류 아이콘(자리표시)이 들어가 '사진 없음'이 한눈에 보인다. */
 .b-oi .itth{flex:0 0 auto;align-self:center;width:46px;height:46px;border-radius:12px;overflow:hidden;
@@ -2433,7 +2435,9 @@ input.b-biginp:focus{border-bottom-color:var(--b-pink)}
 .b-oi .amt:empty{display:none}   /* 수량 0이면 금액 자리를 비워 이름이 넓게 */
 .b-sub{padding:9px 4px 5px}
 @media (min-width:700px){
-  .b-grp{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:start}
+  /* v4.13.55 — 아이패드 가로→세로 회전 시 긴 품명이 트랙 최소 폭(1fr 의 auto 최소값)을 밀어
+     2열 카드가 화면 양쪽으로 잘렸다. 트랙 최소 폭을 0 으로 고정해 칸이 화면 폭 안에 머문다. */
+  .b-grp{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;align-items:start}
   /* 아이패드에서는 손가락 터치 영역 44px */
   .b-stp button{width:44px;height:44px}
   .b-stp input{width:52px;height:44px}
@@ -2853,7 +2857,7 @@ body[data-b-tab="home"] .b-hero{
       </div>
     </div>
 
-    <div class="gate-foot"><span id="gateVer">v4.13.54</span> · 옥길점 전용 · 승인된 직원만 사용할 수 있습니다</div>
+    <div class="gate-foot"><span id="gateVer">v4.13.55</span> · 옥길점 전용 · 승인된 직원만 사용할 수 있습니다</div>
   </div>
 </div>
 
@@ -4019,7 +4023,7 @@ function buildPrice_(){
   for (var _pi = 0; _pi < PRICE_RAW.length; _pi++) { PRICE[PRICE_RAW[_pi][0]] = PRICE_RAW[_pi][1]; }
 }
 buildPrice_();
-var APP_VER = 'v4.13.54 [발주] 탭 블렌드원두(KG) 사진을 12/18 가맹점 앱 발주 화면에 보이는 새 검은색 봉투 사진으로 바꿨습니다(품목 묶음 판 item i3→i4 — 기기 캐시 새로 받음).';var S = {
+var APP_VER = 'v4.13.55 [발주] 탭을 아이패드 세로 화면에서 볼 때 2열 품목 카드가 화면 밖으로 잘리던 문제를 고쳤습니다(세로 회전 시 카드가 화면 폭 안에 맞게 배치).';var S = {
   tab:'stock',
   xApplyNeeds: [],   /* v4.12.27 — 재고 이름이 맞지 않아 수량을 넣지 못한 품목(서버 needs) */
   notices:[],
