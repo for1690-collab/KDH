@@ -2853,7 +2853,7 @@ body[data-b-tab="home"] .b-hero{
       </div>
     </div>
 
-    <div class="gate-foot"><span id="gateVer">v4.13.53</span> · 옥길점 전용 · 승인된 직원만 사용할 수 있습니다</div>
+    <div class="gate-foot"><span id="gateVer">v4.13.54</span> · 옥길점 전용 · 승인된 직원만 사용할 수 있습니다</div>
   </div>
 </div>
 
@@ -4019,7 +4019,7 @@ function buildPrice_(){
   for (var _pi = 0; _pi < PRICE_RAW.length; _pi++) { PRICE[PRICE_RAW[_pi][0]] = PRICE_RAW[_pi][1]; }
 }
 buildPrice_();
-var APP_VER = 'v4.13.53 본사공지 879(POS 화면개선 - 변경내역 안내 — 12/18(금) 14시 30분 업데이트 · 메뉴 담는 방식 선택 옵션 추가([POS 메뉴 터치 시 바로 담기] OFF 시 기존 [추가] 버튼 방식) · 주문카드 HOT 빨간색·테이크아웃 핑크색)를 넣었습니다. 직전 v4.13.52 [발주] 탭 사진 보강은 13종(맘모스샌드·에그타르트·프렌치토스트·바나바나떡·뉴고소미꿀떡·페스츄리호두과자·알밤술빵·핫치킨브리또·초당옥수수볼·미니소시지츄러스·소불고기주먹밥·플레인베이글·35cm애착에티)입니다.';var S = {
+var APP_VER = 'v4.13.54 [발주] 탭 블렌드원두(KG) 사진을 12/18 가맹점 앱 발주 화면에 보이는 새 검은색 봉투 사진으로 바꿨습니다(품목 묶음 판 item i3→i4 — 기기 캐시 새로 받음).';var S = {
   tab:'stock',
   xApplyNeeds: [],   /* v4.12.27 — 재고 이름이 맞지 않아 수량을 넣지 못한 품목(서버 needs) */
   notices:[],
@@ -13510,7 +13510,7 @@ var SEC = (function(){
    *   예전: 'okgil-sec-' + DOCS_VER 하나 → 공지가 늘어 DOCS_VER 이 오르면 레시피 묶음 26MB까지
    *         전부 무효가 되어 다시 받았다(반대로 묶음만 새로 구우면 판이 그대로라 옛 사본을 썼다).
    *   지금: 묶음 종류별 판(PAK_VER)·문서 판(DOCS_VER)으로 나눠, 바뀐 것만 새로 받는다. */
-  var PAK_VER = { m3: 'm4', m5: 'v1', item: 'i3', notice: 'n2', menu3: 'v2' };
+  var PAK_VER = { m3: 'm4', m5: 'v1', item: 'i4', notice: 'n2', menu3: 'v2' };
   function cacheNameFor(key){
     var k = String(key || '');
     if (k.indexOf('pak/') === 0) {
