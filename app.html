@@ -541,6 +541,19 @@ input:focus,textarea:focus,select:focus{border-color:var(--accent);box-shadow:0 
 .x-lib-item{margin-bottom:8px}
 .ldbtn .x-i{width:13px;height:13px;stroke-width:2.4}
 .rvbtn.rvdown .x-i{width:17px;height:17px;stroke-width:2.4}
+/* v4.13.56 — iPadOS/iOS 홈 화면 PWA 에서 첨부 저장 시트(파일 앱에 저장/공유 · PDF 바로 열기) */
+.ldbtn:disabled{opacity:.65;cursor:default}
+.secsav{position:fixed;inset:0;z-index:95;display:flex;align-items:flex-end;justify-content:center}
+.secsav[hidden]{display:none}
+.secsav-bk{position:absolute;inset:0;background:rgba(11,12,13,.48)}
+.secsav-card{position:relative;width:100%;max-width:460px;margin:0 10px 10px;background:#FFFFFF;border-radius:18px;padding:18px 16px calc(16px + env(safe-area-inset-bottom));box-shadow:0 14px 40px rgba(11,12,13,.28);display:flex;flex-direction:column;gap:8px}
+.secsav-ttl{font-size:17px;font-weight:800;color:#111214;letter-spacing:-.2px}
+.secsav-nm{font-size:13px;font-weight:700;color:#5B6169;word-break:break-all;line-height:1.4}
+.secsav-guide{font-size:12.5px;color:var(--muted);line-height:1.5;margin-bottom:2px}
+.secsav-b{height:52px;border-radius:14px;border:1px solid var(--line);background:var(--surface2);color:#111214;font-size:15.5px;font-weight:800;font-family:inherit}
+.secsav-b.pri{background:#E24E6B;border-color:#E24E6B;color:#FFFFFF}
+.secsav-b.ghost{background:#FFFFFF;color:#5B6169}
+.secsav-b:active{opacity:.82}
 .lsub{display:flex;gap:6px;overflow-x:auto;padding:8px 12px;background:var(--surface);border-bottom:1px solid var(--line)}
 .lsub::-webkit-scrollbar{display:none}
 .lback{flex:0 0 auto;height:36px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:#FFF;color:var(--brown);font-size:12.5px;font-weight:750;white-space:nowrap}
@@ -2857,7 +2870,7 @@ body[data-b-tab="home"] .b-hero{
       </div>
     </div>
 
-    <div class="gate-foot"><span id="gateVer">v4.13.55</span> · 옥길점 전용 · 승인된 직원만 사용할 수 있습니다</div>
+    <div class="gate-foot"><span id="gateVer">v4.13.56</span> · 옥길점 전용 · 승인된 직원만 사용할 수 있습니다</div>
   </div>
 </div>
 
@@ -4023,7 +4036,7 @@ function buildPrice_(){
   for (var _pi = 0; _pi < PRICE_RAW.length; _pi++) { PRICE[PRICE_RAW[_pi][0]] = PRICE_RAW[_pi][1]; }
 }
 buildPrice_();
-var APP_VER = 'v4.13.55 [발주] 탭을 아이패드 세로 화면에서 볼 때 2열 품목 카드가 화면 밖으로 잘리던 문제를 고쳤습니다(세로 회전 시 카드가 화면 폭 안에 맞게 배치).';var S = {
+var APP_VER = 'v4.13.56 [레시피] PDF 내려받기를 아이패드·아이폰(홈 화면 앱 포함)에서도 저장·열기 시트로 받을 수 있게 고쳤습니다.';var S = {
   tab:'stock',
   xApplyNeeds: [],   /* v4.12.27 — 재고 이름이 맞지 않아 수량을 넣지 못한 품목(서버 needs) */
   notices:[],
@@ -6237,7 +6250,7 @@ document.addEventListener('click', function(ev){
     if(file.sec && file.key){
       toast('내려받는 중… ' + file.name, 'ok');
       SEC.blob(file.key, function(done, all){ if(all && done >= all) toast('받았습니다. 저장합니다.', 'ok'); })
-        .then(function(b){ if(act === 'viewFile') SEC.open(b); else SEC.save(b, file.name); })
+        .then(function(b){ if(act === 'viewFile') SEC.open(b, file.name); else SEC.save(b, file.name); })
         .catch(function(e){ toast('첨부를 받지 못했습니다: ' + ((e && e.message) || e), 'err'); });
       return;
     }
@@ -8752,8 +8765,9 @@ function drawViewer(){
   $('#rvNext').disabled = !!next;
   var rvd = $('#rvDown');
   if(rvd){
-    if(VS.f){ rvd.hidden = false; rvd.setAttribute('data-u', VS.f); rvd.setAttribute('data-n', VS.fn || ''); }
-    else { rvd.hidden = true; rvd.removeAttribute('data-u'); rvd.removeAttribute('data-n'); }
+    /* v4.13.56 — data-u(상대 경로)만 있어 libDown 의 키 계산이 빈 문자열이 됐다. data-k 도 함께 넣는다. */
+    if(VS.f){ rvd.hidden = false; rvd.setAttribute('data-u', VS.f); rvd.setAttribute('data-k', VS.f); rvd.setAttribute('data-n', VS.fn || ''); }
+    else { rvd.hidden = true; rvd.removeAttribute('data-u'); rvd.removeAttribute('data-k'); rvd.removeAttribute('data-n'); }
   }
   var vu = imgURL(VS.k, 2000);
   $('#rvInner').innerHTML = '<div class="' + (imgLocked(vu) ? 'rvskel skel' : '') + '" style="position:relative;width:' + dw + 'px;height:' + dh + 'px;overflow:hidden;background:#fff;border-radius:6px">'
@@ -8832,23 +8846,40 @@ function libDownBtns(g, bar){
 }
 function libDown(el){
   /* v4.13.45 — 잠금 뒤 첨부: 공개 주소로 열지 않고 서버에서 토큰을 확인해 받아 저장한다.
-     실패를 '시작했습니다'로 감추지 않는다(예전 21개 404 사고). */
+     실패를 '시작했습니다'로 감추지 않는다(예전 21개 404 사고).
+     v4.13.56 — 뷰어 상단 버튼(#rvDown)은 data-k 없이 data-u(상대 경로 files/…)만 있어
+     '내려받을 파일이 없습니다'가 났다. 상대 경로도 키로 받아들이고, 받는 동안 버튼을 잠그며
+     진행률을 버튼에 표시하고 끝나면 되돌린다. */
+  if(el && el.getAttribute('data-busy') === '1') return;
   var k = el.getAttribute('data-k') || '';
   var u = el.getAttribute('data-u') || '';
-  var key = k || SEC.ghPath(u);
+  var key = k || SEC.ghPath(u) || (/^(files|images|assets|data)\//.test(u) ? u : '');
   var nm = el.getAttribute('data-n') || 'recipe.pdf';
   if(!key){ toast('내려받을 파일이 없습니다', 'warn'); return; }
   if(!SEC.token()){ toast('로그인 후 내려받을 수 있습니다', 'err'); return; }
   var big = true;
   try { big = (el.getAttribute('data-big') !== '0'); } catch(e){}
+  var oldHtml = el ? el.innerHTML : '';
+  var isTop = !!(el && el.classList && el.classList.contains('rvdown'));
+  function label(txt){ if(!el) return; try{ el.textContent = txt; }catch(e){} }
+  function restore(){
+    if(!el) return;
+    try{ el.disabled = false; el.classList.remove('busy'); el.removeAttribute('data-busy'); el.innerHTML = oldHtml; }catch(e){}
+  }
+  if(el){ el.setAttribute('data-busy', '1'); el.disabled = true; el.classList.add('busy'); }
+  label(isTop ? '0%' : '내려받는 중… 0%');
   toast('내려받는 중… ' + nm, 'ok');
   SEC.blob(key, function(done, total){
+    var pct = Math.min(100, Math.round(done * 100 / (total || done || 1)));
+    label(isTop ? pct + '%' : '내려받는 중… ' + pct + '%');
     if(!big) return;
-    try{ toast('내려받는 중… ' + Math.min(100, Math.round(done * 100 / (total || done || 1))) + '% · ' + nm, 'ok'); }catch(e){}
+    try{ toast('내려받는 중… ' + pct + '% · ' + nm, 'ok'); }catch(e){}
   }).then(function(b){
+    restore();
     SEC.save(b, nm);
     toast('내려받기 완료 · ' + nm, 'ok');
   }).catch(function(e){
+    restore();
     toast('내려받지 못했습니다 — ' + ((e && e.message) || e), 'err');
   });
 }
@@ -13455,9 +13486,25 @@ var SEC = (function(){
     try{ el.remove(); }catch(e2){}
     if (ph && ph.classList) ph.classList.add('noimg');
   }
-  /* 첨부 한 건 전체 — 2MB 조각을 이어 붙여 Blob 으로 */
+  /* 첨부 한 건 전체 — 4MB 조각을 이어 붙여 Blob 으로 */
+  /* v4.13.56 — 8MB 미만만 캐시하던 것을 30MB 이하 대용량 첨부도 최근 2개까지 기억한다.
+     레시피 PDF(홀리데이2 음료 3종 24,796,272B 등)를 다시 누를 때 처음부터 다시 받지 않게.
+     같은 키를 동시에 두 번 눌러도 한 번만 받는다(BLOB_WAIT). */
+  var BLOB_BIG_MAX = 31457280, BLOB_BIG_KEEP = 2, BLOB_RECENT = [], BLOB_WAIT = {};
+  function rememberBlob(key, out){
+    if (out.size < 8388608) { BLOBS[key] = out; return; }
+    if (out.size > BLOB_BIG_MAX) return;
+    var i = BLOB_RECENT.indexOf(key);
+    if (i >= 0) BLOB_RECENT.splice(i, 1);
+    BLOB_RECENT.push(key); BLOBS[key] = out;
+    while (BLOB_RECENT.length > BLOB_BIG_KEEP){
+      var old = BLOB_RECENT.shift();
+      if (old !== key) { try{ delete BLOBS[old]; }catch(e){} }
+    }
+  }
   function blob(key, onProgress){
     if (BLOBS[key]) return Promise.resolve(BLOBS[key]);
+    if (BLOB_WAIT[key]) return BLOB_WAIT[key];
     var parts = [], total = 0, size = 0, mime = '';
     function step(off){
       return part(key, off, CHUNK).then(function(r){
@@ -13467,11 +13514,14 @@ var SEC = (function(){
         if (onProgress) { try{ onProgress(total, size); }catch(e){} }
         if (total < size) return step(total);
         var out = new Blob(parts, { type: mime || 'application/octet-stream' });
-        if (out.size < 8388608) BLOBS[key] = out;
+        rememberBlob(key, out);
         return out;
       });
     }
-    return step(0);
+    var p = step(0).then(function(out){ delete BLOB_WAIT[key]; return out; },
+                         function(e){ delete BLOB_WAIT[key]; throw e; });
+    BLOB_WAIT[key] = p;
+    return p;
   }
   function buffer(key){
     return blob(key).then(function(b){ return b.arrayBuffer(); });
@@ -13580,18 +13630,134 @@ var SEC = (function(){
   function text(key){
     return blob(key).then(function(b){ return b.text(); });
   }
+  /* v4.13.56 — iOS/iPadOS(홈 화면 PWA 포함) 저장/열기 시트 ----------------------------
+   * 증상(12-19): 아이패드 홈 화면 앱에서 [레시피] PDF 내려받기를 누르면 아무 일도 일어나지 않았다.
+   *   · 홈 화면 웹앱(standalone)에는 Safari 다운로드 표시줄이 없어 blob: <a download> 가 조용히 끝난다.
+   *   · 비동기로 받은 뒤(.then)라 사용자 제스처가 만료돼 navigator.share·window.open 도 막힌다.
+   * 방법: blob: <a download> 는 그대로 시도하고, iOS/iPadOS 에서는 시트를 띄워 사용자 탭(동기 제스처)으로
+   *   · '파일 앱에 저장 / 공유' = navigator.share({ files:[File] })
+   *   · 'PDF 바로 열기' = blob: URL 을 새 창/탭으로 열어 뷰어·저장·프린트
+   * ================================================================================ */
+  function isIOS(){
+    var ua = String((navigator && navigator.userAgent) || '');
+    if (/iPad|iPhone|iPod/.test(ua)) return true;
+    /* iPadOS 13+ 는 Macintosh 로 오고 터치가 있다(데스크톱 맥과 구분) */
+    return /Macintosh/.test(ua) && ((navigator.maxTouchPoints || 0) > 1);
+  }
+  function sizeText(n){
+    n = Number(n) || 0;
+    if (n >= 1048576) return (Math.round(n / 104857.6) / 10) + 'MB';
+    if (n >= 1024) return Math.round(n / 1024) + 'KB';
+    return n + 'B';
+  }
+  function revokeLater(u, ms){
+    if (!u) return;
+    setTimeout(function(){ try{ URL.revokeObjectURL(u); }catch(e){} }, ms);
+  }
+  var SAVE_SHEET = null, SAVE_ST = null;
+  function closeSaveSheet(revokeMs){
+    if (!SAVE_SHEET) return;
+    SAVE_SHEET.hidden = true;
+    if (SAVE_ST){
+      var u = SAVE_ST.url;
+      SAVE_ST = null;
+      revokeLater(u, revokeMs || 30000);
+    }
+  }
+  function doShareSheet(){
+    var s = SAVE_ST;
+    if (!s) return;
+    if (!navigator.share){
+      toast('이 기기에서는 공유 시트를 쓸 수 없습니다. ‘PDF 바로 열기’를 눌러 저장하세요.', 'warn');
+      return;
+    }
+    var f = null;
+    try{ f = new File([s.blob], s.name, { type: s.blob.type || 'application/pdf' }); }catch(e){}
+    if (!f || (navigator.canShare && !navigator.canShare({ files: [f] }))){
+      toast('파일 공유를 지원하지 않는 브라우저입니다. ‘PDF 바로 열기’를 눌러 저장하세요.', 'warn');
+      return;
+    }
+    try{
+      var p = navigator.share({ files: [f], title: s.name });
+      if (p && p.then){
+        p.then(function(){ if (SAVE_ST === s) closeSaveSheet(60000); }, function(err){
+          if (err && err.name === 'AbortError') return;   /* 사용자가 공유 시트를 닫음 */
+          toast('공유 시트를 열지 못했습니다 — ‘PDF 바로 열기’를 눌러 저장하세요.', 'warn');
+        });
+      }
+    }catch(e2){
+      toast('공유 시트를 열지 못했습니다 — ‘PDF 바로 열기’를 눌러 저장하세요.', 'warn');
+    }
+  }
+  function doOpenSheet(){
+    var s = SAVE_ST;
+    if (!s) return;
+    var u = s.url, w = null;
+    try{ w = window.open(u, '_blank'); }catch(e){}
+    if (!w){
+      try{
+        var a = document.createElement('a');
+        a.href = u; a.target = '_blank'; a.rel = 'noopener';
+        document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      }catch(e2){}
+    }
+    closeSaveSheet(300000);
+    if (!w) toast('새 창에서 열지 못했습니다 — ‘파일 앱에 저장 / 공유’를 눌러 주세요.', 'warn');
+  }
+  function ensureSaveSheet(){
+    if (SAVE_SHEET) return SAVE_SHEET;
+    var d = document.createElement('div');
+    d.id = 'secSaveSheet'; d.className = 'secsav'; d.hidden = true;
+    d.innerHTML = ''
+      + '<div class="secsav-bk" data-ss="close"></div>'
+      + '<div class="secsav-card" role="dialog" aria-modal="true" aria-labelledby="secSaveTtl">'
+      +   '<div class="secsav-ttl" id="secSaveTtl">파일 저장</div>'
+      +   '<div class="secsav-nm" id="secSaveNm"></div>'
+      +   '<div class="secsav-guide">아이패드·아이폰에서는 아래 버튼으로 저장하세요.</div>'
+      +   '<button type="button" class="secsav-b pri" data-ss="share" id="secSaveShare">파일 앱에 저장 / 공유</button>'
+      +   '<button type="button" class="secsav-b" data-ss="open" id="secSaveOpen">PDF 바로 열기</button>'
+      +   '<button type="button" class="secsav-b ghost" data-ss="close">닫기</button>'
+      + '</div>';
+    d.addEventListener('click', function(ev){
+      var b = ev.target && ev.target.closest ? ev.target.closest('[data-ss]') : null;
+      if (!b) return;
+      var a = b.getAttribute('data-ss');
+      if (a === 'close') closeSaveSheet(30000);
+      else if (a === 'share') doShareSheet();
+      else if (a === 'open') doOpenSheet();
+    });
+    (document.body || document.documentElement).appendChild(d);
+    SAVE_SHEET = d;
+    return d;
+  }
+  function showSaveSheet(blobObj, name, url){
+    var d = ensureSaveSheet();
+    if (SAVE_ST && SAVE_ST.url && SAVE_ST.url !== url) revokeLater(SAVE_ST.url, 30000);
+    SAVE_ST = { blob: blobObj, name: name, url: url };
+    var nm = d.querySelector('#secSaveNm');
+    if (nm) nm.textContent = name + ' · ' + sizeText(blobObj.size);
+    var ob = d.querySelector('#secSaveOpen');
+    if (ob) ob.textContent = (/\.pdf$/i.test(name) ? 'PDF' : '파일') + ' 바로 열기';
+    d.hidden = false;
+  }
   function save(blobObj, name){
+    name = name || 'download';
     var u = URL.createObjectURL(blobObj);
     var a = document.createElement('a');
-    a.href = u; a.download = name || 'download';
+    a.href = u; a.download = name;
     document.body.appendChild(a); a.click(); document.body.removeChild(a);
-    setTimeout(function(){ URL.revokeObjectURL(u); }, 20000);
+    if (isIOS()){
+      /* iOS/iPadOS — 위 a.download 가 조용히 끝나도 시트의 버튼(사용자 탭)으로 저장·열기 */
+      showSaveSheet(blobObj, name, u);
+    } else {
+      setTimeout(function(){ URL.revokeObjectURL(u); }, 20000);
+    }
   }
-  function open(blobObj){
+  function open(blobObj, name){
     var u = URL.createObjectURL(blobObj);
     var w = window.open(u, '_blank');
     setTimeout(function(){ URL.revokeObjectURL(u); }, 60000);
-    if (!w) save(blobObj, 'attachment');
+    if (!w) save(blobObj, name || 'attachment');
   }
   /* v4.13.42 — 판매메뉴 사진은 화면 근처에 올 때 받는다 ====================================
    * 증상(12-16 실측, 아이폰·PC 공통): [자료]→판매메뉴를 열면 사진이 6.5초 뒤에야 다 떴다.
