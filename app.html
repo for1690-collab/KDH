@@ -2870,7 +2870,7 @@ body[data-b-tab="home"] .b-hero{
       </div>
     </div>
 
-    <div class="gate-foot"><span id="gateVer">v4.13.57</span> · 옥길점 전용 · 승인된 직원만 사용할 수 있습니다</div>
+    <div class="gate-foot"><span id="gateVer">v4.13.58</span> · 옥길점 전용 · 승인된 직원만 사용할 수 있습니다</div>
   </div>
 </div>
 
@@ -4077,7 +4077,9 @@ var DC_SALE = {
   '디카페인 크리미더블샷': '~12/31 판매',
   '디카페인 아이스크리미더블샷': '~12/31 판매',
   '디카페인 바닐라빈크리미더블샷': '~12/31 판매',
-  '디카페인 바나나브레드라떼': '~12/31 판매'
+  '디카페인 바나나브레드라떼': '~12/31 판매',
+  /* v4.13.58 — 공지 880(2026-12-22) 초당옥수수볼 단종 안내. 12/31까지 판매 후 단종 — 판매 목록(CAT_MENU)에 있다. */
+  '초당옥수수볼': '~12/31 판매'
 };
 var DC_ITEM = {
   '골드키위(kg)': { o: '소진완료', s: '메뉴 ~11/30' },
@@ -4085,7 +4087,9 @@ var DC_ITEM = {
   '냉동홍시(KG)': { o: '주문 ~11/21', s: '메뉴 ~12/31' },
   '바나프레소시나몬시럽': { o: '주문 ~12월 중순', s: '메뉴 ~1/30' },
   '에너지베이스(1.8kg)': { o: '주문 ~12월 말', s: '메뉴 ~1/30' },
-  '헛개베이스(850g)': { o: '11말~12초 소진 종료', s: '메뉴 소진 시까지' }
+  '헛개베이스(850g)': { o: '11말~12초 소진 종료', s: '메뉴 소진 시까지' },
+  /* v4.13.58 — 공지 880 초당옥수수볼 단종. 재고실사 이름 '초당옥수수볼'(발주명 '초당옥수수볼(900g)') */
+  '초당옥수수볼': { o: '주문 ~12/31', s: '메뉴 ~12/31' }
 };
 function dcKey(n){ return String(n == null ? '' : n).toLowerCase().replace(/\s+/g, ''); }
 var DC_SALE_N = {}, DC_ITEM_N = {};
@@ -4156,7 +4160,7 @@ function buildPrice_(){
   for (var _pi = 0; _pi < PRICE_RAW.length; _pi++) { PRICE[PRICE_RAW[_pi][0]] = PRICE_RAW[_pi][1]; }
 }
 buildPrice_();
-var APP_VER = 'v4.13.57 [재고] 실사 입력을 C안으로 개편했습니다 — 실재고 큰 숫자·자동/수동 토글·양방향 계산·빠른 확정·저장 후 값 유지, 올해 발주 이력 229건 전체 표시.';var S = {
+var APP_VER = 'v4.13.58 본사공지 881(주스샵 업데이트 요청)·880(초당옥수수볼 단종) 반영 — [판매]에 초당옥수수볼 ~12/31 판매, 발주↔재고 품목명 표기 차이(초당옥수수볼(900g) 등) 매칭 보완.';var S = {
   tab:'stock',
   xApplyNeeds: [],   /* v4.12.27 — 재고 이름이 맞지 않아 수량을 넣지 못한 품목(서버 needs) */
   notices:[],
@@ -4960,7 +4964,7 @@ var RECIPES_FILE = 'recipes.b3b83c1e.json';   /* v4.13.45 — 재크롭 30장(�
 /* v4.13.14 — 공지 팩은 깃허브 공개 저장소(data/docs.*.json)에서 받지 않는다.
    그 파일에 매장 판매가·발주 단가·본사 공문 원문이 들어 있어 로그인 없이도 열렸다.
    지금은 로그인한 기기에서만 서버 call('getDocs') 로 받는다. DOCS_VER 이 바뀌면 기기 사본을 버리고 새로 받는다. */
-var DOCS_VER = 'ce0ce6c1';
+var DOCS_VER = '53edd340';
 var LS_RECIPE_PACK = 'okgil.recipePack.v1';
 var LS_DOCS_PACK = 'okgil.docsPack.v1';
 var _packWait = {}, _recipeReady = false, _recipeLoading = false, _recipeErr = '', _docsTried = false, _docsWait = null;
@@ -5398,6 +5402,41 @@ function ordStep(name, delta){
   setOrdQty(name, String(next), null);
 }
 function itemByName(n){ for(var i=0;i<S.items.length;i++){ if(S.items[i].n === n) return S.items[i]; } return null; }
+/* v4.13.58 — 발주·입고 품목명 ↔ 재고실사 이름 매칭(서버 stockFind_ 와 같은 순서).
+   발주명에만 규격이 붙은 품목(예: 초당옥수수볼(900g) ↔ 재고실사 초당옥수수볼)이 입고 반영 직후
+   화면 숫자 갱신·되돌리기에서 빠지지 않게 한다. */
+var ORD_STOCK_ALIAS = {
+  '초당옥수수볼(900g)': '초당옥수수볼',
+  '다회용아이스컵(10oz)': '인쇄다회용아이스컵(10oz)',
+  '치즈마스카포네(800g)': '치즈마스카포네파우더(800g)',
+  '제주말차파우더(KG)': '제주말차파우더N(KG)',
+  '꿀생강차1KG': '꿀생강차(1kg)',
+  '고소미꿀떡(kg)': '뉴고소미꿀떡(kg)',
+  '뉴고소미꿀떡(kg)': '뉴고소미꿀떡(kg)'
+};
+function ordNormKey(s){ return String(s == null ? '' : s).toLowerCase().replace(/\s+/g, ''); }
+function ordCoreKey(s){ return ordNormKey(s).replace(/\([^)]*\)/g, ''); }
+function itemByNameOrd(nm){
+  var hit = itemByName(nm);
+  if(hit) return hit;
+  var n1 = ordNormKey(nm);
+  var al = ORD_STOCK_ALIAS[nm] || ORD_STOCK_ALIAS[n1];
+  if(al){ hit = itemByName(al); if(hit) return hit; }
+  var i, c = [], seen = {};
+  for(i = 0; i < S.items.length; i++){
+    if(ordNormKey(S.items[i].n) === n1 && !seen[S.items[i].n]){ seen[S.items[i].n] = 1; c.push(S.items[i]); }
+  }
+  if(c.length === 1) return c[0];
+  var c1 = ordCoreKey(nm), b = [];
+  if(c1.length >= 2){
+    seen = {};
+    for(i = 0; i < S.items.length; i++){
+      if(ordCoreKey(S.items[i].n) === c1 && !seen[S.items[i].n]){ seen[S.items[i].n] = 1; b.push(S.items[i]); }
+    }
+  }
+  if(b.length === 1) return b[0];
+  return null;
+}
 
  
 function touchedQty(name){
@@ -10202,7 +10241,7 @@ function xApplySnapshot(reqs){
       lines: (r.kind === 'manual' || !ord) ? [] : (ord.lines || []).map(function(l){ return { inbound: l.inbound || null }; }) });
     r.lines.forEach(function(p){
       if(stock[p.name] !== undefined) return;
-      var it = itemByName(p.name);
+      var it = itemByNameOrd(p.name);
       if(it) stock[p.name] = { cur: (it.cur === undefined ? null : it.cur),
                                sd: it.sd ? JSON.parse(JSON.stringify(it.sd)) : null };
     });
@@ -10226,7 +10265,7 @@ function xApplyRestore(){
     }
   });
   for(var nm in sn.stock){
-    var it = itemByName(nm);
+    var it = itemByNameOrd(nm);
     if(!it) continue;
     if(sn.stock[nm].cur !== null) it.cur = sn.stock[nm].cur;
     if(sn.stock[nm].sd) it.sd = sn.stock[nm].sd;
@@ -10294,7 +10333,7 @@ function xApplySend(reqs, target){
       });
     }
     for(var nm in byName){
-      var it = itemByName(nm);
+      var it = itemByNameOrd(nm);
       if(it && it.cur !== null && it.cur !== undefined){
         it.cur = Math.round(((num(it.cur) || 0) + byName[nm]) * 1000) / 1000;
       }
@@ -10324,7 +10363,7 @@ function xApplySend(reqs, target){
     });
     var stock = res.stock || {};
     for(var nm in stock){
-      var it = itemByName(nm);
+      var it = itemByNameOrd(nm);
       if(it && stock[nm] !== null && stock[nm] !== undefined) it.cur = num(stock[nm]);
     }
     xApplyCounts();
