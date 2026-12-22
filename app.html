@@ -2870,7 +2870,7 @@ body[data-b-tab="home"] .b-hero{
       </div>
     </div>
 
-    <div class="gate-foot"><span id="gateVer">v4.13.56</span> · 옥길점 전용 · 승인된 직원만 사용할 수 있습니다</div>
+    <div class="gate-foot"><span id="gateVer">v4.13.57</span> · 옥길점 전용 · 승인된 직원만 사용할 수 있습니다</div>
   </div>
 </div>
 
@@ -3569,7 +3569,127 @@ body.gated #fit .ask-fab{display:none}
   .b-home>.b-sec-c{grid-column:auto}
   .b-home>.b-sec{min-width:0}
 }
-
+/* ==========================================================================
+ * v4.13.57 — [재고] 실사 입력 C안 (목업 work/mockups/stock-c-plan-20261222.html)
+ *   실재고 주 숫자 · 자동/수동 토글 · 양방향 계산(기초+입고−로스−사용=잔여) ·
+ *   빠른 확정([예상값 확정] / [전체 예상값 일괄 확정]) · 출처 배지 · 저장 후 값 유지
+ * ========================================================================== */
+.x-bg.pink{background:var(--x-pink-bg);color:var(--x-pink)}
+.c-batch{background:linear-gradient(180deg,#1D1E21,#17181A);color:#fff;border-radius:18px;padding:13px 14px 12px;box-shadow:0 6px 18px rgba(27,28,31,.16)}
+.c-batch-top{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.c-batch-top b{font-size:14px;font-weight:800;letter-spacing:-.3px}
+.c-batch-top b em{font-style:normal;color:#FFB3C1;margin-left:3px;font-variant-numeric:tabular-nums}
+.c-batch-top span{font-size:11px;font-weight:650;color:#A9A9AE;text-align:right}
+.c-batch-bar{height:5px;border-radius:99px;background:rgba(255,255,255,.14);overflow:hidden;margin-top:8px}
+.c-batch-bar i{display:block;height:100%;background:var(--b-pink);border-radius:99px;transition:width .2s}
+.c-batch-btn{margin-top:10px;width:100%;height:42px;border-radius:12px;border:0;background:var(--b-pink);color:#fff;font-size:13.5px;font-weight:800;letter-spacing:-.2px;display:flex;align-items:center;justify-content:center;gap:6px}
+.c-batch-btn:active{background:var(--b-pink-d)}
+.c-batch-btn:disabled{background:rgba(255,255,255,.12);color:#B9B9BF}
+.c-batch-btn .x-i{width:16px;height:16px}
+.c-list{display:flex;flex-direction:column;gap:10px}
+.c-card{background:#fff;border:1px solid #EFE7E2;border-radius:18px;padding:12px 13px 11px;box-shadow:0 1px 3px rgba(60,32,24,.06);position:relative;transition:border-color .15s, box-shadow .15s}
+.c-card.is-manual{border-color:#F2C6D0;box-shadow:0 2px 10px rgba(226,78,107,.08)}
+.c-card.is-saved{border-color:#CFE6DA}
+.c-hd{display:flex;align-items:flex-start;gap:8px}
+.c-ttl{flex:1;min-width:0}
+.c-nm{font-size:14.5px;font-weight:750;letter-spacing:-.3px;color:var(--b-ink);line-height:1.3;word-break:keep-all;overflow-wrap:anywhere}
+.c-jump{border:0;background:none;padding:0;margin:0;font:inherit;font-weight:inherit;color:inherit;text-align:left;letter-spacing:inherit}
+.c-sub{display:flex;align-items:center;gap:6px;margin-top:4px;flex-wrap:wrap;font-size:10.5px;font-weight:650;color:var(--b-mut)}
+.c-zone{background:var(--b-warm);color:#8C7E76;padding:2px 7px;border-radius:20px;font-size:10px;font-weight:700}
+.c-mode{flex:0 0 auto;display:flex;background:#F2F0EE;border-radius:9px;padding:2px;gap:1px}
+.c-mode button{border:0;background:none;height:28px;padding:0 10px;border-radius:7px;font-size:11.5px;font-weight:700;color:#8A9099;white-space:nowrap}
+.c-mode button.on{background:#fff;color:#111214;box-shadow:0 1px 2px rgba(16,24,40,.12)}
+.c-mode button.on[data-v="manual"]{color:var(--b-pink-d)}
+.c-badges{display:flex;gap:5px;flex-wrap:wrap;margin-top:6px}
+.c-duo{display:grid;grid-template-columns:1.3fr 20px 1fr;background:#FBF8F6;border:1px solid #F3EAE5;border-radius:14px;overflow:hidden;margin-top:8px}
+.c-card.is-saved .c-duo{background:#F6FBF8;border-color:#DCEEE5}
+.c-cell{padding:8px 8px 8px 12px;min-width:0;display:flex;flex-direction:column}
+.c-cell.use{padding:8px 12px 8px 6px;justify-content:flex-end}
+.c-mid{display:flex;align-items:center;justify-content:center;color:#C9B9B1;font-size:13px;font-weight:800}
+.c-cell .k{display:flex;align-items:center;gap:4px;font-size:10px;font-weight:750;color:#8A9099;letter-spacing:-.1px;white-space:nowrap}
+.c-cell .k em{font-style:normal;font-size:9px;font-weight:800;padding:1px 5px;border-radius:20px;background:#EFE9E5;color:#8C7E76}
+.c-cell .k em.ok{background:var(--x-ok-bg);color:var(--x-ok)}
+.c-cell .k em.pink{background:var(--x-pink-bg);color:var(--x-pink)}
+.c-cell .v{display:flex;align-items:baseline;gap:2px;font-weight:800;color:var(--b-ink);font-variant-numeric:tabular-nums;line-height:1.08}
+.c-cell.close .v{font-size:30px;letter-spacing:-1.1px;margin-top:3px}
+.c-cell.close .v small{font-size:11px;font-weight:800;color:#8A9099;letter-spacing:0;margin-left:2px}
+.c-cell.close .e{display:block;font-size:11px;font-weight:750;color:#8C7E76;margin-top:2px;font-variant-numeric:tabular-nums}
+.c-card.is-saved .c-cell.close .v{color:#1B6A4D}
+.c-cell.close.low .v{color:var(--x-bad)}
+.c-cell.close.low .e{color:var(--x-bad)}
+.c-cell.close.low .c-inp input{color:var(--x-bad);border-color:#EBB9C5}
+.c-cell.use .v{font-size:18px;letter-spacing:-.5px;color:#3C4249;margin-top:2px}
+.c-cell.use .v small{font-size:10px;font-weight:750;color:#8A9099;letter-spacing:0;margin-left:2px}
+.c-cell.use .e{display:block;font-size:10px;font-weight:650;color:#8C7E76;margin-top:1px;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.c-inp{display:flex;align-items:baseline;gap:4px}
+.c-inp input{width:92px;height:42px;border:1.5px solid #E9C6CE;border-radius:10px;background:#fff;text-align:right;padding:0 8px;font-size:21px;font-weight:800;letter-spacing:-.5px;color:var(--b-ink);font-variant-numeric:tabular-nums;outline:0}
+.c-cell.close .c-inp input{height:46px;font-size:26px;letter-spacing:-.9px;width:104px}
+.c-cell.use .c-inp input{height:38px;font-size:17px}
+.c-inp input:focus{border-color:var(--b-pink);box-shadow:0 0 0 3px rgba(226,78,107,.14)}
+.c-card.is-saved .c-inp input{border-color:#BFDCCF;background:#FBFEFC}
+.c-inp small{font-size:10.5px;font-weight:750;color:#8A9099}
+.c-formula{grid-column:1 / -1;display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 5px;border-top:1px dashed #EFE3DC;padding:6px 11px 7px;font-size:10px;font-weight:650;color:#9A8C84;line-height:1.55;font-variant-numeric:tabular-nums}
+.c-formula span{white-space:nowrap}
+.c-formula b{font-weight:800;color:#5F5853}
+.c-formula b.fu{color:#3C4249}
+.c-formula b.fc{color:#1B6A4D}
+.c-formula b.fu.neg, .c-formula b.fc.neg{color:var(--x-bad)}
+.c-formula i{font-style:normal;color:#C9B9B1;font-weight:800}
+.c-formula .fend{display:inline-flex;align-items:baseline;gap:4px;white-space:nowrap}
+.c-warn{margin-top:5px;font-size:10.5px;font-weight:750;color:var(--x-bad);background:var(--x-bad-bg);border-radius:8px;padding:5px 8px}
+.c-acts{display:flex;align-items:center;gap:7px;margin-top:9px}
+.c-btn{flex:1;height:40px;border-radius:11px;font-size:12.5px;font-weight:750;letter-spacing:-.1px;display:inline-flex;align-items:center;justify-content:center;gap:5px;border:0;white-space:nowrap}
+.c-btn .x-i{width:15px;height:15px}
+.c-btn.dark{background:var(--b-ink);color:#fff}
+.c-btn.dark:active{background:#000}
+.c-btn.line{background:#fff;border:1px solid #E9E9E7;color:#3C4249}
+.c-btn.line:active{background:#F7F7F8}
+.c-btn.done{background:var(--x-ok-bg);color:var(--x-ok);border:1px solid #CFE8DC;font-weight:750}
+.c-btn.ghost{flex:0 0 auto;background:none;border:0;color:#8C7E76;font-weight:750;font-size:11.5px;text-decoration:underline;text-underline-offset:2px;padding:0 4px;height:32px}
+.c-ahint{flex:1;min-width:0;display:flex;align-items:center;gap:5px;font-size:10.5px;font-weight:700;color:#8C7E76;line-height:1.35}
+.c-ahint .x-i{width:14px;height:14px;color:var(--b-pink-d)}
+/* 한 품목씩 화면 — 실재고 주 숫자·사용량·계산식 */
+.b-card.is-manual{border:1px solid #F4CBD4}
+.b-card.is-saved{border:1px solid #CFE6DA}
+.c-shd{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.c-shd>div:first-child{min-width:0}
+.b-nm{font-size:19px;font-weight:800;letter-spacing:-.6px;line-height:1.24;color:var(--b-ink);word-break:keep-all;overflow-wrap:anywhere}
+.b-sp{display:inline-flex;align-items:center;gap:5px;margin-top:7px;font-size:10.5px;font-weight:700;color:#8C7E76;background:var(--b-warm);padding:3px 9px;border-radius:20px;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.c-sval{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-top:13px}
+.c-sclose{flex:1;min-width:0}
+.c-suse{flex:0 0 148px;text-align:right;padding-bottom:3px}
+.c-slbl{display:flex;align-items:center;gap:5px;font-size:11px;font-weight:750;color:#8A9099;letter-spacing:-.1px}
+.c-suse .c-slbl{justify-content:flex-end}
+.c-slbl em{font-style:normal;font-size:9.5px;font-weight:800;padding:1px 6px;border-radius:20px;background:#EFE9E5;color:#8C7E76}
+.c-slbl em.ok{background:var(--x-ok-bg);color:var(--x-ok)}
+.c-slbl em.pink{background:var(--x-pink-bg);color:var(--x-pink)}
+.c-sbig{font-size:54px;font-weight:800;letter-spacing:-2.8px;line-height:1.04;color:var(--b-ink);font-variant-numeric:tabular-nums;margin-top:2px}
+.c-sbig u{text-decoration:none;font-size:13px;font-weight:800;color:#9A8C84;margin-left:5px;letter-spacing:0}
+.b-card.is-saved .c-sbig{color:#1B6A4D}
+.c-sinp{display:flex;align-items:flex-start;gap:6px}
+.c-sinp .b-biginp{flex:0 1 auto;width:auto;min-width:1ch}
+.c-bigu{font-size:13px;font-weight:800;color:#9A8C84;flex:0 0 auto;padding-top:12px}
+.c-span{display:block;font-size:11.5px;font-weight:750;color:#8C7E76;margin-top:3px;font-variant-numeric:tabular-nums;line-height:1.4}
+.c-uv{display:block;font-size:19px;font-weight:800;letter-spacing:-.6px;color:var(--b-ink);margin-top:3px;font-variant-numeric:tabular-nums;line-height:1.15}
+.c-uv small{font-size:10.5px;font-weight:750;color:#8A9099;margin-left:3px;letter-spacing:0}
+.c-suse .c-inp{justify-content:flex-end;margin-top:2px}
+.c-suse .c-inp input{width:82px;height:40px;font-size:19px}
+.b-card .c-formula{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 5px;border-top:1px dashed #EFE3DC;padding:9px 0 0;margin-top:11px;font-size:10.5px;line-height:1.6}
+.b-card .c-acts{margin-top:11px}
+.b-card .c-btn{height:44px;font-size:13.5px;border-radius:13px}
+/* 한 품목씩 2단(≥800) — 긴 계산식이 트랙 최소 폭을 밀지 않게 0 으로 고정 */
+.b-stk>.b-pg, .b-stk>.b-card, .b-stk>.b-side{min-width:0}
+@media (min-width:800px){
+  .b-stk{grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr)}
+}
+@media (min-width:1024px){
+  .c-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:start}
+}
+@media (max-width:400px){
+  .c-suse{flex-basis:118px}
+  .c-cell.close .v{font-size:26px}
+  .c-sbig{font-size:44px}
+}
 </style>
 <button class="ask-fab" id="askFab" type="button" aria-label="묻기 — 재고·매출·발주 물어보기" aria-expanded="false"><svg class="ask-fi" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-8.5 8.4 9.4 9.4 0 0 1-3.9-.8L3 20.5l1.3-4.5a8.3 8.3 0 0 1-1-4A8.4 8.4 0 0 1 12 3.6a8.4 8.4 0 0 1 9 7.9Z"/><circle class="sp" cx="9.2" cy="11.6" r="1.15"/><circle class="sp" cx="12.4" cy="11.6" r="1.15"/><circle class="sp" cx="15.6" cy="11.6" r="1.15"/></svg><span>묻기</span></button>
 <script>
@@ -4036,7 +4156,7 @@ function buildPrice_(){
   for (var _pi = 0; _pi < PRICE_RAW.length; _pi++) { PRICE[PRICE_RAW[_pi][0]] = PRICE_RAW[_pi][1]; }
 }
 buildPrice_();
-var APP_VER = 'v4.13.56 [레시피] PDF 내려받기를 아이패드·아이폰(홈 화면 앱 포함)에서도 저장·열기 시트로 받을 수 있게 고쳤습니다.';var S = {
+var APP_VER = 'v4.13.57 [재고] 실사 입력을 C안으로 개편했습니다 — 실재고 큰 숫자·자동/수동 토글·양방향 계산·빠른 확정·저장 후 값 유지, 올해 발주 이력 229건 전체 표시.';var S = {
   tab:'stock',
   xApplyNeeds: [],   /* v4.12.27 — 재고 이름이 맞지 않아 수량을 넣지 못한 품목(서버 needs) */
   notices:[],
@@ -4051,6 +4171,7 @@ var APP_VER = 'v4.13.56 [레시피] PDF 내려받기를 아이패드·아이폰(
   last:null,         
   cur:{},            
   touched:{},        
+  xMode:{}, xMan:{}, xConf:{},   /* v4.13.57 — 재고 C안: 수동 전환 · 수동 실재고 · 예상값 확정 */
   extra:[],          
   stockQ:'',
   menuQ:'',
@@ -6049,41 +6170,48 @@ function step(name, delta){
 }
 
 function saveAudit(){
+  /* v4.13.57 — C안 저장. 저장 전(확정·수정) 품목의 실재고와 사용량을 saveStockPlan 한 번으로 보낸다.
+     · 수동(직접 입력): mode 'audit' — 재고실사 현재고 + 실사이력 + 일별사용량(수동) + 이론재고
+     · 자동에서 [예상값 확정]: mode 'auto' — 재고실사 현재고 + 일별사용량(수동) + 이론재고(실사이력 없음)
+     저장이 끝나면 서버값(sd)으로 다시 그린다 — 저장한 값은 화면에 그대로 남는다(구버전은 비워 — 로 보였다). */
   if(S.saving) return;
-  var author = String(S.author||'').trim();
-  if(!author){ toast('작성자 이름을 먼저 입력해 주세요', 'err'); var a=$('#authorInput'); if(a) a.focus(); return; }
+  var author = String(S.author || '').trim();
+  if(!author){ toast('작성자 이름을 먼저 입력해 주세요', 'err'); var a = $('#authorInput'); if(a) a.focus(); return; }
 
+  var list = bAuditList();
   var entries = [], bad = [];
-  Object.keys(S.touched).forEach(function(n){
-    var rawTxt = String(S.cur[n] === undefined || S.cur[n] === null ? '' : S.cur[n]).trim();
-    if(rawTxt !== '' && num(rawTxt) === null){ bad.push(n); return; }
-    var q = touchedQty(n);
-    if(q !== null) entries.push({ name:n, qty:q });
+  list.forEach(function(it){
+    var st = cSt(it);
+    if(!st.pending) return;
+    if(st.close === null || st.close < 0 || st.close > 100000){ bad.push(it.n); return; }
+    var use = (st.use !== null && st.use >= 0 && st.use <= 100000) ? cR3(st.use) : null;
+    entries.push({ name: it.n, close: cR3(st.close), use: use, mode: (st.mode === 'manual' ? 'audit' : 'auto') });
   });
-  /* v4.9.3 — 'abc' · ' ' 같은 값이 0으로 저장되던 결함. 저장 자체를 막는다. */
   if(bad.length){
-    toast('숫자가 아닌 값이 있습니다 — ' + bad.slice(0, 3).join(', ')
-      + (bad.length > 3 ? ' 외 ' + (bad.length - 3) + '품목' : '') + ' · 숫자만 입력해 주세요', 'err');
+    toast('숫자를 확인해 주세요 — ' + bad.slice(0, 3).join(', ')
+      + (bad.length > 3 ? ' 외 ' + (bad.length - 3) + '품목' : ''), 'err');
     return;
   }
-  if(!entries.length){ toast('입력한 품목이 없습니다', 'err'); return; }
-  var head = entries.slice(0, 5).map(function(e){ return '· ' + e.name + ' ' + xAuditTxt(e.name, e.qty); }).join('\n');
-  if(!confirm('현장 실사 ' + entries.length + '개 품목을 저장할까요?\n\n' + head
+  if(!entries.length){ toast('저장할 품목이 없습니다', 'err'); return; }
+  var head = entries.slice(0, 5).map(function(e){
+    var it0 = itemByName(e.name);
+    return '· ' + e.name + ' 실재고 ' + cQtyTxt(it0, e.close)
+      + (e.use !== null ? ' · 사용 ' + cQtyTxt(it0, e.use) : '');
+  }).join('\n');
+  if(!confirm('오늘 실사 ' + entries.length + '개 품목을 저장할까요?\n\n' + head
       + (entries.length > 5 ? '\n… 외 ' + (entries.length - 5) + '품목' : '')
       + '\n\n저장하면 현재고가 이 값으로 바뀝니다.')) return;
 
   S.saving = true;
-  var btn = $('#saveBtn');
-  if(btn){ btn.disabled = true; btn.textContent = '저장 중…'; }
-
-  call('saveAudit', { date: S.today, author: author, entries: entries }).then(function(res){
+  xSaveBar();
+  call('saveStockPlan', { date: S.today, author: author, entries: entries }).then(function(res){
+    if(!res || res.ok === false) throw new Error((res && res.error) || '저장 실패');
     S.saving = false;
-    S.touched = {};
-    S.cur = {};
-    S.extra = [];
-    S.stockQ = '';
-    S.history = null;
-    toast(res.saved + '개 품목 저장 완료 (' + res.savedAt + ')', 'ok');
+    var sk = res.skipped || [];
+    cClearStockState(sk);
+    xSaveBar();                       /* 저장 성공 직후 버튼·문구를 바로 되돌린다 */
+    toast(res.saved + '개 품목 저장 완료 (' + res.savedAt + ')'
+      + (sk.length ? ' · 제외 ' + sk.length + '품목(' + sk.slice(0, 2).join(', ') + ')' : ''), 'ok');
     return loadBootstrap(true);
   }).then(function(){
     return refreshOrders(true);
@@ -7802,8 +7930,10 @@ function ofHistoryCard(){
           + ofWon(Math.abs(headAmt - sum)) + '원 차이</div>';
       }
       html += '<div class="of-pend-a"><span class="of-mini">본사 상태 ' + esc(ofStateText(o.state, o.kind))
-        + (o.staff ? ' · 담당 ' + esc(o.staff) : '') + (o.direct ? ' · 직배송' : '') + '</span>'
-        + (o.done ? '' : '<button class="btn-line of-btn2" data-act="ofApply" data-kind="' + esc(o.kind) + '" data-id="' + esc(o.id) + '" data-key="O:' + esc(o.id) + '">전부 입고 반영</button>')
+        + (o.staff ? ' · 담당 ' + esc(o.staff) : '') + (o.direct ? ' · 직배송' : '')
+        + (o.recordOnly ? ' · 발주 기준일 이전(기록만)' : '') + '</span>'
+        /* v4.13.57 — 발주 기준일 이전(기록 전용) 건은 재고에 더하면 안 된다(올해 이력 229건 편입) */
+        + (o.done || o.recordOnly ? '' : '<button class="btn-line of-btn2" data-act="ofApply" data-kind="' + esc(o.kind) + '" data-id="' + esc(o.id) + '" data-key="O:' + esc(o.id) + '">전부 입고 반영</button>')
         + '</div>';
     }
     html += '</div>';
@@ -7878,7 +8008,7 @@ function ofFlowAct45(act, el){
     return true;
   }
   if(act === 'ofReload'){ loadOrderFlow(false); return true; }
-  if(act === 'ofMore'){ S.ofShow = (S.ofShow || 6) + 12; render(); return true; }
+  if(act === 'ofMore'){ S.ofShow = (S.ofShow || 6) + 30; render(); return true; }   /* v4.13.57 — 229건 전체를 더 보기로 펼칠 수 있게 30건씩 */
   if(act === 'ofTogglePend'){
     var k = el.getAttribute('data-key');
     S.ofOpen[k] = !S.ofOpen[k];
@@ -7949,6 +8079,8 @@ function ofFlowAct45(act, el){
 
 /** 입고 반영: 화면에 입력된 수량(수정값)이 있으면 그 값으로. */
 function ofApply45(kind, id){
+  var _o45 = xOrderRef(kind, id);
+  if(_o45 && _o45.recordOnly){ toast('발주 기준일 이전 발주는 기록만 합니다 — 입고를 반영하지 않습니다', 'err'); return; }
   var edits = $$('.of-edit[data-id="' + id + '"][data-kind="' + kind + '"]');
   var lines = null;
   if(edits.length){
@@ -8254,6 +8386,8 @@ function ofFlowAct(act, el){
 
 /** 입고 반영 — 체크된 품목만. 화면에 고친 수량이 있으면 그 값으로. */
 function ofApply(kind, id){
+  var _o0 = xOrderRef(kind, id);
+  if(_o0 && _o0.recordOnly){ toast('발주 기준일 이전 발주는 기록만 합니다 — 입고를 반영하지 않습니다', 'err'); return; }
   var lines = ofPendingLines(kind, id);
   if(!lines.length){ toast('발주 품목을 찾지 못했습니다. 새로고침 후 다시 시도해 주세요', 'err'); return; }
   var pick = [];
@@ -9043,7 +9177,9 @@ var IC = {
   list:    '<path d="M3 5h.01"/><path d="M3 12h.01"/><path d="M3 19h.01"/><path d="M8 5h13"/><path d="M8 12h13"/><path d="M8 19h13"/>',
   /* v4.12.16 — 매출 잠금 */
   lock:    '<rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
-  unlock:  '<rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 9.899-1"/>'
+  unlock:  '<rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 9.899-1"/>',
+  /* v4.13.57 — 재고 C안 양방향 계산 안내 아이콘 */
+  swap:    '<path d="m8 6-4 4 4 4"/><path d="M4 10h15"/><path d="m16 18 4-4-4-4"/><path d="M20 14H5"/>'
 };
 
 /* ================================================================ v4.12.45 — 발주 품목 사진
@@ -10524,18 +10660,32 @@ function _renderInner(){
 }
 function xSaveBar(){
   var act = $('#savebar');
-  var n = touchedCount();
   /* v4.12.44 — 부족 품목(입력 불가 화면)에서는 저장 바를 띄우지 않는다(전수조사 M-5). */
   var auditIn = !!(S.tab === 'stock' && (S.xSeg || 'audit') === 'audit');
   if(act) act.classList.toggle('on', !!(S.ready && auditIn && !S.xSheet));
+  /* v4.13.57 — C안: 오늘 저장된 품목(진행률)과 저장 전 품목(확정·수정)을 구분해 보여 준다 */
+  var list = auditIn ? bAuditList() : [];
+  var pend = auditIn ? cPendingCount(list) : 0;
+  var sc = auditIn ? cSavedCount(list) : 0;
   var btn = $('#saveBtn');
   if(btn){
-    btn.disabled = !!S.saving || n === 0;
+    btn.disabled = !!S.saving || pend === 0;
     btn.textContent = S.saving ? '저장 중…' : '저장';
   }
   var b = $('#xSaveNote'), s = $('#xSaveSub');
-  if(b) b.textContent = n ? n + '개 입력됨' : '입력한 품목 없음';
-  if(s) s.textContent = n ? (S.saving ? '저장 중…' : '저장하면 이론재고에 반영됩니다') : '숫자를 입력하면 저장할 수 있습니다';
+  if(S.saving){
+    if(b) b.textContent = '저장 중…';
+    if(s) s.textContent = '오늘 실사로 기록하는 중';
+  } else if(pend > 0){
+    if(b) b.textContent = '저장 전 ' + pend + '품목';
+    if(s) s.textContent = '저장하면 오늘 실사로 기록됩니다';
+  } else if(sc > 0){
+    if(b) b.textContent = '오늘 실사 ' + sc + '품목 저장됨';
+    if(s) s.textContent = '저장된 값은 입력칸에 그대로 남아 있습니다';
+  } else {
+    if(b) b.textContent = '저장할 품목 없음';
+    if(s) s.textContent = '예상값을 확정하거나 직접 입력하면 저장할 수 있습니다';
+  }
 }
 function xSync(){
   var T = { home: '바나프레소 · 바나커피', stock: '재고', order: '발주', resources: '자료' };
@@ -10554,9 +10704,9 @@ function xSync(){
     /* v4.12.36 — 지점명을 부제 앞에 두고 기존 영업상태 문구와 자연스럽게 잇는다 */
     sub = '부천옥길점 · ' + bl.t + (end ? ' · 오늘 ' + end + ' 마감' : '');
   } else if(S.tab === 'stock'){
-    var q = auditItems(), d = 0;
-    q.forEach(function(it){ if(touchedQty(it.n) !== null) d++; });
-    sub = dateLabel(S.today) + ' · 실사 ' + d + '/' + q.length;
+    /* v4.13.57 — 오늘 실제 저장된 품목 수(실사이력·사용량 수동 저장 기준)로 센다 */
+    var q = bAuditList();
+    sub = dateLabel(S.today) + ' · 실사 ' + cSavedCount(q) + '/' + q.length;
   } else if(S.tab === 'order'){
     var rowsX = orderRows();        /* v4.12.49 — 합계와 부족 수를 한번 만든 목록으로 센다 */
     var t = orderTotals(rowsX);
@@ -10850,6 +11000,10 @@ document.addEventListener('click', function(ev){
     var nm1 = el.getAttribute('data-name') || S.xLossName || '';
     confirmLoss(nm1, xLossFormValues());
   }
+  /* v4.13.57 — 재고 C안: 자동/수동 전환 · 예상값 확정 · 전체 일괄 확정 */
+  else if(act === 'xCMode'){ cSetMode(el.getAttribute('data-name'), (v === 'manual' ? 'manual' : 'auto')); }
+  else if(act === 'xConfirm'){ cConfirmOne(el.getAttribute('data-name')); }
+  else if(act === 'xCBatch'){ cBatchConfirm(); }
   else if(act === 'xUEdit'){ uOpen(el.getAttribute('data-name')); }
   else if(act === 'xUSave'){
     var uin = $('#uQty');
@@ -10892,6 +11046,8 @@ document.addEventListener('click', function(ev){
 function xInput(ev){
   if(!ev || !ev.target) return false;
   var id = ev.target.id;
+  /* v4.13.57 — 재고 C안 입력: 실재고·사용량·박스/낱개 양방향 실시간 계산 */
+  if(ev.target.getAttribute && ev.target.getAttribute('data-cf')){ cInput(ev.target); return true; }
   /* v4.12.16 — 매출 잠금 4자리: 숫자만 남기고, 4자리가 차면 바로 확인 */
   if(id === 'lockPin'){
     var lv = String(ev.target.value || '').replace(/[^0-9]/g, '').slice(0, lockPinLen());
@@ -12081,6 +12237,440 @@ function xHomeShort(){
 }
 
 /* ================================================================ 재고 */
+/* ================================================================ 재고 */
+/* ===== v4.13.57 — [재고] 실사 입력 C안 =====================================
+ * 동환 님 승인(2026-12-22 10:16): "이 C안 목업 그대로 진행해 주세요."
+ *   · 실재고(잔여량)를 큰 주 숫자로 — 목록/한 품목씩 모두
+ *   · [자동 | 수동] 토글: 자동 = 판매 기반 예상 사용량·예상 잔여량,
+ *     수동 = 실재고·사용량 두 칸 즉시 입력·수정 + 양방향 계산(기초+입고−로스−사용=잔여)
+ *   · 출처 배지: 실사 저장됨 ✓ / 예상값 저장됨 ✓ / 자동 계산 / 저장 전 / 안전재고 미달
+ *   · 빠른 확정: [예상값 확정] · [전체 예상값 일괄 확정 · N품목] · [직접 입력] / [자동으로]
+ *   · 저장 후 값 유지: 저장해도 화면 값을 비우지 않고 서버값(sd.tm·sd.a 수동)으로 다시 그린다
+ * 저장: saveStockPlan (실재고·사용량 한 번에) — 기존 saveAudit·saveUsage 는 그대로 보존.
+ * ======================================================================== */
+function cR3(n){ n = Number(n); if(!isFinite(n)) return null; return Math.round(n * 1000) / 1000; }
+function cHas(o, k){ return !!(o && Object.prototype.hasOwnProperty.call(o, k)); }
+function cSameNum(a, b){
+  var an = (a === null || a === undefined), bn = (b === null || b === undefined);
+  if(an || bn) return an && bn;
+  return Math.abs(Number(a) - Number(b)) < 0.005;
+}
+function cUnitWord(it){
+  var u = String(it.u || it.spec || '').trim();
+  var k = unitKind(u);
+  if(k === 'box') return '박스';
+  if(k === 'pk') return '팩';
+  if(k === 'ea') return 'EA';
+  return u || 'EA';
+}
+function cQtyTxt(it, v){
+  if(v === null || v === undefined) return '—';
+  var n = num(v);
+  if(n === null) return '—';
+  return xQty(n, it) || fmtNum(n);
+}
+function cQ0(it, v){
+  var n = num(v);
+  if(n === null || n === 0) return '0';
+  return cQtyTxt(it, n);
+}
+function cEachTxt(it, v){
+  var p = packOfItem(it);
+  if(!p || v === null || v === undefined) return '';
+  var n = num(v);
+  if(n === null) return '';
+  return pkgTxt(n, p);
+}
+function cSplitVals(q, p){
+  var n = Number(q);
+  if(!isFinite(n)) n = 0;
+  if(n < 0) n = 0;
+  var b = Math.floor(n + 1e-9);
+  var e = Math.round((n - b) * p.n * 100) / 100;
+  return { b: String(b), e: e ? String(e) : '' };
+}
+function cInputStr(n){ return (n === null || n === undefined) ? '' : String(cR3(n)); }
+
+/* 품목 한 개의 C안 상태 — 기초 + 입고 − 로스 − 사용 = 잔여 */
+function cSt(it){
+  var m = uModel(it);
+  var sd = it.sd || {};
+  var today = String(S.today || '').slice(0, 10);
+  var base = m.base, inb = m.inb, loss = m.loss;
+  var avail = (base === null) ? null : cR3(base + inb - loss);
+  var autoUse = m.use;
+  var autoClose = (avail !== null && autoUse !== null) ? cR3(avail - autoUse) : null;
+  /* 오늘 저장된 값 — 실사이력(tm)이 있으면 실사 저장, 없고 오늘 사용량이 '수동'이면 예상값 확정 저장 */
+  var sv = null;
+  if(sd.tm !== undefined && sd.tm !== null){
+    var c0 = cR3(sd.tm);
+    if(c0 !== null) sv = { mode: 'audit', close: c0, use: (avail !== null ? cR3(avail - c0) : null) };
+  }
+  if(!sv && sd.a !== undefined && sd.a !== null && String(sd.ad || '').slice(0, 10) === today
+     && String(sd.as || '').indexOf('수동') >= 0){
+    var u0 = cR3(sd.a);
+    if(u0 !== null) sv = { mode: 'auto', use: u0, close: (avail !== null ? cR3(avail - u0) : null) };
+  }
+  var mode = cHas(S.xMode, it.n) ? S.xMode[it.n] : ((sv && sv.mode === 'audit') ? 'manual' : 'auto');
+  if(mode !== 'manual') mode = 'auto';
+  var conf = (mode === 'manual') ? true : (cHas(S.xConf, it.n) ? !!S.xConf[it.n] : !!(sv && sv.mode === 'auto'));
+  var manClose = null;
+  if(mode === 'manual'){
+    if(cHas(S.xMan, it.n)) manClose = cR3(S.xMan[it.n]);
+    else if(sv && sv.mode === 'audit') manClose = sv.close;
+    else manClose = autoClose;
+  }
+  var use = (mode === 'manual') ? ((avail !== null && manClose !== null) ? cR3(avail - manClose) : null) : autoUse;
+  var close = (mode === 'manual') ? manClose : autoClose;
+  var matches = !!(sv && ((sv.mode === 'audit') === (mode === 'manual'))
+                   && cSameNum(sv.use, use) && cSameNum(sv.close, close));
+  var sf = num(it.sf);
+  var low = (close !== null && sf !== null && sf > 0 && close < sf - 1e-9);
+  return { m: m, base: base, inb: inb, loss: loss, avail: avail, autoUse: autoUse, autoClose: autoClose,
+           sv: sv, mode: mode, conf: conf, manClose: manClose, use: use, close: close,
+           matches: matches, pending: !!(conf && !matches && close !== null), low: low, sf: sf };
+}
+function cSavedCount(list){
+  var c = 0;
+  (list || []).forEach(function(it){ if(cSt(it).sv) c++; });
+  return c;
+}
+function cPendingCount(list){
+  var c = 0;
+  (list || []).forEach(function(it){ if(cSt(it).pending) c++; });
+  return c;
+}
+function cChip(st){
+  if(st.mode === 'manual'){
+    if(st.sv && st.sv.mode === 'audit' && st.matches) return { t: '실사', c: 'ok' };
+    return { t: '실사', c: 'pink' };
+  }
+  if(st.sv && st.sv.mode === 'auto' && st.matches) return { t: '예상', c: 'ok' };
+  if(st.conf) return { t: '예상', c: 'pink' };
+  return { t: '예상', c: 'mut' };
+}
+function cBadgesHtml(it, st){
+  var h = '';
+  if(st.sv){
+    h += '<span class="x-bg ok">' + (st.sv.mode === 'audit' ? '실사 저장됨 ✓' : '예상값 저장됨 ✓') + '</span>';
+    if(!st.matches) h += '<span class="x-bg warn">수정됨 · 다시 저장</span>';
+  } else if(!st.conf){
+    h += '<span class="x-bg mut">자동 계산</span><span class="x-bg mut">확정 전</span>';
+  } else if(st.mode === 'manual'){
+    h += '<span class="x-bg pink">실사 입력</span>' + (st.pending ? '<span class="x-bg warn">저장 전</span>' : '');
+  } else {
+    h += '<span class="x-bg pink">예상값 확정</span>' + (st.pending ? '<span class="x-bg warn">저장 전</span>' : '');
+  }
+  if(st.low) h += '<span class="x-bg bad">안전재고 미달</span>';
+  return h;
+}
+function cFormulaHtml(it, st){
+  var u = st.use, c = st.close;
+  return '<div class="c-formula">'
+    + '<span>기초 <b>' + esc(cQtyTxt(it, st.base)) + '</b></span><i>+</i>'
+    + '<span>입고 <b>' + esc(cQ0(it, st.inb)) + '</b></span><i>−</i>'
+    + '<span>로스 <b>' + esc(cQ0(it, st.loss)) + '</b></span><i>−</i>'
+    + '<span>사용 <b class="fu' + ((u !== null && u < 0) ? ' neg' : '') + '">' + esc(cQtyTxt(it, u)) + '</b></span>'
+    + '<span class="fend"><i>=</i> 잔여 <b class="fc' + ((c !== null && c < 0) ? ' neg' : '') + '">' + esc(cQtyTxt(it, c)) + '</b></span>'
+    + '</div>';
+}
+function cWarnHtml(it, st){
+  if(st.close !== null && st.close < 0) return '<div class="c-warn">실재고가 0보다 작습니다 — 사용량이 기초+입고보다 많아요.</div>';
+  if(st.use !== null && st.use < 0) return '<div class="c-warn">사용량이 음수입니다 — 실재고가 기초+입고보다 많아요.</div>';
+  return '';
+}
+function cModeToggle(it, st){
+  var isMan = st.mode === 'manual';
+  var nm = esc(it.n);
+  return '<div class="c-mode" role="group" aria-label="입력 방식">'
+    + '<button type="button" class="' + (!isMan ? 'on' : '') + '" data-act="xCMode" data-v="auto" data-name="' + nm + '">자동</button>'
+    + '<button type="button" class="' + (isMan ? 'on' : '') + '" data-act="xCMode" data-v="manual" data-name="' + nm + '">수동</button>'
+    + '</div>';
+}
+function cActsHtml(it, st){
+  var nm = esc(it.n);
+  if(st.mode === 'manual'){
+    return '<div class="c-acts"><span class="c-ahint">' + ic('swap') + '어느 칸을 고쳐도 서로 맞춰집니다</span>'
+      + '<button class="c-btn ghost" type="button" data-act="xCMode" data-v="auto" data-name="' + nm + '">자동으로</button></div>';
+  }
+  if(st.conf){
+    return '<div class="c-acts"><button class="c-btn done" type="button" disabled>' + ic('check') + '예상값 확정됨</button>'
+      + '<button class="c-btn line" type="button" data-act="xCMode" data-v="manual" data-name="' + nm + '">직접 입력</button></div>';
+  }
+  if(st.close === null){
+    return '<div class="c-acts"><span class="c-ahint">기초 기록이 없어 예상값을 만들 수 없습니다 — 직접 입력으로 세어 주세요</span>'
+      + '<button class="c-btn ghost" type="button" data-act="xCMode" data-v="manual" data-name="' + nm + '">직접 입력</button></div>';
+  }
+  if(st.close < 0){
+    /* 예상 잔여량이 음수 — 실재고로 확정할 수 없다(서버도 0 미만은 받지 않음). 직접 세어야 한다. */
+    return '<div class="c-acts"><span class="c-ahint">예상 잔여량이 0보다 작습니다 — 직접 입력으로 세어 주세요</span>'
+      + '<button class="c-btn line" type="button" data-act="xCMode" data-v="manual" data-name="' + nm + '">직접 입력</button></div>';
+  }
+  return '<div class="c-acts"><button class="c-btn dark" type="button" data-act="xConfirm" data-name="' + nm + '">예상값 확정</button>'
+    + '<button class="c-btn line" type="button" data-act="xCMode" data-v="manual" data-name="' + nm + '">직접 입력</button></div>';
+}
+function cListCard(it, i){
+  var st = cSt(it);
+  var p = packOfItem(it); if(p && p.k === 'ea') p = null;
+  var word = cUnitWord(it), nm = esc(it.n), na = esc(it.n);
+  var chip = cChip(st);
+  var isMan = st.mode === 'manual';
+  var useEditable = isMan && st.avail !== null;
+  var closeCell, useCell;
+  if(isMan){
+    closeCell = '<div class="c-cell close' + (st.low ? ' low' : '') + '">'
+      + '<span class="k">실재고 <em class="' + chip.c + '">' + chip.t + '</em></span>'
+      + '<div class="c-inp"><input id="cin-' + it.r + '-close" data-cf="close" data-name="' + na + '" data-r="' + it.r + '" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" value="' + esc(cInputStr(st.close)) + '" aria-label="' + na + ' 실재고"><small>' + esc(word) + '</small></div>'
+      + '<span class="e">' + esc(cQtyTxt(it, st.close)) + '</span>'
+      + '</div>';
+    if(useEditable){
+      useCell = '<div class="c-cell use">'
+        + '<span class="k">사용량 <em class="pink">입력</em></span>'
+        + '<div class="c-inp"><input id="cin-' + it.r + '-use" data-cf="use" data-name="' + na + '" data-r="' + it.r + '" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" value="' + esc(cInputStr(st.use)) + '" aria-label="' + na + ' 사용량"><small>' + esc(word) + '</small></div>'
+        + '<span class="e">' + esc(cQtyTxt(it, st.use)) + '</span>'
+        + '</div>';
+    } else {
+      useCell = '<div class="c-cell use">'
+        + '<span class="k">사용량 <em>기초 없음</em></span>'
+        + '<div class="v">—</div>'
+        + '<span class="e">실재고만 기록</span>'
+        + '</div>';
+    }
+  } else {
+    var ceTxt = p ? cEachTxt(it, st.close)
+      : (st.sv && st.matches ? '예상값 저장됨' : (st.conf ? '예상값 확정 · 저장 전' : '판매 기반 예상'));
+    closeCell = '<div class="c-cell close' + (st.low ? ' low' : '') + '">'
+      + '<span class="k">실재고 <em class="' + chip.c + '">' + chip.t + '</em></span>'
+      + '<div class="v">' + (st.close === null ? '—' : fmtNum(st.close)) + '<small>' + esc(word) + '</small></div>'
+      + '<span class="e">' + esc(ceTxt) + '</span>'
+      + '</div>';
+    useCell = '<div class="c-cell use">'
+      + '<span class="k">사용량 <em>' + (st.conf ? '확정' : '예상') + '</em></span>'
+      + '<div class="v">' + (st.use === null ? '—' : fmtNum(st.use)) + '<small>' + esc(word) + '</small></div>'
+      + '<span class="e">' + esc(p ? cEachTxt(it, st.use) : '판매 기반') + '</span>'
+      + '</div>';
+  }
+  var zone = String(it.z || '');
+  var sub = unitTag(it.n, it.u || it.spec || '') || String(it.spec || '');
+  var h = '<article class="c-card' + (isMan ? ' is-manual' : '') + (st.sv && st.matches ? ' is-saved' : '') + '" id="row-' + it.r + '" data-cr="' + it.r + '" data-id="' + na + '">'
+    + '<div class="c-hd"><div class="c-ttl">'
+    + '<div class="c-nm"><button class="c-jump" type="button" data-act="xbJump" data-v="' + i + '">' + nm + '</button></div>'
+    + '<div class="c-sub">' + (zone ? '<span class="c-zone">' + esc(zone) + '</span>' : '') + (sub ? '<span>' + esc(sub) + '</span>' : '') + '</div>'
+    + '</div>' + cModeToggle(it, st) + '</div>'
+    + '<div class="c-badges">' + cBadgesHtml(it, st) + '</div>'
+    + '<div class="c-duo">' + closeCell + '<div class="c-mid" aria-hidden="true">↔</div>' + useCell + cFormulaHtml(it, st) + '</div>'
+    + cWarnHtml(it, st)
+    + cActsHtml(it, st)
+    + '</article>';
+  return h;
+}
+function cFlowCard(list){
+  var i = S.xIdx || 0, it = list[i];
+  var st = cSt(it);
+  var p = packOfItem(it); if(p && p.k === 'ea') p = null;
+  var word = cUnitWord(it), nm = esc(it.n), na = esc(it.n);
+  var chip = cChip(st);
+  var isMan = st.mode === 'manual';
+  var zone = String(it.z || '');
+  var sub = [zone, (unitTag(it.n, it.u || it.spec || '') || String(it.spec || ''))]
+    .filter(function(x){ return !!x; }).join(' · ');
+  var closeCol;
+  if(isMan){
+    if(p){
+      var sp = cSplitVals(st.close, p);
+      closeCol = '<div class="c-slbl">실재고 <em class="' + chip.c + '">' + chip.t + '</em></div>'
+        + '<div class="c-sbig">' + (st.close === null ? '—' : fmtNum(st.close)) + '<u>' + esc(p.label) + '</u></div>'
+        + '<div class="c-span">' + esc(cQtyTxt(it, st.close)) + '</div>'
+        + '<div class="b-pk">'
+        + '<label><input id="cin-' + it.r + '-cb" data-cf="cb" data-name="' + na + '" data-r="' + it.r + '" class="x-qin x-qs" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" value="' + esc(sp.b) + '" aria-label="' + na + ' ' + esc(p.label) + ' 수"><em>' + esc(p.label) + '</em></label>'
+        + '<label><input id="cin-' + it.r + '-ce" data-cf="ce" data-name="' + na + '" data-r="' + it.r + '" class="x-qin x-qs" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" value="' + esc(sp.e) + '" placeholder="0" aria-label="' + na + ' ' + esc(p.u) + ' 수"><em>' + esc(p.u) + '</em></label>'
+        + '</div>';
+    } else {
+      closeCol = '<div class="c-slbl">실재고 <em class="' + chip.c + '">' + chip.t + '</em></div>'
+        + '<div class="c-sinp"><input id="cin-' + it.r + '-close" data-cf="close" data-name="' + na + '" data-r="' + it.r + '" class="b-biginp" style="width:calc(' + (Math.round(Math.max(1, String(cInputStr(st.close) || '').length * 0.78) * 100) / 100) + 'ch + 8px)" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" value="' + esc(cInputStr(st.close)) + '" aria-label="' + na + ' 실재고"><span class="c-bigu">' + esc(word) + '</span></div>'
+        + '<div class="c-span">' + esc(cQtyTxt(it, st.close)) + '</div>';
+    }
+  } else {
+    var cfTxt = p ? cEachTxt(it, st.close)
+      : (st.sv && st.matches ? '예상값 저장됨' : (st.conf ? '예상값 확정 · 저장 전' : '판매 기반 예상'));
+    closeCol = '<div class="c-slbl">실재고 <em class="' + chip.c + '">' + chip.t + '</em></div>'
+      + '<div class="b-bigv2"' + (st.low ? ' style="color:#C43350"' : '') + '>' + (st.close === null ? '—' : fmtNum(st.close)) + '<u>' + esc(word) + '</u></div>'
+      + '<div class="c-span">' + esc(cfTxt) + '</div>';
+  }
+  var useCol;
+  if(isMan && st.avail !== null){
+    useCol = '<div class="c-slbl">사용량 <em class="pink">입력</em></div>'
+      + '<div class="c-inp"><input id="cin-' + it.r + '-use" data-cf="use" data-name="' + na + '" data-r="' + it.r + '" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" value="' + esc(cInputStr(st.use)) + '" aria-label="' + na + ' 사용량"><small>' + esc(word) + '</small></div>'
+      + '<div class="c-span">' + esc(cQtyTxt(it, st.use)) + '</div>';
+  } else if(isMan){
+    useCol = '<div class="c-slbl">사용량 <em>기초 없음</em></div>'
+      + '<div class="c-uv">—</div><div class="c-span">실재고만 기록</div>';
+  } else {
+    useCol = '<div class="c-slbl">사용량 <em>' + (st.conf ? '확정' : '예상') + '</em></div>'
+      + '<div class="c-uv">' + (st.use === null ? '—' : fmtNum(st.use)) + '<small>' + esc(word) + '</small></div>'
+      + '<div class="c-span">' + esc(p ? cEachTxt(it, st.use) : '판매 기반') + '</div>';
+  }
+  var h = '<div class="b-card' + (isMan ? ' is-manual' : '') + (st.sv && st.matches ? ' is-saved' : '') + '" id="cc-' + it.r + '" data-cr="' + it.r + '" data-id="' + na + '">'
+    + '<div class="c-shd"><div>'
+    + '<div class="b-nm">' + nm + '</div>'
+    + '<div class="b-sp">' + esc(sub) + '</div>'
+    + '</div>' + cModeToggle(it, st) + '</div>'
+    + '<div class="c-badges">' + cBadgesHtml(it, st) + '</div>'
+    + '<div class="c-sval">'
+    + '<div class="c-sclose">' + closeCol + '</div>'
+    + '<div class="c-suse">' + useCol + '</div>'
+    + '</div>'
+    + cFormulaHtml(it, st)
+    + cWarnHtml(it, st)
+    + cActsHtml(it, st)
+    + '</div>';
+  return h;
+}
+function cBatchHtml(list){
+  var total = list.length || 0, conf = 0, sc = 0, rem = [];
+  list.forEach(function(it){
+    var st = cSt(it);
+    if(st.conf) conf++;
+    if(st.sv) sc++;
+    if(st.mode === 'auto' && !st.conf && st.close !== null && st.close >= 0) rem.push(it.n);
+  });
+  var pct = bPct(conf, total);
+  var h = '<div class="c-batch">'
+    + '<div class="c-batch-top"><b>오늘 확정 <em>' + conf + '/' + total + '</em></b>'
+    + '<span>저장됨 ' + sc + '품목' + (rem.length ? ' · 예상 남음 ' + rem.length + '품목' : '') + '</span></div>'
+    + '<div class="c-batch-bar"><i style="width:' + pct + '%"></i></div>';
+  if(rem.length){
+    h += '<button class="c-batch-btn" type="button" data-act="xCBatch">' + ic('check') + '전체 예상값 일괄 확정 · ' + rem.length + '품목</button>';
+  } else {
+    h += '<button class="c-batch-btn" type="button" disabled>' + ic('check') + '모든 품목 확정됨</button>';
+  }
+  return h + '</div>';
+}
+
+/* 자동/수동 전환 · 예상값 확정 · 일괄 확정 · 저장 상태 초기화 */
+function cTouchSync(it, st){
+  var nm = it.n;
+  if(st.pending && st.close !== null){ S.cur[nm] = String(st.close); S.touched[nm] = true; }
+  else { delete S.touched[nm]; delete S.cur[nm]; }
+}
+function cClearStockState(skip){
+  var keep = {};
+  (skip || []).forEach(function(n){ keep[n] = 1; });
+  ['xMode', 'xMan', 'xConf'].forEach(function(k){
+    var o = S[k] || {}, n2 = {};
+    for(var n in o){ if(Object.prototype.hasOwnProperty.call(o, n) && keep[n]) n2[n] = o[n]; }
+    S[k] = n2;
+  });
+  Object.keys(S.touched || {}).forEach(function(n){
+    if(!keep[n]){ delete S.touched[n]; delete S.cur[n]; }
+  });
+}
+function cSetMode(name, m){
+  var it = itemByName(name); if(!it) return;
+  var st = cSt(it);
+  if(m === 'manual'){
+    if(st.mode === 'manual') return;
+    S.xMode[name] = 'manual';
+    S.xMan[name] = (st.close !== null) ? st.close : null;
+    delete S.xConf[name];
+  } else {
+    if(st.mode === 'auto') return;
+    S.xMode[name] = 'auto';
+    S.xConf[name] = false;          /* 자동으로 되돌리면 다시 '예상' (목업 규칙) */
+    delete S.xMan[name];
+  }
+  cTouchSync(it, cSt(it));
+  render();
+}
+function cConfirmOne(name){
+  var it = itemByName(name); if(!it) return;
+  var st = cSt(it);
+  if(st.mode !== 'auto' || st.conf) return;
+  if(st.close === null){ toast('기초 기록이 없어 예상값을 확정할 수 없습니다 — 직접 입력으로 세어 주세요', 'err'); return; }
+  if(st.close < 0){ toast('예상 잔여량이 0보다 작아 확정할 수 없습니다 — 직접 입력으로 세어 주세요', 'err'); return; }
+  S.xConf[name] = true;
+  cTouchSync(it, cSt(it));
+  render();
+  toast('예상값 확정 · 저장을 누르면 기록됩니다', 'ok');
+}
+function cBatchConfirm(){
+  var list = bAuditList(), rem = [];
+  list.forEach(function(it){
+    var st = cSt(it);
+    if(st.mode === 'auto' && !st.conf && st.close !== null && st.close >= 0) rem.push(it);
+  });
+  if(!rem.length) return;
+  rem.forEach(function(it){ S.xConf[it.n] = true; cTouchSync(it, cSt(it)); });
+  render();
+  toast(rem.length + '품목 예상값을 일괄 확정했어요 · 저장을 누르면 기록됩니다', 'ok');
+}
+
+/* 입력 — 양방향 실시간 계산(사용량 ↔ 잔여량). 카드 한 장만 다시 그리고 같은 칸에 포커스를 돌려준다 */
+function cCleanDec(s){
+  var clean = String(s == null ? '' : s).replace(/[^0-9.]/g, '');
+  var dot = clean.indexOf('.');
+  if(dot >= 0) clean = clean.slice(0, dot + 1) + clean.slice(dot + 1).replace(/\./g, '');
+  return clean;
+}
+function cRefreshAfterInput(it, focusId, raw){
+  var list = bAuditList();
+  if(S.xFlow){
+    var card = document.getElementById('cc-' + it.r);
+    if(card) card.outerHTML = cFlowCard(list);
+  } else {
+    var row = document.getElementById('row-' + it.r);
+    if(row){
+      var idx = 0;
+      for(var i = 0; i < list.length; i++){ if(list[i] === it){ idx = i; break; } }
+      row.outerHTML = cListCard(it, idx);
+    }
+  }
+  updateProgress();
+  if(focusId){
+    var f = document.getElementById(focusId);
+    if(f){
+      /* 치는 중인 글자(예: '0.'·'1.2')를 그대로 둔다 — 다시 그린 값으로 덮으면 소수점이 사라진다 */
+      if(raw !== undefined && raw !== null){ try{ f.value = raw; }catch(e){} }
+      try{ f.focus(); if(f.setSelectionRange) f.setSelectionRange(String(f.value).length, String(f.value).length); }catch(e){}
+    }
+  }
+}
+function cInput(el){
+  var cf = el.getAttribute('data-cf');
+  var nm = el.getAttribute('data-name');
+  var it = itemByName(nm);
+  if(!it) return true;
+  var r = el.getAttribute('data-r');
+  var clean = cCleanDec(el.value);
+  if(clean !== el.value){ try{ el.value = clean; }catch(e){} }
+  var n = clean === '' ? 0 : parseFloat(clean);
+  if(!isFinite(n)) n = 0;
+  var st0 = cSt(it);
+  var avail = st0.avail;
+  if(cf === 'close'){
+    S.xMan[nm] = cR3(n);
+    S.xMode[nm] = 'manual';
+  } else if(cf === 'use'){
+    if(avail !== null) S.xMan[nm] = cR3(avail - n);
+    S.xMode[nm] = 'manual';
+  } else if(cf === 'cb' || cf === 'ce'){
+    var p = packOfItem(it);
+    if(p && p.k === 'ea') p = null;
+    var bEl = document.getElementById('cin-' + r + '-cb');
+    var eEl = document.getElementById('cin-' + r + '-ce');
+    var bRaw = (cf === 'cb') ? clean : (bEl ? bEl.value : '');
+    var eRaw = (cf === 'ce') ? clean : (eEl ? eEl.value : '');
+    var b = parseFloat(bRaw || '0'); if(!isFinite(b)) b = 0;
+    var e2 = parseFloat(eRaw || '0'); if(!isFinite(e2)) e2 = 0;
+    S.xMan[nm] = cR3(b + (p ? e2 / p.n : 0));
+    S.xMode[nm] = 'manual';
+  }
+  var st = cSt(it);
+  cTouchSync(it, st);
+  cRefreshAfterInput(it, el.id, (cf === 'close' || cf === 'use') ? clean : null);
+  return true;
+}
+
 function renderStock(){
   bTabMark();
   var seg = S.xSeg || 'audit';
@@ -12123,156 +12713,92 @@ function renderStock(){
   return h + (S.xFlow ? bStockFlow(list) : bStockList(list));
 }
 
-/* 품목 1개 = 화면 1장 */
+/* 품목 1개 = 화면 1장 (한 품목씩) */
 function bStockFlow(list){
   var i = S.xIdx, n = list.length;
   var it = list[i];
-  var m = uModel(it);
-  var filled = touchedQty(it.n) !== null;
-  var v = filled ? valueOf(it) : '';
-  var done = 0;
-  list.forEach(function(x){ if(touchedQty(x.n) !== null) done++; });
-  var sf = num(it.sf);
-  var low = (m.close !== null && sf !== null && sf > 0 && m.close < sf);
+  var st = cSt(it);
+  var sc = cSavedCount(list), conf = 0;
+  list.forEach(function(x){ if(cSt(x).conf) conf++; });
   var zone = String(it.z || '');
-  var p0 = packOfItem(it);
-  var pk = (p0 && p0.k !== 'ea') ? p0 : null;
-  var nm = esc(it.n);
-
-  var cmp = '<div class="cmp"><b>실재고 ' + (m.close === null ? '—' : uQtyFull(m.close, it)) + '</b>'
-    + '기준 ' + (m.base === null ? '—' : uQty1(m.base, it))
-    + ' · 입고 ' + (m.inb ? uInbTxt(m.inb, it) : '0') + '<br>'
-    + '로스 ' + (m.loss ? uQty1(m.loss, it) : '0')
-    + ' · 사용량 ' + (m.use === null ? '—' : uQty1(m.use, it))
-    + (low ? '<br><i>안전재고 ' + xQtyC(sf, it) + ' 미달</i>' : '')
-    + '</div>';
-
-  var big, split = '';
-  if(pk){
-    var sp = filled ? qtySplit(v, pk) : null;
-    big = '<div class="b-bigv2' + (filled ? '' : ' na') + '" id="bBigV" data-name="' + nm + '">'
-      + (filled ? (fmtNum(num(v)) + '<u>' + esc(pk.label) + '</u>') : '—') + '</div>';
-    split = '<div class="b-pk">'
-      + '<label><input class="x-qin x-qs" id="bBigP" type="text" inputmode="decimal" autocomplete="off"'
-      + ' data-name="' + nm + '" data-bpart="b" value="' + esc(sp ? sp.b : '') + '"'
-      + ' placeholder="0" aria-label="' + nm + ' ' + esc(pk.label) + ' 수"><em>' + esc(pk.label) + '</em></label>'
-      + '<label><input class="x-qin x-qs" type="text" inputmode="decimal" autocomplete="off"'
-      + ' data-name="' + nm + '" data-bpart="e" value="' + esc(sp ? sp.e : '') + '"'
-      + ' placeholder="—" aria-label="' + nm + ' 낱개(' + esc(pk.u) + ') 수"><em>' + esc(pk.u) + '</em></label>'
-      + '</div>';
-  } else {
-    big = '<input class="b-biginp q" id="bBigQ" type="text" inputmode="decimal" autocomplete="off" spellcheck="false"'
-      + ' data-name="' + nm + '" value="' + esc(v) + '" placeholder="숫자 입력"'
-      + ' aria-label="' + nm + ' 현장 실사 수량">';
-  }
-
   var h = '<div class="b-stk">';
-  h += '<div class="b-pg"><div class="r"><b id="bDone">' + done + '<em>/' + n + '</em></b>'
-    + '<span id="bLeft">' + (zone ? esc(zone) + ' · ' : '') + '남은 ' + (n - done) + '품목</span></div>'
-    + '<div class="bar"><i id="bBar" style="width:' + bPct(done, n) + '%"></i></div></div>';
-
-  h += '<div class="b-card"><div class="nm">' + nm + '</div>'
-    + '<div class="sp">' + esc([it.spec || '', zone, it.note || ''].filter(function(x){ return !!x; }).join(' · ')) + '</div>'
-    + '<div class="val">' + big + cmp + '</div>'
-    + split
-    + '<div class="df" id="bDiff">' + (filled ? xDiffTag(m.close, v, it) : '') + '</div>'
-    + '</div>';
-
-  h += '<div class="b-side">';      /* v4.12.3 — 다음 품목 + 이동 버튼 묶음 */
+  h += '<div class="b-pg"><div class="r"><b id="bDone">' + sc + '<em>/' + n + '</em></b>'
+    + '<span id="bLeft">' + (zone ? esc(zone) + ' · ' : '') + '남은 ' + Math.max(0, n - conf) + '품목</span></div>'
+    + '<div class="bar"><i id="bBar" style="width:' + bPct(sc, n) + '%"></i></div></div>';
+  h += cFlowCard(list);
+  h += '<div class="b-side">';
   var nxt = list.slice(i + 1, i + 4);
   if(nxt.length){
-    h += '<div class="b-next"><div class="t">이 구역 다음 품목</div>';
+    h += '<div class="b-next"><div class="t">' + esc(zone || '이 구역') + ' 다음 품목</div>';
     nxt.forEach(function(x){
-      var mm = uModel(x);
-      h += '<div class="r"><b>' + esc(x.n) + '</b><span>실재고 ' + (mm.close === null ? '—' : uQty1(mm.close, x)) + '</span></div>';
+      var xs = cSt(x);
+      h += '<div class="r"><b>' + esc(x.n) + (xs.conf ? '' : ' <span class="x-bg mut">자동 계산</span>') + '</b>'
+        + '<span>실재고 ' + esc(cQtyTxt(x, xs.close)) + '</span></div>';
     });
-    h += '<div class="hint">입력하고 다음을 누르면 이 순서로 넘어갑니다</div></div>';
+    h += '<div class="hint">확정하면 이 순서로 넘어갑니다</div></div>';
   }
-
   h += '<div class="b-nav">'
-    + '<button class="gh" data-act="xbPrev"' + (i === 0 ? ' disabled' : '') + '>' + ic('back') + '이전</button>'
-    + '<button class="go" data-act="xbNext">' + (i === n - 1 ? '마지막 품목 · 앞으로' : '입력하고 다음') + ic('chev') + '</button>'
+    + '<button class="gh" type="button" data-act="xbPrev"' + (i === 0 ? ' disabled' : '') + '>' + ic('back') + '이전</button>'
+    + '<button class="go" type="button" data-act="xbNext">' + (i === n - 1 ? '마지막 품목' : (st.conf ? '확정하고 다음' : '입력하고 다음')) + ic('chev') + '</button>'
     + '</div>';
-  h += '</div>';                    /* /b-side */
+  h += '</div>';
   return h + '</div>';
 }
 
-/* 목록 — 한 눈에 보고 고칠 때 */
+/* 목록 — 한눈에 보고 고칠 때 (C안 카드) */
 function bStockList(list){
   var h = '<div class="x-sw"><div class="x-search">' + ic('search')
     + '<input type="text" id="stockSearch" placeholder="목록에 없는 품목 찾기" value="' + esc(S.stockQ) + '" autocomplete="off">'
     + '</div><div class="results' + (S.stockQ ? ' show' : '') + '" id="stockResults">' + renderResults() + '</div></div>';
-  h += '<div class="x-card u-grid">';   /* v4.13.20 — 태블릿 가로에서 2단(CSS) */
-  list.forEach(function(it, i){
-    var m = uModel(it);
-    var filled = touchedQty(it.n) !== null;
-    var v = filled ? valueOf(it) : '';
-    var p0 = packOfItem(it);
-    var pk = (p0 && p0.k !== 'ea') ? p0 : null;
-    var inp = pk ? xAuditInp(it, filled, v)
-      : '<div class="u-in"><div class="u-split"><input class="x-qin q' + (filled ? ' has' : '') + '" type="text"'
-        + ' inputmode="decimal" data-name="' + esc(it.n) + '" data-r="' + it.r + '" value="' + esc(v) + '"'
-        + ' placeholder="—" aria-label="' + esc(it.n) + ' 현장 실사 수량"></div></div>';
-    h += '<div class="x-row u-row' + (filled ? ' done' : '') + '" id="row-' + it.r + '" data-name="' + esc(it.n) + '">'
-      + '<div class="u-top">'
-      + '<button class="b-jump" data-act="xbJump" data-v="' + i + '" style="flex:1;min-width:0;border:0;background:none;text-align:left;padding:0;color:inherit;font-family:inherit">'
-      + '<div class="u-n"><i>' + esc(it.n) + '</i></div>'
-      + '<div class="u-m">실재고 ' + (m.close === null ? '—' : uQty1(m.close, it))
-      + (it.z ? ' · ' + esc(it.z) : '') + '</div>'
-      + '</button>' + inp + '</div></div>';
-  });
+  h += '<div id="cBatch">' + cBatchHtml(list) + '</div>';
+  h += '<div class="c-list">';
+  list.forEach(function(it, i){ h += cListCard(it, i); });
   h += '</div>';
-  h += '<div class="x-note">품목 이름을 누르면 그 품목의 한 화면으로 넘어갑니다. 숫자 칸에서 바로 입력해도 됩니다. '
-    + '실재고 = 기준 + 입고 − 로스 − 사용량이고, 포장 품목은 [박스·팩]과 [낱개]를 나눠 적으면 자동으로 합쳐 저장됩니다.</div>';
+  h += '<div class="x-note"><b>실재고 = 기초 + 입고 − 로스 − 사용량.</b> 자동은 판매 기반 예상값이고, 수동에서는 사용량·잔여량 중 어느 칸을 고쳐도 나머지가 바로 맞춰집니다. 저장해도 입력한 값은 화면에 그대로 남습니다.</div>';
   return h;
 }
 
-/* 큰 숫자·진행률을 입력하는 대로 갱신 */
+/* 진행률·저장바를 입력하는 대로 갱신 (C안: 오늘 저장된 품목 기준) */
 function updateProgress(){
+  if(!(S.tab === 'stock' && (S.xSeg || 'audit') === 'audit')){ xSaveBar(); return; }
   var list = bAuditList();
-  var done = 0;
-  list.forEach(function(it){ if(touchedQty(it.n) !== null) done++; });
-  var total = list.length;
-  var pct = bPct(done, total);
+  var total = list.length, sc = 0, pend = 0, conf = 0;
+  list.forEach(function(it){
+    var st = cSt(it);
+    if(st.sv) sc++;
+    if(st.pending) pend++;
+    if(st.conf) conf++;
+  });
+  var pct = bPct(sc, total);
   var bar = $('#progressBar');
   if(bar) bar.style.width = pct + '%';
   var txt = $('#progressText');
-  if(txt) txt.textContent = total ? (done + '/' + total + ' 입력') : '실사 품목 없음';
+  if(txt) txt.textContent = total ? ('실사 ' + sc + '/' + total + (pend ? ' · 저장 전 ' + pend : '')) : '실사 품목 없음';
+  var sub = $('#subtitle');
+  if(sub) sub.textContent = dateLabel(S.today) + ' · 실사 ' + sc + '/' + total;
   var bd = $('#bDone');
-  if(bd) bd.innerHTML = done + '<em>/' + total + '</em>';
+  if(bd) bd.innerHTML = sc + '<em>/' + total + '</em>';
   var bb = $('#bBar');
   if(bb) bb.style.width = pct + '%';
   var bl = $('#bLeft');
   if(bl){
     var i0 = Math.max(0, Math.min(total - 1, S.xIdx || 0));
     var z0 = list[i0] ? String(list[i0].z || '') : '';
-    bl.textContent = (z0 ? z0 + ' · ' : '') + '남은 ' + Math.max(0, total - done) + '품목';
+    bl.textContent = (z0 ? z0 + ' · ' : '') + '남은 ' + Math.max(0, total - conf) + '품목';
   }
-    var bv = $('#bBigV');
-    if(bv){
-      var nm = bv.getAttribute('data-name');
-      var itB = itemByName(nm);
-      var q = touchedQty(nm);
-      var pB = itB ? packOfItem(itB) : null;
-      if(pB && pB.k === 'ea') pB = null;
-      if(q === null){ bv.className = 'b-bigv2 na'; bv.innerHTML = '—'; }
-      else { bv.className = 'b-bigv2'; bv.innerHTML = fmtNum(q) + (pB ? '<u>' + esc(pB.label) + '</u>' : ''); }
-    }
-    var df = $('#bDiff');
-    if(df){
-      var bq = $('#bBigQ');
-      var dnm = bq ? bq.getAttribute('data-name') : (bv ? bv.getAttribute('data-name') : '');
-      var dIt = dnm ? itemByName(dnm) : null;
-      var dQ = dnm ? touchedQty(dnm) : null;
-      var dM = dIt ? uModel(dIt) : null;
-      df.innerHTML = (dQ !== null && dM) ? xDiffTag(dM.close, dQ, dIt) : '';
-    }
+  var bst = $('#cBatch');
+  if(bst) bst.innerHTML = cBatchHtml(list);
   xSaveBar();
 }
 
-/* 다음/이전 품목으로 — 입력값은 이미 S.touched/S.cur에 있으므로 이동만 한다 */
+/* 다음/이전 품목으로 — 입력값은 이미 상태(S.xMan 등)에 있으므로 이동만 한다 */
 function bFocusNow(){
-  var el = $('#bBigQ') || $('#bBigP');
+  var list = bAuditList();
+  var it = list[S.xIdx || 0];
+  if(!it) return;
+  var el = document.getElementById('cin-' + it.r + '-close')
+        || document.getElementById('cin-' + it.r + '-cb')
+        || document.getElementById('cin-' + it.r + '-use');
   if(!el) return;
   try{ el.focus(); if(el.select) el.select(); }catch(e){}
 }
@@ -12281,9 +12807,9 @@ function bFocusNow(){
  *     화면 절반을 덮어 첫 화면(진행률·품목 이름)을 가린다. 한 번 더 누르면 그때 키보드가 뜬다.
  *   · '실사 입력' 칩·'한 품목씩'·'다음'(사용자가 입력을 시작한 동작): 그 제스처 안에서 포커스. */
 function xAuditReveal(focus){
-  var el = $('#bBigQ') || $('#bBigP');
-  if(!el) return;
   if(focus){ bFocusNow(); return; }
+  var el = document.querySelector('#main .b-card') || document.getElementById('row-0');
+  if(!el) return;
   try{ el.scrollIntoView({ block: 'center', inline: 'nearest' }); }catch(e){}
 }
 function bGoStep(d){
@@ -12727,7 +13253,9 @@ document.addEventListener('keydown', function(ev){
   if(ev.key !== 'Enter') return;
   var t = ev.target;
   if(!t || !t.getAttribute) return;
-  if(t.id === 'bBigQ' || t.getAttribute('data-bpart')){
+  if(t.id === 'bBigQ' || t.getAttribute('data-bpart')
+     || (t.getAttribute('data-cf') && S.tab === 'stock' && S.xFlow)){
+    /* v4.13.57 — C안 한 품목씩 화면에서도 Enter = 입력하고 다음 */
     ev.preventDefault();
     bGoStep(1);
   }
