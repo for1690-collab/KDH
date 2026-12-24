@@ -2257,6 +2257,20 @@ input.b-biginp{border:0;border-radius:0;height:auto;padding:0;font-size:50px;fon
 .b-mcard .cp .x-dcl{margin-top:2px}
 .b-mcard .cp .x-dcl b{font-size:10px;min-height:0}
 .b-mgrid-note{padding:4px 3px 0;font-size:11px;font-weight:700;color:#A2948C}
+/* v4.13.59 — 매장 배너(픽업대 A4) 카드 */
+.b-bngrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.b-bncard{display:flex;flex-direction:column;background:#FFF;border:1px solid var(--b-line);border-radius:14px;overflow:hidden}
+.b-bnph{position:relative;display:block;width:100%;padding:0;border:0;background:#F6F0EB;cursor:zoom-in}
+.b-bnph img{display:block;width:100%;aspect-ratio:800/1132;object-fit:cover}
+.b-bnph .b-bnno{position:absolute;top:7px;left:7px;min-width:22px;height:22px;padding:0 6px;border-radius:999px;background:rgba(17,18,20,.72);color:#FFF;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center}
+.b-bncp{padding:9px 10px 11px;display:flex;flex-direction:column;gap:3px;flex:1 1 auto}
+.b-bncp b{font-size:13px;font-weight:800;letter-spacing:-.2px;line-height:1.3;color:var(--b-ink)}
+.b-bncp span{font-size:11px;font-weight:600;color:var(--b-mut);line-height:1.4;word-break:keep-all}
+.b-bncp span.nt{color:#B0653C;font-weight:700}
+.b-bncp .b-bndl{margin-top:auto;padding-top:6px}
+.b-bncp .ldbtn{width:100%;justify-content:center}
+@media(min-width:600px){.b-bngrid{grid-template-columns:repeat(3,1fr);gap:12px}}
+@media(min-width:980px){.b-bngrid{grid-template-columns:repeat(4,1fr);gap:14px}}
 /* 아이패드(760px↑) — 사진 카드를 3열로 넓게 */
 @media (min-width:760px){
   .wrap{max-width:860px}            /* 아이패드 900px — 여백을 줄이고 사진 카드를 넓게 */
@@ -2870,7 +2884,7 @@ body[data-b-tab="home"] .b-hero{
       </div>
     </div>
 
-    <div class="gate-foot"><span id="gateVer">v4.13.58</span> · 옥길점 전용 · 승인된 직원만 사용할 수 있습니다</div>
+    <div class="gate-foot"><span id="gateVer">v4.13.59</span> · 옥길점 전용 · 승인된 직원만 사용할 수 있습니다</div>
   </div>
 </div>
 
@@ -3918,6 +3932,7 @@ function __okgilStart(){
   loadBootstrap(false);
   try{ loadLive(true); }catch(e){}
   setTimeout(function(){ try{ ensureDocs(); }catch(e){} }, 2500);
+  setTimeout(function(){ try{ ensureBanners(); }catch(e){} }, 2500);
   /* v4.13.45 — 첫 화면이 그려진 뒤, 남는 시간에 묶음을 차례로 미리 받아 둔다(승인 ①). */
   setTimeout(function(){ try{ SEC.prune(); }catch(e){} try{ SEC.prefetch(); }catch(e2){} }, 3500);
 }
@@ -4160,7 +4175,7 @@ function buildPrice_(){
   for (var _pi = 0; _pi < PRICE_RAW.length; _pi++) { PRICE[PRICE_RAW[_pi][0]] = PRICE_RAW[_pi][1]; }
 }
 buildPrice_();
-var APP_VER = 'v4.13.58 본사공지 881(주스샵 업데이트 요청)·880(초당옥수수볼 단종) 반영 — [판매]에 초당옥수수볼 ~12/31 판매, 발주↔재고 품목명 표기 차이(초당옥수수볼(900g) 등) 매칭 보완.';var S = {
+var APP_VER = 'v4.13.59 [자료] 매장 배너 15장(픽업대 A4 · 미리보기·PDF 받기) + 본사공지 883(매장 배너 PDF 안내)·882(POS 긴급배포) 반영.';var S = {
   tab:'stock',
   xApplyNeeds: [],   /* v4.12.27 — 재고 이름이 맞지 않아 수량을 넣지 못한 품목(서버 needs) */
   notices:[],
@@ -4219,6 +4234,8 @@ var LS_DOCS = 'okgil.documents.v43';
 
 /* v4.12.25 — 공지 원본(76KB)은 첫 HTML 에 두지 않는다. */
 var DEFAULT_STORE_DOCS = [];
+/* v4.13.59 — 매장 배너(픽업대 A4 15장). 로그인한 기기에서만 call('getBanners') 로 받는다. */
+var DEFAULT_BANNERS = [];
 
 function nowTimeStr(){
   var d = new Date();
@@ -4964,7 +4981,8 @@ var RECIPES_FILE = 'recipes.b3b83c1e.json';   /* v4.13.45 — 재크롭 30장(�
 /* v4.13.14 — 공지 팩은 깃허브 공개 저장소(data/docs.*.json)에서 받지 않는다.
    그 파일에 매장 판매가·발주 단가·본사 공문 원문이 들어 있어 로그인 없이도 열렸다.
    지금은 로그인한 기기에서만 서버 call('getDocs') 로 받는다. DOCS_VER 이 바뀌면 기기 사본을 버리고 새로 받는다. */
-var DOCS_VER = '53edd340';
+var DOCS_VER = 'f8f1319d';
+var BANNERS_VER = 'eee171ae';
 var LS_RECIPE_PACK = 'okgil.recipePack.v1';
 var LS_DOCS_PACK = 'okgil.docsPack.v1';
 var _packWait = {}, _recipeReady = false, _recipeLoading = false, _recipeErr = '', _docsTried = false, _docsWait = null;
@@ -5031,6 +5049,33 @@ function ensureDocs(){
       /* v4.12.34 — 팩이 늦게 도착해도 홈 '아이콘 알림' 카드에 새 공지 줄이 빠지지 않게 다시 그린다. */
       if(S.tab === 'resources' || S.xSheet === 'notice' || (S.tab === 'home' && !S.xSheet)) renderSoon(); else syncChrome();
     }catch(e){}
+  }).catch(function(){});
+}
+/* v4.13.59 — 매장 배너 팩. 공지 팩과 같은 방식: 기기에 사본이 있고 BANNERS_VER 이 같으면 그것을 쓰고,
+   아니면 로그인 토큰으로 call('getBanners') 를 받는다. 로그인 전에는 요청하지 않는다. */
+var LS_BANNERS_PACK = 'okgil.banners.v1';
+var _banWait = null;
+function bannersPackFetch(){
+  var hit = packLoad(LS_BANNERS_PACK, 'banners:' + BANNERS_VER);
+  if(hit) return Promise.resolve(hit);
+  if(_banWait) return _banWait;
+  if(!(__okgilAuth && __okgilAuth.tok)) return Promise.reject(new Error('로그인 전에는 배너를 받지 않습니다.'));
+  _banWait = call('getBanners').then(function(r){
+    _banWait = null;
+    if(!r || r.ok === false || !Array.isArray(r.d) || !r.d.length) throw new Error((r && r.error) || '배너 목록이 비었습니다.');
+    packSave(LS_BANNERS_PACK, 'banners:' + BANNERS_VER, r.d);
+    return r.d;
+  }).catch(function(e){ _banWait = null; throw e; });
+  return _banWait;
+}
+function ensureBanners(){
+  if(!(__okgilAuth && __okgilAuth.tok)) return;   /* 로그인 뒤 다시 부른다 */
+  if((DEFAULT_BANNERS || []).length) return;
+  if(_banWait) return;
+  bannersPackFetch().then(function(d){
+    if(!Array.isArray(d) || !d.length) return;
+    DEFAULT_BANNERS = d;
+    try{ if(S.tab === 'resources') renderSoon(); }catch(e){}
   }).catch(function(){});
 }
 /* 레시피 자료 — 자료 탭에 처음 들어갈 때 받는다. */
@@ -5207,6 +5252,7 @@ function loadBootstrap(quiet){
     try{ xPaintOnce(false); }catch(e1){}
     /* 공지 원본은 이제(첫 화면이 뜬 뒤) 받는다 — 매출·재고 요청과 겹치지 않게. */
     try{ ensureDocs(); }catch(e0){}
+    try{ ensureBanners(); }catch(e0b){}
     try { liveAfterBoot(); } catch(e){}
     /* v4.13.0 — 값이 그려졌으니 잠금 화면을 걷는다. */
     try{ if(document.body.classList.contains('gated') && window.__okgilGate) window.__okgilGate.done(res && res.me ? res.me : null); }catch(eG){}
@@ -10823,7 +10869,7 @@ function setTab(t){
     if(!S.ordAt || (Date.now() - S.ordAt) > 45000) refreshOrders(true);
     if(!S.flowAt || (Date.now() - S.flowAt) > 45000) loadOrderFlow(true);
   }
-  if(t === 'resources'){ try{ ensureDocs(); }catch(e){} loadNotices(); ensureRecipes(); }   /* v4.12.25 — 레시피 자료는 이때 받는다 */
+  if(t === 'resources'){ try{ ensureDocs(); }catch(e){} loadNotices(); ensureRecipes(); try{ ensureBanners(); }catch(e){} }   /* v4.12.25 — 레시피 자료는 이때 받는다 */
   if(t === 'home' || sheet === 'today'){
     livePollStart();
     if(!S.liveAt || (Date.now() - S.liveAt) > 45000) loadLive(true);   /* v4.12.49 — 45초 안에 받은 값이면 다시 부르지 않는다 */
@@ -13131,10 +13177,12 @@ function renderResources(){
     + bseg('notice', '공지 ' + docs.length + (nNew ? ' · NEW ' + nNew : ''))
     + bseg('recipe', '레시피 ' + (LIBG || []).length)
     + bseg('device', '매뉴얼 ' + devN)
+    + bseg('banner', '매장 배너' + (DEFAULT_BANNERS.length ? ' ' + DEFAULT_BANNERS.length : ''))
     + '</div>';
   if(seg === 'notice') h += xDocSheet('notice');
   else if(seg === 'device') h += xDocSheet('device');
   else if(seg === 'recipe') h += bRecipeList();
+  else if(seg === 'banner') h += bBannerSheet();
   else h += xMenuSheet();
   return h;
 }
@@ -13174,6 +13222,37 @@ function bRecipeList(){
       + libDownBtns(g) + '</div>';   /* v4.13.32 — 묶음마다 PDF 내려받기 */
   });
   return h + '</div>';
+}
+/* v4.13.59 — 매장 배너(픽업대 A4 15장). 점주 포털 '배너 받기' 원본을 로그인한 기기에서만 받는다.
+   미리보기 그림은 hydrate() 가 data-u(KDH 주소) → ?task=docfile 로 받아 blob 으로 보여 주고,
+   [PDF 받기]는 기존 libDown(iOS 저장 시트 포함)을 그대로 쓴다. */
+function bBannerSheet(){
+  var list = DEFAULT_BANNERS || [];
+  if(!list.length){ try{ ensureBanners(); }catch(e){} }
+  var h = '<div class="x-note" style="padding:2px 3px">본사 점주 포털 ‘배너 받기’의 픽업대 A4 배너 ' + list.length
+    + '장입니다. A4 세로 · 인쇄할 때 ‘실제 크기(100%)’를 고르세요. 사진을 누르면 크게 보고, [PDF 받기]로 원본 PDF를 내려받습니다.</div>';
+  if(!list.length){
+    return h + '<div class="x-card"><div class="x-empty"><b>배너 목록을 불러오는 중입니다</b>잠시 뒤 다시 열어 주세요</div></div>';
+  }
+  h += '<div class="x-card" style="padding:10px"><div class="b-bngrid">';
+  list.forEach(function(b){ h += bBannerCard(b); });
+  h += '</div></div>';
+  h += '<div class="x-note" style="padding:6px 3px 2px">새 배너가 본사 점주 포털에 올라오면 이 목록에도 추가됩니다. '
+    + '추가 방법은 work/banners/README.md 를 보세요.</div>';
+  return h;
+}
+function bBannerCard(b){
+  var imgU = 'https://for1690-collab.github.io/KDH/' + String(b.i || '');
+  var h = '<div class="b-bncard">'
+    + '<button type="button" class="b-bnph" data-act="zoomImg" data-u="' + esc(imgU) + '" data-lab="' + esc(b.no + ' ' + b.t + ' 배너 미리보기') + '" aria-label="' + esc(b.t) + ' 배너 미리보기 크게 보기">'
+    + '<img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="' + esc(b.t) + ' 배너 미리보기" loading="lazy" decoding="async" data-u="' + esc(imgU) + '">'
+    + '<span class="b-bnno">' + esc(String(b.no)) + '</span></button>'
+    + '<div class="b-bncp"><b>' + esc(b.t) + '</b>'
+    + '<span>' + esc(b.m || '') + '</span>'
+    + (b.nt ? '<span class="nt">' + esc(b.nt) + '</span>' : '')
+    + '<div class="b-bndl"><button type="button" class="ldbtn" data-act="libDown" data-k="' + esc(b.k || '') + '" data-n="' + esc(b.f || '') + '">' + ic('download') + 'PDF 받기</button></div>'
+    + '</div></div>';
+  return h;
 }
 function xMenuSheet(){
   var h = '<div class="x-search">' + ic('search')
