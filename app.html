@@ -2884,7 +2884,7 @@ body[data-b-tab="home"] .b-hero{
       </div>
     </div>
 
-    <div class="gate-foot"><span id="gateVer">v4.13.61</span> · 옥길점 전용 · 승인된 직원만 사용할 수 있습니다</div>
+    <div class="gate-foot"><span id="gateVer">v4.13.62</span> · 옥길점 전용 · 승인된 직원만 사용할 수 있습니다</div>
   </div>
 </div>
 
@@ -3958,6 +3958,7 @@ window.__okgilLockApp = function(){
     S.audit = null; S.flow = null; S._started = false; S.xSheet = null; S.liveSig = null;
     MENU_RAW = []; MENU = []; MENU_LIST = {}; PRICE_RAW = []; PRICE = {}; _catalogReady = false;
   }catch(e){}
+  try{ SHEET_URL = ''; }catch(eSh){}   /* v4.13.62 — 잠그면 시트 주소도 지운다 */
   try{ localStorage.removeItem('okgil.bootSnap.v1'); localStorage.removeItem('okgil.liveSnap.v1'); }catch(e){}
   try{ localStorage.removeItem('okgil.catalog.v1'); }catch(e){}   /* v4.13.19 — 판매가 저장분도 함께 지운다 */
   try{ localStorage.removeItem('okgil.me.v1'); }catch(e){}        /* v4.13.25 — 계정·권한 저장분도 함께 지운다 */
@@ -4175,7 +4176,7 @@ function buildPrice_(){
   for (var _pi = 0; _pi < PRICE_RAW.length; _pi++) { PRICE[PRICE_RAW[_pi][0]] = PRICE_RAW[_pi][1]; }
 }
 buildPrice_();
-var APP_VER = 'v4.13.61 [자료] 매장 배너 21장 — 24 제주 말차밭·23 달콤한 꿀벌 마을·21 초록 홍차밭·20 라떼 갈림길 추가(픽업대 A4 · 미리보기·PDF 받기).';var S = {
+var APP_VER = 'v4.13.62 [보안] 공개 페이지에서 매장 구글 시트 주소·ID 제거 — 로그인한 기기에서만 서버가 시트 주소를 내려줌.';var S = {
   tab:'stock',
   xApplyNeeds: [],   /* v4.12.27 — 재고 이름이 맞지 않아 수량을 넣지 못한 품목(서버 needs) */
   notices:[],
@@ -4227,7 +4228,8 @@ var BOTTLE = {};
 var DECAF = {};
 var LIBG = [{"t":"홀리데이2 음료 3종","s":"12/21 출시 · 레드뱅쇼·번트치즈폼카페라떼·체리초코라떼 (본사공지 870)","docs":[{"t":"홀리데이2 음료 3종","k":"H2","n":6,"f":"files/notice/1389/notice_1389_holiday2_drinks3.pdf","fn":"홀리데이2 음료 3종 레시피.pdf","ks":["H2R1","H2R2","H2B1","H2B2","H2C1","H2C2"]}]},{"t":"간편 레시피","s":"20oz·24oz 간편레시피 2026.12.16 · 메뉴별 한 줄 레시피","docs":[{"t":"20oz 간편레시피","k":"G","n":11,"f":"files/board/67/board_67_quick_recipe_20oz_261216.pdf","fn":"20oz 간편레시피_261216.pdf"},{"t":"24oz 간편레시피","k":"H","n":11,"f":"files/board/67/board_67_quick_recipe_24oz_261216.pdf","fn":"24oz 간편레시피_261216.pdf"}]},{"t":"개별 레시피","s":"PDF 11건 (강남라떼·홍콩밀크티·옥수수+레몬·홍콩 베이커리·바나나·생귤 3종·고구마 4종·빅바나 3종·흑임자 3종·겨울간식 5종·홀리데이 3종)","docs":[{"t":"강남라떼","k":"g","n":3,"f":"files/recipe/sig_gangnam.pdf","fn":"강남라떼 레시피.pdf"},{"t":"홍콩밀크티","k":"h","n":6,"f":"files/recipe/sig_hongkong_milktea.pdf","fn":"홍콩밀크티 레시피.pdf"},{"t":"옥수수+레몬","k":"c","n":6,"f":"files/recipe/sig_corn_lemon.pdf","fn":"옥수수+레몬 4종 레시피.pdf"},{"t":"홍콩 베이커리","k":"b","n":4,"f":"files/recipe/sig_bakery_hongkong.pdf","fn":"홍콩 베이커리 4종 레시피.pdf"},{"t":"바나나","k":"n","n":8,"f":"files/recipe/sig_banana4.pdf","fn":"바나나 4종 레시피.pdf"},{"t":"생귤 3종","k":"T","n":5,"f":"files/recipe/sig_tangerine3.pdf","fn":"생귤 3종 레시피.pdf"},{"t":"고구마 4종","k":"Y","n":6,"f":"files/recipe/sig_goguma4.pdf","fn":"고구마 4종 출시 레시피.pdf"},{"t":"빅바나 3종","k":"Z","n":3,"f":"files/recipe/sig_bigvana3.pdf","fn":"빅바나 신규 3종 레시피.pdf"},{"t":"흑임자 3종","k":"X","n":5,"f":"files/recipe/sig_heukimja3.pdf","fn":"흑임자 3종 레시피.pdf"},{"t":"겨울간식 5종","k":"DV","n":6,"f":"files/notice/1376/notice_1376_winter5.pdf","fn":"겨울간식 5종 레시피.pdf"},{"t":"홀리데이 3종","k":"DH","n":7,"f":"files/notice/1380/notice_1380_holiday1.pdf","fn":"홀리데이시즌1 음료 3종 레시피.pdf"}]},{"t":"종합 레시피북","s":"(20oz 변경)·(24oz 유지) Bana 레시피북 2026.12.16","docs":[{"t":"20oz 레시피북","k":"B","n":55,"f":"files/board/19/board_19_recipebook_20oz_261216.pdf","fn":"(20oz 변경) Bana 레시피북_261216.pdf"},{"t":"24oz 레시피북","k":"C","n":55,"f":"files/board/19/board_19_recipebook_24oz_261216.pdf","fn":"(24oz 유지) Bana 레시피북_261216.pdf"}]},{"t":"베이커리·디저트","s":"사이드 메뉴 제조 레시피 (그릴·에어프라이어·전자레인지 2026.12.01)","docs":[{"t":"그릴","k":"K","n":4,"f":"files/board/44/board_44_bakery_grill_261201.pdf","fn":"베이커리 제조 레시피 (그릴) 261201.pdf"},{"t":"에어프라이어","k":"L","n":6,"f":"files/board/44/board_44_bakery_airfryer_261201.pdf","fn":"베이커리 제조 레시피 (에어프라이어) 261201.pdf"},{"t":"전자레인지","k":"W","n":2,"f":"files/board/44/board_44_bakery_microwave_261201.pdf","fn":"베이커리 제조 레시피 (전자레인지) 261201.pdf"}],"x":[{"t":"조리용 기기 사용 매뉴얼","f":"files/board/44/board_44_cooking_device_manual.pdf","fn":"조리용 기기 사용 매뉴얼.pdf"}]},{"t":"베이직액 레시피","s":"베이직액·타피오카펄 조리 2026.12.18","docs":[{"t":"베이직액 레시피","k":"V","n":2,"f":"files/board/22/board_22_basic_liquid_261218.pdf","fn":"베이직액 레시피_261218.pdf"}]},{"t":"안전보관일 종합본","s":"원자재 소비기한·안전보관일 2026.12.16","docs":[{"t":"안전보관일 종합본","k":"S","n":2,"f":"files/board/20/board_20_safe_shelf_life_261216.pdf","fn":"안전보관일 종합본_261216.pdf"}]}];
 var CIRCLED = ['①','②','③','④','⑤','⑥','⑦','⑧','⑨','⑩'];
-var SHEET_URL = 'https://docs.google.com/spreadsheets/d/10v8a50gEf5Dr2zGGtllJuFiJxxuUtJZ4ci-_7SpZxZc/edit';
+/* v4.13.62 — 매장 시트 주소는 공개 페이지에 두지 않는다. 로그인한 뒤 서버(bootDataFor_)가 내려 준 값만 SHEET_URL 에 채운다. */
+var SHEET_URL = '';
 var LS_AUTHOR = 'okgil.author';
 
 var LS_DOCS = 'okgil.documents.v43';
@@ -5179,6 +5181,8 @@ function applyBootstrap(res, fromSnap){
   S.last = res.last || null;
   /* 저장값의 날짜는 쓰지 않는다(실사 저장 날짜가 어긋나면 안 됨). */
   S.today = (S.dateEdited ? S.today : (fromSnap ? todayStr() : res.today)) || todayStr();
+  /* v4.13.62 — 시트 주소는 서버(로그인 응답)가 내려준 값만 쓴다. 없으면 빈 값 → 링크를 감춘다. */
+  SHEET_URL = (res && typeof res.sheetUrl === 'string') ? res.sheetUrl : '';
   S.ready = true;
   S.loadErr = null;
   try{ if(__okgilPerf && !__okgilPerf.marks.data) __okgilPerf.marks.data = performance.now(); }catch(e9){}
@@ -6031,7 +6035,7 @@ function renderSettings(){
   html += '<div class="card"><div class="sec-title">앱 정보</div>'
     + '<div class="small muted" style="line-height:1.7">발주 가능 품목 ' + orderRows().length + '종 (발주불가 ' + blockedCount() + '종 제외)<br>'
     + '실사 목록은 최근 소진량 기준으로 자동 갱신됩니다.<br>'
-    + '<a href="' + SHEET_URL + '" target="_blank" rel="noopener" style="color:var(--brown);font-weight:700">시트 열기 ↗</a></div>'
+    + (SHEET_URL ? '<a href="' + esc(SHEET_URL) + '" target="_blank" rel="noopener" style="color:var(--brown);font-weight:700">시트 열기 ↗</a>' : '') + '</div>'
     + '<div class="verline">' + APP_VER + '</div></div>';
   /* v4.13.0 — 관리자면 직원 관리, 모두에게 내 계정 */
   html = xAccountCard() + xAdminCard() + html;
@@ -6167,7 +6171,7 @@ function renderHistory(){
     });
   }
   html += '<div style="text-align:center;padding:12px 0 4px">'
-    + '<a href="' + SHEET_URL + '" target="_blank" rel="noopener" class="small" style="color:var(--brown);font-weight:700">구글 시트에서 전체 보기 ↗</a></div>'
+    + (SHEET_URL ? '<a href="' + esc(SHEET_URL) + '" target="_blank" rel="noopener" class="small" style="color:var(--brown);font-weight:700">구글 시트에서 전체 보기 ↗</a>' : '') + '</div>'
     + '</div>';
 
   return html;
