@@ -1,14 +1,14 @@
-# KDH gh-pages snapshot 2026-12-25T09:17:24+09:00
-HEAD=79f14be3a420c50c8cd340656543fde84c012cae   (이 값은 app.html·index.html 을 담은 커밋)
+# KDH gh-pages snapshot 2026-12-25T14:32:02+09:00
+HEAD=a7fc9a13acd106d57461c98670e852243b362ede   (이 값은 app.html·index.html 을 담은 커밋)
 tracked files:
 100644 a64d1ce087a30b817f49b131f1fd4405508a2e21 0	README.md
 100644 f8178dbd14b98ab8329782eb52c305c74f831986 0	app-icon-512.png
-100644 8c6a9155937d0b09139c154791bf98e85008ee52 0	app.html
+100644 f1e66ad51ef3e36220841328eeb0bc87a062c8a0 0	app.html
 100644 f91c5c42a9fc7afeae8a7015d8e4437c4293b88c 0	assets/ask/ask.js
 100644 820021c4c906c4bf568cfcde58315bc7e22f26b5 0	icon_192.png
 100644 f734eabca1075667b6d82d1685e1ce71e00af135 0	icon_512_maskable.png
 100644 2906f69701423171ccf55c8ac954502d37ab9ee7 0	icon_pink.png
-100644 60b7c4485509a6c92b298cdf18b6df9f13ceacdc 0	index.html
+100644 83f46ddeb0814ddeb6c89b684fba736d40747614 0	index.html
 100644 dce09b3ccea8bed671ae37a39a7c3042ec0b1cbd 0	manifest.json
 100644 6671b97b10c8cdb1a83c59974324bc53e2f4f5df 0	okgil-icon-16.png
 100644 7dfcaeb27cbdddac8fc176fc9263b019faa89bd2 0	okgil-icon-32.png
@@ -28,12 +28,12 @@ tracked files:
 file sha256:
 76c528c37b9d5cf49eb462a69a206cef48c8eb32852e69452deabc7ece7d85fb  ./README.md
 0e122cd1c3a4f54120f2f85f1a0c6747c55d219747d043ce6bf6b4da175a75fb  ./app-icon-512.png
-9e3cdb82ebc03c0cf11e6cc5fe674378342c4ca080a2a3af3936628e208d4ac8  ./app.html
+6f23d4ebd9c447deb76ab64c2b34aaf5e98619f3543efb20c0d3f631433390b3  ./app.html
 03fd01be46abe84408ee47e88a0350b776f05598cab9f208fbc38a31af19e649  ./assets/ask/ask.js
 2ef32b8d4ea846b5e3ed22f35eedf4895bc464a2b616222c0d6b316dc6acbbce  ./icon_192.png
 254353779616cad94899155b5c667ea006969da0a669d4f015a0263b0018abdc  ./icon_512_maskable.png
 9977b3176217c77f12c4edf8b9d95d63890dfa0c260f0cdfd5ea8530fb2eaabc  ./icon_pink.png
-2d81d3dc1b7bad36471298a1c98210d8ca6a10442138ce9b86e41de531f5a1bc  ./index.html
+8a98f6e0830bf8c2c2dd57301d6f1e400c53ccf152a85f9249db88cfbd6ed109  ./index.html
 058428e49b6d4c4313e149f95db15f1a94a3ed0455c72463d874e3fc229c3dbf  ./manifest.json
 cd188f2777c481f7d9cb4ff0b12254a639fcff0543801f6c1a289d6b505db5ad  ./okgil-icon-16.png
 87f5fe021afcf21da40cb6235829df2cb49b81c7d54f54c0cae11bdc85a74952  ./okgil-icon-32.png
@@ -50,11 +50,11 @@ ac6e2d873aeed89801ef2ad9f7a3d8bf0eb76118868a7f737628f1448075cc79  ./startup-1290
 b0f2e13cd3b5a7e19bfef163df50cdf917ff0d9f681e510423d00a122ba5f97e  ./sw.js
 
 recent commits:
+a7fc9a1 v4.13.62 (보안) 공개 페이지에서 매장 구글 시트 주소·ID 제거 — 로그인한 기기에서만 서버가 시트 주소를 내려줌 · 런처 ?v=4268
+7a948b2 v4.13.61 COMMITS.txt·SHA256SUMS.txt 재생성(앱 커밋 79f14be)
 79f14be v4.13.61 앱 — [자료] 매장 배너 4장 추가(17→21장: 24 제주 말차밭 · 23 달콤한 꿀벌 마을 · 21 초록 홍차밭 · 20 라떼 갈림길, 픽업대 A4 · 미리보기·PDF 받기, 로그인 전용) · 런처 ?v=4267
 ed02570 v4.13.60 COMMITS.txt·SHA256SUMS.txt 재생성(앱 커밋 1b902e7)
 1b902e7 v4.13.60 앱 — [자료] 매장 배너 2장 추가(15→17장: 22 많이 찾는 메뉴 · 11 앱 주문, 픽업대 A4 · 미리보기·PDF 받기, 로그인 전용) · 런처 ?v=4266
 3686bad v4.13.59 COMMITS.txt·SHA256SUMS.txt 재생성(앱 커밋 e0c3233)
 e0c3233 v4.13.59 앱 — [자료] 매장 배너 15장(픽업대 A4 · 미리보기·PDF 받기, 로그인 전용) + 본사공지 883(매장 배너 PDF 안내)·882(POS 긴급배포) 반영 · 런처 ?v=4265
 f63123c v4.13.58 COMMITS.txt·SHA256SUMS.txt 재생성(앱 커밋 5ce8624)
-5ce8624 v4.13.58 앱 — 본사공지 881(주스샵 업데이트 요청)·880(초당옥수수볼 단종) 반영, DC_SALE·DC_ITEM 초당옥수수볼 ~12/31 판매, 발주↔재고 이름 매칭(초당옥수수볼(900g) 등) · 런처 ?v=4264
-078802f v4.13.57 COMMITS.txt·SHA256SUMS.txt 재생성(앱 커밋 e286953)
