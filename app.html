@@ -563,6 +563,14 @@ input:focus,textarea:focus,select:focus{border-color:var(--accent);box-shadow:0 
 .lpage .ph{position:relative;padding-top:133%;background:var(--surface2)}
 .lpage .ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top}
 .lpage span{display:block;text-align:center;font-size:11.5px;font-weight:750;color:var(--brown);padding:4px 0 5px}
+/* v4.13.63 — 베이커리 매뉴얼: 판매 여부와 관계없이 메뉴별 레시피 바로 보기 */
+.lrec{padding:10px 12px;background:var(--surface);border-bottom:1px solid var(--line)}
+.lrec h3{margin:0 0 2px;font-size:13.5px;font-weight:800;color:#111214}
+.lrec p{margin:0 0 8px;font-size:11.5px;color:var(--muted);line-height:1.45}
+.lrecs{display:flex;flex-wrap:wrap;gap:6px}
+.lrecb{min-height:34px;padding:4px 11px;border-radius:10px;border:1px solid var(--line);background:#FFF;color:var(--brown);font-size:12.5px;font-weight:750;line-height:1.3}
+.lrecb:active{background:#EFE6DA}
+.lrecn{font-size:11.5px;font-weight:700;color:var(--muted);margin-left:4px}
 .mcard .mt{display:flex;align-items:flex-start;gap:8px}
 .mcard .mn{flex:1;font-size:15.5px;font-weight:700;line-height:1.3;word-break:keep-all}
 .mcard .men{font-size:11.5px;color:var(--muted);margin-top:1px}
@@ -2884,7 +2892,7 @@ body[data-b-tab="home"] .b-hero{
       </div>
     </div>
 
-    <div class="gate-foot"><span id="gateVer">v4.13.62</span> · 옥길점 전용 · 승인된 직원만 사용할 수 있습니다</div>
+    <div class="gate-foot"><span id="gateVer">v4.13.63</span> · 옥길점 전용 · 승인된 직원만 사용할 수 있습니다</div>
   </div>
 </div>
 
@@ -4176,7 +4184,7 @@ function buildPrice_(){
   for (var _pi = 0; _pi < PRICE_RAW.length; _pi++) { PRICE[PRICE_RAW[_pi][0]] = PRICE_RAW[_pi][1]; }
 }
 buildPrice_();
-var APP_VER = 'v4.13.62 [보안] 공개 페이지에서 매장 구글 시트 주소·ID 제거 — 로그인한 기기에서만 서버가 시트 주소를 내려줌.';var S = {
+var APP_VER = 'v4.13.63 [디저트] 미판매 베이커리·디저트 레시피 18개 메뉴 추가 — 자료 > 레시피 자료 > 베이커리·디저트에서 메뉴별 바로 보기.';var S = {
   tab:'stock',
   xApplyNeeds: [],   /* v4.12.27 — 재고 이름이 맞지 않아 수량을 넣지 못한 품목(서버 needs) */
   notices:[],
@@ -4979,7 +4987,7 @@ function errMsg(e){
  *  · 받지 못하면 자료 탭·레시피는 '자료를 불러오는 중/실패'만 보이고 나머지 화면은 그대로 돈다.
  * ========================================================================= */
 var DATA_BASE = 'https://for1690-collab.github.io/KDH/data/';
-var RECIPES_FILE = 'recipes.b3b83c1e.json';   /* v4.13.45 — 재크롭 30장(사진만 남긴 띠)·디카페인 4종 연결. 묶음 경로 images/recipe/m3/… */
+var RECIPES_FILE = 'recipes.03836a93.json';   /* v4.13.63 — 베이커리 매뉴얼 미판매 디저트·사이드 18개 메뉴 레시피 추가(바삭찰핫도그 O1 포함). 묶음 경로 images/recipe/m6/… */
 /* v4.13.14 — 공지 팩은 깃허브 공개 저장소(data/docs.*.json)에서 받지 않는다.
    그 파일에 매장 판매가·발주 단가·본사 공문 원문이 들어 있어 로그인 없이도 열렸다.
    지금은 로그인한 기기에서만 서버 call('getDocs') 로 받는다. DOCS_VER 이 바뀌면 기기 사본을 버리고 새로 받는다. */
@@ -6569,6 +6577,7 @@ document.addEventListener('click', function(ev){
   else if(act === 'libDoc'){ LS.d = Number(el.getAttribute('data-v')); renderLib(); }
   else if(act === 'libDown'){ libDown(el); }
   else if(act === 'libPage'){ libPage(Number(el.getAttribute('data-v'))); }
+  else if(act === 'libRecipe'){ var _rn = el.getAttribute('data-n') || ''; if(_rn){ closeLib(); openRecipe(_rn); } }
 });
 
 /* ================= v4.4 매장현황 [현황] 탭 =============================
@@ -8685,7 +8694,7 @@ function srcGroups(base){
   var ba = es.filter(function(e){ return e.s === '베이커리 매뉴얼'; });
   if(ba.length){
     g.push({ id:'bak', lab:'베이커리 매뉴얼', items: ba.map(function(e){
-      return { lab:'베이커리 매뉴얼', meta:'사이드 메뉴 제조 레시피 2026.12.01 (그릴 4쪽 · 에어프라이어 6쪽 · 전자레인지 2쪽)', im:e.im, cr:e.cr, kind:'org', e:e };
+      return { lab:'베이커리 매뉴얼', meta:e.bkmeta || '사이드 메뉴 제조 레시피 2026.12.01 (그릴 4쪽 · 에어프라이어 6쪽 · 전자레인지 2쪽)', im:e.im, cr:e.cr, kind:'org', e:e };
     })});
   }
   var bl = RECIPE_DATA.base_links[base] || [];
@@ -9106,6 +9115,38 @@ function libDown(el){
     toast('내려받지 못했습니다 — ' + ((e && e.message) || e), 'err');
   });
 }
+/* v4.13.63 — 베이커리 매뉴얼에 레시피가 있는 메뉴 목록(미판매 디저트·사이드 포함).
+   순서: 에어프라이어 매뉴얼 1쪽(L1) → 2쪽(L2) → 3쪽(L3) → 옛 매뉴얼(O1) → 안전보관일(s2) → 나머지. */
+function bakMenuNames(){
+  var out = [];
+  if(!_recipeReady) return out;
+  var ord = { L1:1, L2:2, L3:3, O1:4 };
+  for(var n in RECIPE_DATA.recipes){
+    if(!Object.prototype.hasOwnProperty.call(RECIPE_DATA.recipes, n)) continue;
+    var es = RECIPE_DATA.recipes[n] || [];
+    for(var i = 0; i < es.length; i++){
+      if(es[i] && es[i].s === '베이커리 매뉴얼'){
+        var im = es[i].im || '';
+        out.push({ n:n, o:(ord[im] || 9), y:((es[i].cr && es[i].cr[1]) || 9) });
+        break;
+      }
+    }
+  }
+  out.sort(function(a, b){ return (a.o - b.o) || (a.y - b.y); });
+  return out.map(function(x){ return x.n; });
+}
+function bakMenuBox(){
+  var ns = bakMenuNames();
+  var h = '<div class="lrec"><h3>메뉴별 레시피 바로 보기' + (ns.length ? '<span class="lrecn">' + ns.length + '개 메뉴</span>' : '') + '</h3>'
+    + '<p>판매 여부와 관계없이 베이커리 매뉴얼에 레시피가 있는 메뉴입니다. 이름을 누르면 조리 레시피 카드가 바로 열립니다.</p>'
+    + '<div class="lrecs">';
+  if(ns.length){
+    ns.forEach(function(n){ h += '<button type="button" class="lrecb" data-act="libRecipe" data-n="' + esc(n) + '">' + esc(n) + '</button>'; });
+  } else {
+    h += '<span class="lrecn">레시피 자료를 불러오는 중입니다…</span>';
+  }
+  return h + '</div></div>';
+}
 function renderLib(){
   var g = (LS.view === 'pages') ? LIBG[LS.g] : null;
   if(g && !g.docs[LS.d]) LS.d = 0;
@@ -9127,6 +9168,8 @@ function renderLib(){
     g.docs.forEach(function(x, i){ dbtns += '<button class="lback' + (LS.d === i ? ' on' : '') + '" data-act="libDoc" data-v="' + i + '">' + esc(x.t) + '</button>'; });
     h += dbtns + '</div>';
     h += libDownBtns(g, true);
+    /* v4.13.63 — 베이커리·디저트 묶음: 베이커리 매뉴얼에 레시피가 있는 메뉴(미판매 포함)를 눌러 바로 연다. */
+    if (g.t === '베이커리·디저트') h += bakMenuBox();
     var d = g.docs[LS.d];
     var dkeys = libDocKeys(d);
     h += '<div class="lbody"><div class="lgrid">';
@@ -14214,7 +14257,7 @@ var SEC = (function(){
    *   예전: 'okgil-sec-' + DOCS_VER 하나 → 공지가 늘어 DOCS_VER 이 오르면 레시피 묶음 26MB까지
    *         전부 무효가 되어 다시 받았다(반대로 묶음만 새로 구우면 판이 그대로라 옛 사본을 썼다).
    *   지금: 묶음 종류별 판(PAK_VER)·문서 판(DOCS_VER)으로 나눠, 바뀐 것만 새로 받는다. */
-  var PAK_VER = { m3: 'm4', m5: 'v1', item: 'i4', notice: 'n2', menu3: 'v2' };
+  var PAK_VER = { m3: 'm4', m5: 'v1', m6: 'v1', item: 'i4', notice: 'n2', menu3: 'v2' };
   function cacheNameFor(key){
     var k = String(key || '');
     if (k.indexOf('pak/') === 0) {
