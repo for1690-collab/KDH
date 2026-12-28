@@ -2264,6 +2264,9 @@ input.b-biginp{border:0;border-radius:0;height:auto;padding:0;font-size:50px;fon
 .b-mcard .cp .r em{font-style:normal;font-size:11.5px;font-weight:800;white-space:nowrap}
 .b-mcard .cp .x-dcl{margin-top:2px}
 .b-mcard .cp .x-dcl b{font-size:10px;min-height:0}
+/* v4.13.65 — 판매메뉴의 '옥길점 판매 안함' 디저트 카드: 사진 위 배지 + 판매 안 하는 메뉴의 가격은 흐리게 */
+.b-mcard .ph .tg.nosell{background:#3F3A39;color:#FFF;letter-spacing:-.2px;padding:2px 7px}
+.b-mcard .cp .r em.off{color:#A2948C;font-weight:700}
 .b-mgrid-note{padding:4px 3px 0;font-size:11px;font-weight:700;color:#A2948C}
 /* v4.13.59 — 매장 배너(픽업대 A4) 카드 */
 .b-bngrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -2892,7 +2895,7 @@ body[data-b-tab="home"] .b-hero{
       </div>
     </div>
 
-    <div class="gate-foot"><span id="gateVer">v4.13.64</span> · 옥길점 전용 · 승인된 직원만 사용할 수 있습니다</div>
+    <div class="gate-foot"><span id="gateVer">v4.13.65</span> · 옥길점 전용 · 승인된 직원만 사용할 수 있습니다</div>
   </div>
 </div>
 
@@ -3818,7 +3821,7 @@ function menuCacheSave(){
     var id = menuCacheId();
     if(!id || !can('menu') || !MENU_RAW || !MENU_RAW.length) return;
     var s = JSON.stringify({ id: id, ver: String(APP_VER).split(' ')[0], at: Date.now(),
-                             m: MENU_RAW, l: MENU_LIST, p: PRICE_RAW });
+                             m: MENU_RAW, l: MENU_LIST, p: PRICE_RAW, u: UNSOLD_RAW });
     if(s.length > 2000000) return;          /* 기기 저장 한도 보호(실측 70KB) */
     localStorage.setItem(LS_MENU_CACHE, s);
   }catch(e){}
@@ -3827,6 +3830,7 @@ function menuCacheSave(){
 function menuCachePurge(){
   try{
     MENU_RAW = []; MENU = []; MENU_LIST = {}; PRICE_RAW = []; PRICE = {};
+    UNSOLD_RAW = []; UNSOLD_DESSERTS = [];
     _catalogReady = false; _catalogFromCache = false;
     localStorage.removeItem(LS_MENU_CACHE);
   }catch(e){}
@@ -3845,7 +3849,9 @@ function menuCacheApply(){
     MENU_RAW = o.m;
     MENU_LIST = o.l || {};
     if(o.p && o.p.length) PRICE_RAW = o.p;
+    UNSOLD_RAW = o.u || [];   /* v4.13.65 — 옥길점 판매 안함 디저트 저장본 */
     buildMenu_();
+    buildUnsold_();
     try{ if(o.p && o.p.length) buildPrice_(); }catch(eP){}
     _catalogReady = true;
     _catalogFromCache = true;
@@ -3860,7 +3866,9 @@ function buildCatalog_(c){
   MENU_RAW = c.m || [];
   MENU_LIST = c.l || {};
   PRICE_RAW = c.p || [];
+  UNSOLD_RAW = c.u || [];   /* v4.13.65 — 옥길점 판매 안함 디저트(서버 CAT_UNSOLD · 권한 menu 확인 뒤에만 온다) */
   buildMenu_();
+  buildUnsold_();
   buildPrice_();
   S._livePrice = null;
   _catalogReady = true;
@@ -3965,6 +3973,7 @@ window.__okgilLockApp = function(){
     S.ready = false; S.items = []; S.order = []; S.losses = []; S.live = null; S.notices = [];
     S.audit = null; S.flow = null; S._started = false; S.xSheet = null; S.liveSig = null;
     MENU_RAW = []; MENU = []; MENU_LIST = {}; PRICE_RAW = []; PRICE = {}; _catalogReady = false;
+    UNSOLD_RAW = []; UNSOLD_DESSERTS = [];   /* v4.13.65 — 잠그면 판매 안함 목록도 지운다 */
   }catch(e){}
   try{ SHEET_URL = ''; }catch(eSh){}   /* v4.13.62 — 잠그면 시트 주소도 지운다 */
   try{ localStorage.removeItem('okgil.bootSnap.v1'); localStorage.removeItem('okgil.liveSnap.v1'); }catch(e){}
@@ -4048,6 +4057,25 @@ function menuHasCat(m, c){
   var g = m.g || [m.cat];
   for(var i = 0; i < g.length; i++){ if(g[i] === c) return true; }
   return false;
+}
+
+/* v4.13.65 — 자료 → 판매메뉴의 '디저트'·검색·전체에만 합쳐 보여 주는 '옥길점 판매 안함' 디저트 19종.
+ * 서버 getCatalog(catalogjs)가 로그인(권한 menu) 뒤에만 u:[메뉴명, 영문명, 본사 정가, 사진 주소, 레시피 유무] 로 내려 준다.
+ * 실제 판매 목록(MENU_RAW 305종 · MENU)은 건드리지 않는다 — 화면에서 판매 디저트 아래쪽에만 붙인다. */
+var UNSOLD_RAW = [];
+var UNSOLD_DESSERTS = [];
+function buildUnsold_(){
+  UNSOLD_DESSERTS = (UNSOLD_RAW || []).map(function(u){
+    return { n:String(u[0] || ''), en:String(u[1] || ''), cat:'디저트', temp:null, size:null,
+             p:(u[2] == null ? null : Number(u[2])), only:null, isNew:false, kh:null, ki:null, al:null,
+             d:null, img:(u[3] || null), g:['디저트'], lp:null, unsold:true, rec:!!u[4] };
+  }).filter(function(m){ return !!m.n; });
+}
+buildUnsold_();
+/* 판매메뉴 화면에서만 쓰는 합친 목록 — 판매 305종 뒤에 판매 안함 디저트(19종)를 붙인다 */
+function menuSheetList(){
+  if(!UNSOLD_DESSERTS.length) return MENU;
+  return MENU.concat(UNSOLD_DESSERTS);
 }
 
 /* ===== v4.10.8 — 본사 단종 공지 1347 (2026-11-19 · 점주 웹 848) =============
@@ -4184,7 +4212,7 @@ function buildPrice_(){
   for (var _pi = 0; _pi < PRICE_RAW.length; _pi++) { PRICE[PRICE_RAW[_pi][0]] = PRICE_RAW[_pi][1]; }
 }
 buildPrice_();
-var APP_VER = 'v4.13.64 [발주] 발주 품목 누락 사진 13종 추가 — 발주 품목 사진 156종에서 169종(유효 253종 중)으로.';var S = {
+var APP_VER = 'v4.13.65 [디저트] 판매메뉴 디저트에 옥길점 판매 안함 메뉴 19종 추가 — 모든 디저트 메뉴 표시, 누르면 레시피.';var S = {
   tab:'stock',
   xApplyNeeds: [],   /* v4.12.27 — 재고 이름이 맞지 않아 수량을 넣지 못한 품목(서버 needs) */
   notices:[],
@@ -6561,6 +6589,8 @@ document.addEventListener('click', function(ev){
   }
   else if(act === 'ordStep'){ ordStep(name, Number(el.getAttribute('data-d'))); }
   else if(act === 'recipe'){ openRecipe(name); }
+  /* v4.13.65 — 옥길점 판매 안함 디저트 가운데 공식 레시피 자료가 없는 메뉴 */
+  else if(act === 'menuNoRecipe'){ toast((name ? name + ' — ' : '') + '공식 레시피 자료 없음', 'warn'); }
   else if(act === 'closeRecipe'){ closeRecipe(); }
   else if(act === 'rtab'){ RS.tab = Number(el.getAttribute('data-v')); var sc = $('#rmodal').scrollTop; renderRecipe(); $('#rmodal').scrollTop = 0; }
   else if(act === 'rimg'){ openViewer(el.getAttribute('data-k'), (el.getAttribute('data-c')||'').split(',').filter(function(x){return x!=='';}).map(Number), el.getAttribute('data-t')); }
@@ -13318,9 +13348,10 @@ function bBannerCard(b){
 function xMenuSheet(){
   var h = '<div class="x-search">' + ic('search')
     + '<input type="text" id="menuSearch" placeholder="메뉴 ' + MENU.length + '종 검색" value="' + esc(S.menuQ || '') + '" autocomplete="off"></div>';
+  var allM = menuSheetList();   /* v4.13.65 — 판매메뉴 + 옥길점 판매 안함 디저트 */
   var cats = MENU_CATS.filter(function(c){
     if(c === '전체') return true;
-    for(var i = 0; i < MENU.length; i++){ if(menuHasCat(MENU[i], c)) return true; }
+    for(var i = 0; i < allM.length; i++){ if(menuHasCat(allM[i], c)) return true; }
     return false;
   });
   h += '<div class="x-chips" style="flex-wrap:nowrap;overflow-x:auto;padding:2px 1px 4px">';
@@ -13333,7 +13364,7 @@ function xMenuSheet(){
 }
 function renderMenuListBody(){
   var q = String(S.menuQ || '').trim().toLowerCase();
-  var list = MENU.filter(function(m){
+  var list = menuSheetList().filter(function(m){   /* v4.13.65 — 판매 디저트 + 옥길점 판매 안함 디저트 */
     if(!menuHasCat(m, S.menuCat)) return false;
     if(!q) return true;
     return String(m.n || '').toLowerCase().indexOf(q) >= 0 || String(m.en || '').toLowerCase().indexOf(q) >= 0;
@@ -13343,7 +13374,9 @@ function renderMenuListBody(){
   }
   var lim = S.menuLimit || 40;
   var h = '<div class="b-mgrid">' + list.slice(0, lim).map(bMenuCard).join('') + '</div>';
-  h += '<div class="b-mgrid-note">' + list.length + '개 메뉴 · 사진을 누르면 레시피가 열립니다</div>';
+  var nOff = 0;
+  for(var i0 = 0; i0 < list.length; i0++){ if(list[i0].unsold) nOff++; }
+  h += '<div class="b-mgrid-note">' + list.length + '개 메뉴' + (nOff ? ' · 옥길점 판매 안함 ' + nOff + '개 포함' : '') + ' · 사진을 누르면 레시피가 열립니다</div>';
   if(list.length > lim){
     h += '<div style="padding:10px 0 2px"><button class="x-btn2" style="width:100%" data-act="xMoreMenu">더 보기 ('
       + (list.length - lim) + '개)</button></div>';
@@ -13354,7 +13387,7 @@ function bMenuCard(m){
   var meta = [];
   if(m.temp) meta.push(m.temp);
   if(m.cat) meta.push(m.cat);
-  var canR = hasRecipe(m.n);
+  var canR = m.unsold ? (!!m.rec || hasRecipe(m.n)) : hasRecipe(m.n);   /* v4.13.65 — 판매 안함 메뉴는 표의 레시피 유무 플래그 */
   var src = menuThumb(m.img);
   var img = m.img
     ? '<img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-u="' + esc(src) + '" alt="" loading="lazy" decoding="async"'
@@ -13363,10 +13396,13 @@ function bMenuCard(m){
       + 'if(f){t.removeAttribute(\'data-full\');t.src=f;return;}'
       + 'var p=t.parentNode;t.remove();if(p)p.classList.add(\'noimg\')">'
     : '<div class="phx">사진 없음</div>';
-  return '<button class="b-mcard" data-mname="' + esc(m.n) + '"' + (canR ? ' data-act="recipe" data-name="' + esc(m.n) + '"' : '') + '>'
-    + '<div class="ph">' + img + (m.isNew ? '<span class="tg">NEW</span>' : '') + '</div>'
+  return '<button class="b-mcard' + (m.unsold ? ' unsold' : '') + '" data-mname="' + esc(m.n) + '"'
+    + (canR ? ' data-act="recipe" data-name="' + esc(m.n) + '"'
+            : (m.unsold ? ' data-act="menuNoRecipe" data-name="' + esc(m.n) + '"' : '')) + '>'
+    + '<div class="ph">' + img + (m.isNew ? '<span class="tg">NEW</span>' : '')
+    + (m.unsold ? '<span class="tg nosell">옥길점 판매 안함</span>' : '') + '</div>'
     + '<div class="cp"><b>' + esc(m.n) + '</b>' + relSoonBadge(m.n)
-    + '<div class="r"><span>' + esc(meta.join(' · ')) + '</span><em>' + fmtWon(m.p) + '</em></div>'
+    + '<div class="r"><span>' + esc(meta.join(' · ')) + '</span><em' + (m.unsold ? ' class="off"' : '') + '>' + fmtWon(m.p) + '</em></div>'
     + dcMenuTag(m.n)
     + '</div></button>';
 }
