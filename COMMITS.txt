@@ -1,14 +1,14 @@
-# KDH gh-pages snapshot 2026-12-29T16:53:23+09:00
-HEAD=8013afafacd2315b2a63ef6f575464a30d9cd5bc   (이 값은 app.html·index.html 을 담은 커밋)
+# KDH gh-pages snapshot 2027-01-01T14:13:02+09:00
+HEAD=26c09b6829be78d8b21283113c31fd91a2abab83   (이 값은 app.html·index.html 을 담은 커밋)
 tracked files:
 100644 a64d1ce087a30b817f49b131f1fd4405508a2e21 0	README.md
 100644 f8178dbd14b98ab8329782eb52c305c74f831986 0	app-icon-512.png
-100644 828e047c2ab04b8e267beb653b40b3faaa46a084 0	app.html
+100644 5a726e11aee1748a7972f2adf61b91ca3baed1cc 0	app.html
 100644 f91c5c42a9fc7afeae8a7015d8e4437c4293b88c 0	assets/ask/ask.js
 100644 820021c4c906c4bf568cfcde58315bc7e22f26b5 0	icon_192.png
 100644 f734eabca1075667b6d82d1685e1ce71e00af135 0	icon_512_maskable.png
 100644 2906f69701423171ccf55c8ac954502d37ab9ee7 0	icon_pink.png
-100644 b12fcef660eecf90422d2dde1f9f90044dc017cf 0	index.html
+100644 aca3b5ad96ae99e2fd561f1c2e3e99f7769a9f18 0	index.html
 100644 dce09b3ccea8bed671ae37a39a7c3042ec0b1cbd 0	manifest.json
 100644 6671b97b10c8cdb1a83c59974324bc53e2f4f5df 0	okgil-icon-16.png
 100644 7dfcaeb27cbdddac8fc176fc9263b019faa89bd2 0	okgil-icon-32.png
@@ -28,12 +28,12 @@ tracked files:
 file sha256:
 76c528c37b9d5cf49eb462a69a206cef48c8eb32852e69452deabc7ece7d85fb  ./README.md
 0e122cd1c3a4f54120f2f85f1a0c6747c55d219747d043ce6bf6b4da175a75fb  ./app-icon-512.png
-aca5a117b152a5f516e12c1c1bb8a61778f6db820c6376ef960476df342d9a56  ./app.html
+4c46552746cfbb0edb9cb4cef603a399509e9e8b60d8be9d9ce353d1564d58d6  ./app.html
 03fd01be46abe84408ee47e88a0350b776f05598cab9f208fbc38a31af19e649  ./assets/ask/ask.js
 2ef32b8d4ea846b5e3ed22f35eedf4895bc464a2b616222c0d6b316dc6acbbce  ./icon_192.png
 254353779616cad94899155b5c667ea006969da0a669d4f015a0263b0018abdc  ./icon_512_maskable.png
 9977b3176217c77f12c4edf8b9d95d63890dfa0c260f0cdfd5ea8530fb2eaabc  ./icon_pink.png
-ddd97bb1bffbea24056ad9dcdae9427f12dc001caf211788481f2dfa05e91f14  ./index.html
+d9d20a3d28fa415d25e437a74fbd67c868126b92ca7cda871a0cb6af8a6190f9  ./index.html
 058428e49b6d4c4313e149f95db15f1a94a3ed0455c72463d874e3fc229c3dbf  ./manifest.json
 cd188f2777c481f7d9cb4ff0b12254a639fcff0543801f6c1a289d6b505db5ad  ./okgil-icon-16.png
 87f5fe021afcf21da40cb6235829df2cb49b81c7d54f54c0cae11bdc85a74952  ./okgil-icon-32.png
@@ -50,11 +50,11 @@ ac6e2d873aeed89801ef2ad9f7a3d8bf0eb76118868a7f737628f1448075cc79  ./startup-1290
 b0f2e13cd3b5a7e19bfef163df50cdf917ff0d9f681e510423d00a122ba5f97e  ./sw.js
 
 recent commits:
+26c09b6 v4.13.70 본사공지 886 파손/불량 클레임 차감 확인·승인 요청 반영 — 공지 팩 77건 · DOCS_VER 07dcd1bd · 런처 ?v=4276
+4b4f631 v4.13.69 COMMITS.txt·SHA256SUMS.txt 재생성(앱 커밋 8013afa)
 8013afa v4.13.69 바나프레소우유1L(16ea/BX) 발주 품목 사진 추가 — ITEM_IMG 230종(유효 253종 중) · item-bN 묶음 갱신(캐시 i7) · 런처 ?v=4275
 3019306 v4.13.68 COMMITS.txt·SHA256SUMS.txt 재생성(앱 커밋 d685548)
 d685548 v4.13.68 발주 품목 사진 60종 추가 — ITEM_IMG 229종(유효 253종 중) · item-b0..b5 묶음 갱신(캐시 i6) · 런처 ?v=4274
 5f46170 v4.13.67 COMMITS.txt·SHA256SUMS.txt 재생성(앱 커밋 17d4cdd)
 17d4cdd v4.13.67 본사공지 885 신정 배송·발주 스케줄 · 884 모아주문 기능 업데이트 반영 — 런처 ?v=4273
 fb53e90 v4.13.66 COMMITS.txt·SHA256SUMS.txt 재생성(앱 커밋 7d1f4b1)
-7d1f4b1 v4.13.66 매콤떡볶이 공식 사진·가격 4,800원 반영 — CAT_UNSOLD · 런처 ?v=4272
-f8938d6 v4.13.65 COMMITS.txt·SHA256SUMS.txt 재생성(앱 커밋 6e199e9)
